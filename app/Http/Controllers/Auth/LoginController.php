@@ -16,7 +16,22 @@ class LoginController extends Controller
             'password' => 'required|min:6',
         ]);
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
+        // attemptWhen checks the password first, then refuses inactive accounts before logging in
+        // (so no Login event fires and last_login_at isn't stamped for them).
+        $inactive = false;
+        $loggedIn = Auth::attemptWhen($credentials, function ($user) use (&$inactive) {
+            return ! ($inactive = ! $user->isActive());
+        }, $request->boolean('remember'));
+
+        if ($inactive) {
+            Log::warning('Login blocked for inactive account: ' . $request->email);
+
+            return back()->withErrors([
+                'email' => 'Your account is not active. Please contact the administrator.',
+            ])->onlyInput('email');
+        }
+
+        if ($loggedIn) {
             $request->session()->regenerate();
 
             Log::info('Login successful for: ' . $request->email);

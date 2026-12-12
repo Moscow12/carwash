@@ -22,6 +22,12 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
+    @if (session()->has('error'))
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="ti ti-alert-circle me-2"></i>{{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
 
     <!-- Users Table -->
     <div class="card">
@@ -29,6 +35,13 @@
             <div class="row align-items-center">
                 <div class="col">
                     <h5 class="card-title mb-0">All Users</h5>
+                </div>
+                <div class="col-auto">
+                    <select wire:model.live="statusFilter" class="form-select form-select-sm" style="width: 170px;">
+                        <option value="">All statuses ({{ $activeCount + $inactiveCount }})</option>
+                        <option value="active">Active ({{ $activeCount }})</option>
+                        <option value="inactive">Inactive ({{ $inactiveCount }})</option>
+                    </select>
                 </div>
                 <div class="col-auto">
                     <div class="input-group input-group-sm" style="width: 250px;">
@@ -48,6 +61,8 @@
                             <th class="py-3">Email</th>
                             <th class="py-3">Role</th>
                             <th class="py-3">Business(es)</th>
+                            <th class="py-3">Status</th>
+                            <th class="py-3">Last Login</th>
                             <th class="py-3">Created At</th>
                             <th class="py-3 text-end px-4">Actions</th>
                         </tr>
@@ -92,19 +107,48 @@
                                         <span class="text-muted small">—</span>
                                     @endforelse
                                 </td>
+                                <td>
+                                    @if ($user->isActive())
+                                        <span class="badge bg-success-subtle text-success"><i class="ti ti-circle-check me-1"></i>Active</span>
+                                    @else
+                                        <span class="badge bg-secondary-subtle text-secondary"><i class="ti ti-circle-x me-1"></i>Inactive</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    @if ($user->last_login_at)
+                                        <span title="{{ $user->last_login_at->format('M d, Y H:i') }}{{ $user->last_login_ip ? ' · IP ' . $user->last_login_ip : '' }}">
+                                            {{ $user->last_login_at->diffForHumans() }}
+                                        </span>
+                                    @else
+                                        <span class="text-muted small">Never</span>
+                                    @endif
+                                </td>
                                 <td>{{ $user->created_at->format('M d, Y') }}</td>
                                 <td class="text-end px-4">
+                                    @if ($user->id !== auth()->id())
+                                        @if ($user->isActive())
+                                            <button wire:click="toggleStatus('{{ $user->id }}')" wire:confirm="Deactivate {{ $user->name }}? They will be signed out and unable to log in." class="btn btn-sm btn-outline-warning me-1" title="Deactivate">
+                                                <i class="ti ti-user-off"></i>
+                                            </button>
+                                        @else
+                                            <button wire:click="toggleStatus('{{ $user->id }}')" class="btn btn-sm btn-outline-success me-1" title="Activate">
+                                                <i class="ti ti-user-check"></i>
+                                            </button>
+                                        @endif
+                                    @endif
                                     <button wire:click="edit('{{ $user->id }}')" class="btn btn-sm btn-outline-primary me-1">
                                         <i class="ti ti-edit"></i>
                                     </button>
-                                    <button wire:click="delete('{{ $user->id }}')" wire:confirm="Are you sure you want to delete this user?" class="btn btn-sm btn-outline-danger">
-                                        <i class="ti ti-trash"></i>
-                                    </button>
+                                    @if ($user->id !== auth()->id())
+                                        <button wire:click="delete('{{ $user->id }}')" wire:confirm="Are you sure you want to delete this user?" class="btn btn-sm btn-outline-danger">
+                                            <i class="ti ti-trash"></i>
+                                        </button>
+                                    @endif
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center py-4 text-muted">
+                                <td colspan="9" class="text-center py-4 text-muted">
                                     <i class="ti ti-users-minus fs-1 d-block mb-2"></i>
                                     No users found
                                 </td>

@@ -26,14 +26,22 @@ class Login extends Component
     {
         $this->validate();
 
-        if (Auth::attempt(['email' => $this->email, 'password' => $this->password], $this->remember)) {
-            // Block sign-in for accounts that aren't active.
-            if (Auth::user()->status !== 'active') {
-                Auth::logout();
-                $this->addError('email', 'Your account is not active. Please contact support.');
-                return;
-            }
+        // Inactive accounts are refused before login, so they don't get a last_login_at stamp.
+        $inactive = false;
+        $loggedIn = Auth::attemptWhen(
+            ['email' => $this->email, 'password' => $this->password],
+            function ($user) use (&$inactive) {
+                return ! ($inactive = ! $user->isActive());
+            },
+            $this->remember
+        );
 
+        if ($inactive) {
+            $this->addError('email', 'Your account is not active. Please contact support.');
+            return;
+        }
+
+        if ($loggedIn) {
             session()->regenerate();
 
             return redirect()->intended($this->getDashboardRoute());

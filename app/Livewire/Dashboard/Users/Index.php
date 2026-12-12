@@ -12,6 +12,7 @@ class Index extends Component
     use WithPagination;
 
     public $search = '';
+    public $statusFilter = '';
     public $showModal = false;
     public $editMode = false;
     public $userId = null;
@@ -40,6 +41,31 @@ class Index extends Component
     public function updatingSearch()
     {
         $this->resetPage();
+    }
+
+    public function updatingStatusFilter()
+    {
+        $this->resetPage();
+    }
+
+    /**
+     * Activate an inactive user, or deactivate an active one.
+     * A deactivated user is logged out on their next request (EnsureUserIsActive).
+     */
+    public function toggleStatus($id)
+    {
+        $user = User::findOrFail($id);
+
+        if ($user->id === auth()->id()) {
+            session()->flash('error', 'You cannot deactivate your own account.');
+            return;
+        }
+
+        $user->update([
+            'status' => $user->isActive() ? User::STATUS_INACTIVE : User::STATUS_ACTIVE,
+        ]);
+
+        session()->flash('success', "{$user->name} has been " . ($user->isActive() ? 'activated' : 'deactivated') . '.');
     }
 
     public function openModal()
@@ -101,7 +127,12 @@ class Index extends Component
 
     public function delete($id)
     {
-        User::find($id)->delete();
+        if ($id === auth()->id()) {
+            session()->flash('error', 'You cannot delete your own account.');
+            return;
+        }
+
+        User::findOrFail($id)->delete();
         session()->flash('success', 'User deleted successfully.');
     }
 
@@ -118,9 +149,19 @@ class Index extends Component
                        ->orWhere('email', 'like', '%' . $this->search . '%');
                 });
             })
+            ->when($this->statusFilter, fn ($q) => $q->where('status', $this->statusFilter))
             ->orderBy('created_at', 'desc')
             ->paginate(10);
 
-        return view('livewire.dashboard.users.index', compact('users'));
+        $counts = User::query()
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        return view('livewire.dashboard.users.index', [
+            'users' => $users,
+            'activeCount' => (int) ($counts[User::STATUS_ACTIVE] ?? 0),
+            'inactiveCount' => (int) ($counts[User::STATUS_INACTIVE] ?? 0),
+        ]);
     }
 }
