@@ -28,17 +28,17 @@
       <!-- Dropdown -->
       <li class="ms-3 dropdown">
         <a href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-          <img src="{{ asset('images/avatar/avatar-15.jpg') }}" alt="" class="avatar avatar-sm rounded-circle" />
+          <img src="{{ auth()->user()?->avatar_url ?? asset('images/avatar/avatar-15.jpg') }}" alt="{{ auth()->user()?->name }}" class="avatar avatar-sm rounded-circle" style="object-fit: cover;" data-user-avatar />
         </a>
         <div class="dropdown-menu dropdown-menu-end dropdown-menu-md p-0">
           <div>
             <div class="d-flex gap-3 align-items-center border-dashed border-bottom px-4 py-4">
-              <img src="{{ asset('images/avatar/avatar-15.jpg') }}" alt="" class="avatar avatar-md rounded-circle" />
+              <img src="{{ auth()->user()?->avatar_url ?? asset('images/avatar/avatar-15.jpg') }}" alt="{{ auth()->user()?->name }}" class="avatar avatar-md rounded-circle" style="object-fit: cover;" data-user-avatar />
               <div>
                 @auth
                   <h4 class="mb-0 fs-5">{{ Auth::user()->name }}</h4>
                   <p class="mb-0 text-secondary small">{{ Auth::user()->email }}</p>
-                  <span class="badge bg-success mt-1">Owner</span>
+                  <span class="badge bg-success mt-1">{{ ucfirst(Auth::user()->role) }}</span>
                 @else
                   <h4 class="mb-0 fs-5">Guest</h4>
                 @endauth
@@ -48,6 +48,10 @@
               <a href="{{ route('owner.dashboard') }}" class="dropdown-item d-flex align-items-center gap-2">
                 <span><i class="ti ti-home-2 fs-5"></i></span>
                 <span>Dashboard</span>
+              </a>
+              <a href="{{ route('owner.profile') }}" class="dropdown-item d-flex align-items-center gap-2">
+                <span><i class="ti ti-user fs-5"></i></span>
+                <span>My Profile</span>
               </a>
               @if(auth()->user()?->canAccessRoute('owner.businesses'))
                 <a href="{{ route('owner.businesses') }}" class="dropdown-item d-flex align-items-center gap-2">

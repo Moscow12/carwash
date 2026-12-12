@@ -50,7 +50,20 @@ class UserStatusTest extends TestCase
             $table->timestamps();
         });
 
+        // A table holding user activity, linked by a real foreign key (that's how activity is discovered).
+        Schema::create('sales', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('user_id');
+            $table->foreign('user_id')->references('id')->on('users');
+            $table->timestamps();
+        });
+
         $this->admin = $this->makeUser('admin@example.com', 'admin');
+    }
+
+    private function giveActivity(User $user): void
+    {
+        \Illuminate\Support\Facades\DB::table('sales')->insert(['id' => (string) \Illuminate\Support\Str::uuid(), 'user_id' => $user->id]);
     }
 
     private function makeUser(string $email, string $role = 'staff', string $status = 'active'): User
@@ -143,5 +156,49 @@ class UserStatusTest extends TestCase
         Livewire::actingAs($this->admin)->test(Index::class)
             ->assertSee('Never')
             ->assertSee('3 hours ago');
+    }
+
+    public function test_delete_button_hidden_for_users_with_activity(): void
+    {
+        $busy = $this->makeUser('busy@example.com');
+        $fresh = $this->makeUser('fresh@example.com');
+        $this->giveActivity($busy);
+
+        Livewire::actingAs($this->admin)->test(Index::class)
+            ->assertSeeHtml("delete('{$fresh->id}')")
+            ->assertDontSeeHtml("delete('{$busy->id}')")
+            ->assertSeeHtml("toggleStatus('{$busy->id}')");
+    }
+
+    public function test_user_with_activity_cannot_be_deleted(): void
+    {
+        $busy = $this->makeUser('busy@example.com');
+        $this->giveActivity($busy);
+
+        Livewire::actingAs($this->admin)->test(Index::class)->call('delete', $busy->id);
+
+        $this->assertNotSoftDeleted($busy);
+    }
+
+    public function test_user_without_activity_can_be_deleted(): void
+    {
+        $fresh = $this->makeUser('fresh@example.com');
+
+        Livewire::actingAs($this->admin)->test(Index::class)->call('delete', $fresh->id);
+
+        $this->assertSoftDeleted($fresh);
+    }
+
+    public function test_staffs_link_counts_as_activity_without_a_foreign_key(): void
+    {
+        Schema::create('staffs', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->char('user_id', 36)->nullable();
+        });
+        $staff = $this->makeUser('staff@example.com');
+        \Illuminate\Support\Facades\DB::table('staffs')->insert(['id' => (string) \Illuminate\Support\Str::uuid(), 'user_id' => $staff->id]);
+        \App\Support\UserActivity::forgetCachedReferences();
+
+        $this->assertTrue(\App\Support\UserActivity::hasActivity($staff->id));
     }
 }

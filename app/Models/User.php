@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
@@ -87,12 +89,66 @@ class User extends Authenticatable
 
     public function isActive(): bool
     {
-        return $this->status === self::STATUS_ACTIVE;
+        // The column is NOT NULL with default 'active'; null only means a freshly created model
+        // that hasn't been reloaded yet, so it gets the database default.
+        return ($this->status ?? self::STATUS_ACTIVE) === self::STATUS_ACTIVE;
     }
 
     public function scopeActive($query)
     {
         return $query->where('status', self::STATUS_ACTIVE);
+    }
+
+    /**
+     * Profile pictures live on the public disk under avatars/; `avatar` holds the relative path.
+     */
+    public const AVATAR_DISK = 'public';
+
+    /**
+     * URL of the profile picture, or an initials badge (inline SVG, no external service) when none is set.
+     */
+    public function getAvatarUrlAttribute(): string
+    {
+        if ($this->avatar && Storage::disk(self::AVATAR_DISK)->exists($this->avatar)) {
+            return Storage::disk(self::AVATAR_DISK)->url($this->avatar);
+        }
+
+        $initials = collect(preg_split('/\s+/', trim((string) $this->name)))
+            ->filter()
+            ->take(2)
+            ->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))
+            ->implode('') ?: '?';
+
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">'
+            . '<rect width="96" height="96" fill="#624bff"/>'
+            . '<text x="50%" y="50%" dy=".35em" text-anchor="middle" fill="#ffffff" '
+            . 'font-family="Arial, sans-serif" font-size="38" font-weight="600">'
+            . e($initials) . '</text></svg>';
+
+        return 'data:image/svg+xml;base64,' . base64_encode($svg);
+    }
+
+    /**
+     * Store a new profile picture and delete the previous one.
+     */
+    public function replaceAvatar(UploadedFile $file): void
+    {
+        $old = $this->avatar;
+
+        $this->forceFill(['avatar' => $file->store('avatars', self::AVATAR_DISK)])->save();
+
+        if ($old && $old !== $this->avatar) {
+            Storage::disk(self::AVATAR_DISK)->delete($old);
+        }
+    }
+
+    public function removeAvatar(): void
+    {
+        if ($this->avatar) {
+            Storage::disk(self::AVATAR_DISK)->delete($this->avatar);
+        }
+
+        $this->forceFill(['avatar' => null])->save();
     }
 
     /**

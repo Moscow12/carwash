@@ -3,6 +3,7 @@
 namespace App\Livewire\Dashboard\Users;
 
 use App\Models\User;
+use App\Support\UserActivity;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Illuminate\Support\Facades\Hash;
@@ -132,6 +133,11 @@ class Index extends Component
             return;
         }
 
+        if (UserActivity::hasActivity($id)) {
+            session()->flash('error', 'This user has activity in the system and cannot be deleted. Deactivate them instead.');
+            return;
+        }
+
         User::findOrFail($id)->delete();
         session()->flash('success', 'User deleted successfully.');
     }
@@ -160,6 +166,8 @@ class Index extends Component
 
         return view('livewire.dashboard.users.index', [
             'users' => $users,
+            // Users with records in the system can only be deactivated, never deleted.
+            'usersWithActivity' => UserActivity::userIdsWithActivity($users->pluck('id'))->flip(),
             'activeCount' => (int) ($counts[User::STATUS_ACTIVE] ?? 0),
             'inactiveCount' => (int) ($counts[User::STATUS_INACTIVE] ?? 0),
         ]);

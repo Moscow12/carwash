@@ -56,7 +56,7 @@ use App\Livewire\Customer\Dashboard as CustomerDashboard;
 use App\Livewire\Customer\Businesses\Browse as BrowseBusinesses;
 use App\Livewire\Customer\Businesses\Details as BusinessDetails;
 use App\Livewire\Customer\Bookings\Index as MyBookings;
-use App\Livewire\Customer\Profile\Index as CustomerProfile;
+use App\Livewire\Profile\Index as ProfileIndex;
 
 // Site Pages
 Route::get('/', Home::class)->name('site.home');
@@ -137,6 +137,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
 
     // User Management
     Route::get('/users', UsersIndex::class)->name('admin.users');
+    Route::get('/profile', ProfileIndex::class)->name('admin.profile');
 
     // Business Management
     Route::get('/businesses', AdminBusinesses::class)->name('admin.businesses');
@@ -160,6 +161,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
 // Public Pesapal callback & IPN endpoints (no auth — Pesapal calls these directly).
 Route::get('/subscriptions/callback', SubscriptionsCallbackController::class)->name('subscriptions.callback');
 Route::match(['get', 'post'], '/subscriptions/ipn', SubscriptionsIpnController::class)->name('subscriptions.ipn');
+
+// Owner/Staff profile — outside the subscription gate so it stays reachable when a plan lapses.
+Route::middleware(['auth', 'role:owner,staff'])->get('/owner/profile', ProfileIndex::class)->name('owner.profile');
 
 // Owner Dashboard (Protected Routes - Owner and Staff)
 Route::middleware(['auth', 'role:owner,staff', 'subscription.active'])->prefix('owner')->group(function () {
@@ -314,5 +318,5 @@ Route::middleware(['auth', 'role:customer'])->prefix('customer')->group(function
     Route::get('/businesses', BrowseBusinesses::class)->name('customer.businesses');
     Route::get('/businesses/{id}', BusinessDetails::class)->name('customer.business.details');
     Route::get('/bookings', MyBookings::class)->name('customer.bookings');
-    Route::get('/profile', CustomerProfile::class)->name('customer.profile');
+    Route::get('/profile', ProfileIndex::class)->name('customer.profile');
 });

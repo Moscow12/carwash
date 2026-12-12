@@ -73,9 +73,7 @@
                                 <td class="px-4">{{ $users->firstItem() + $index }}</td>
                                 <td>
                                     <div class="d-flex align-items-center">
-                                        <div class="avatar avatar-sm bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 35px; height: 35px;">
-                                            {{ strtoupper(substr($user->name, 0, 1)) }}
-                                        </div>
+                                        <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="rounded-circle me-2" style="width: 35px; height: 35px; object-fit: cover;">
                                         <span class="fw-semibold">{{ $user->name }}</span>
                                     </div>
                                 </td>
@@ -139,7 +137,7 @@
                                     <button wire:click="edit('{{ $user->id }}')" class="btn btn-sm btn-outline-primary me-1">
                                         <i class="ti ti-edit"></i>
                                     </button>
-                                    @if ($user->id !== auth()->id())
+                                    @if ($user->id !== auth()->id() && ! $usersWithActivity->has($user->id))
                                         <button wire:click="delete('{{ $user->id }}')" wire:confirm="Are you sure you want to delete this user?" class="btn btn-sm btn-outline-danger">
                                             <i class="ti ti-trash"></i>
                                         </button>
