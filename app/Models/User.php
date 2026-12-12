@@ -242,6 +242,27 @@ class User extends Authenticatable
             ->values();
     }
 
+    protected ?bool $cachedRentalOnly = null;
+
+    /**
+     * True when every module this user's businesses have is Rental (e.g. a landlord-only account).
+     * Such users don't get product/stock or people management. Admins never are.
+     */
+    public function isRentalOnly(): bool
+    {
+        if ($this->role === 'admin') {
+            return false;
+        }
+
+        if ($this->cachedRentalOnly !== null) {
+            return $this->cachedRentalOnly;
+        }
+
+        $keys = $this->accessibleModuleKeys();
+
+        return $this->cachedRentalOnly = $keys->isNotEmpty() && $keys->diff(['rental'])->isEmpty();
+    }
+
     public function canAccessModule(string $key): bool
     {
         return $this->accessibleModuleKeys()->contains($key);
@@ -346,6 +367,10 @@ class User extends Authenticatable
         }
 
         foreach ($route->gatherMiddleware() as $middleware) {
+            if ($middleware === 'not-rental-only' && $this->isRentalOnly()) {
+                return false;
+            }
+
             if (is_string($middleware) && str_starts_with($middleware, 'can:')) {
                 if (! $this->can(explode(',', substr($middleware, 4))[0])) {
                     return false;

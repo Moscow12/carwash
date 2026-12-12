@@ -21,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => \App\Http\Middleware\RoleMiddleware::class,
             'business.access' => \App\Http\Middleware\BusinessAccessMiddleware::class,
             'module' => \App\Http\Middleware\EnsureModuleAccess::class,
+            'not-rental-only' => \App\Http\Middleware\EnsureNotRentalOnly::class,
             'subscription.active' => \App\Http\Middleware\EnsureActiveSubscription::class,
         ]);
 

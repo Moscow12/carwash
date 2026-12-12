@@ -183,7 +183,7 @@ class Index extends Component
             session()->flash('message', 'Business updated successfully.');
         } else {
             $data['owner_id'] = Auth::id();
-            Business::create($data);
+            Business::create($data)->assignModuleForType();
             session()->flash('message', 'Business created successfully.');
         }
 

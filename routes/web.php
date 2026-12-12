@@ -171,26 +171,26 @@ Route::middleware(['auth', 'role:owner,staff', 'subscription.active'])->prefix('
     Route::get('/subscription', OwnerSubscription::class)->can('manage_subscription')->name('owner.subscription');
     Route::get('/sales/dashboard', OwnerSalesDashboard::class)->middleware('module:pos')->can('view_sale')->name('owner.sales.dashboard');
     Route::get('/businesses', OwnerBusinesses::class)->can('manage_business')->name('owner.businesses');
-    Route::get('/items', OwnerItems::class)->can('view_item')->name('owner.items');
-    Route::get('/items/edit/{itemId}', Edititems::class)->can('edit_item')->name('owner.items.edit');
-    Route::get('/staffs', OwnerStaffs::class)->can('view_staff')->name('owner.people.Staffs');
-    Route::get('/user-roles', Userroles::class)->can('view_user')->name('owner.people.user-roles');
-    Route::get('/roles', \App\Livewire\Owner\Staffs\RolesIndex::class)->can('view_role')->name('owner.people.roles');
-    Route::get('/roles/create', \App\Livewire\Owner\Staffs\CreateRole::class)->can('add_role')->name('owner.people.roles.create');
-    Route::get('/roles/edit/{roleId}', \App\Livewire\Owner\Staffs\EditRole::class)->can('edit_role')->name('owner.people.roles.edit');
-    Route::get('/customers', OwnerCustomers::class)->can('view_customer')->name('owner.people.customers');
+    Route::get('/items', OwnerItems::class)->can('view_item')->middleware('not-rental-only')->name('owner.items');
+    Route::get('/items/edit/{itemId}', Edititems::class)->can('edit_item')->middleware('not-rental-only')->name('owner.items.edit');
+    Route::get('/staffs', OwnerStaffs::class)->can('view_staff')->middleware('not-rental-only')->name('owner.people.Staffs');
+    Route::get('/user-roles', Userroles::class)->can('view_user')->middleware('not-rental-only')->name('owner.people.user-roles');
+    Route::get('/roles', \App\Livewire\Owner\Staffs\RolesIndex::class)->can('view_role')->middleware('not-rental-only')->name('owner.people.roles');
+    Route::get('/roles/create', \App\Livewire\Owner\Staffs\CreateRole::class)->can('add_role')->middleware('not-rental-only')->name('owner.people.roles.create');
+    Route::get('/roles/edit/{roleId}', \App\Livewire\Owner\Staffs\EditRole::class)->can('edit_role')->middleware('not-rental-only')->name('owner.people.roles.edit');
+    Route::get('/customers', OwnerCustomers::class)->can('view_customer')->middleware('not-rental-only')->name('owner.people.customers');
     Route::get('/sales', OwnerSales::class)->middleware('module:pos')->can('view_sale')->name('owner.sales');
     Route::get('/sales/print', [SalesPrintController::class, 'list'])->middleware('module:pos')->can('view_sale')->name('owner.sales.print');
     Route::get('/sales/{sale}/invoice', [SalesPrintController::class, 'invoice'])->middleware('module:pos')->can('view_sale')->name('owner.sales.invoice');
-    Route::get('/purchases', OwnerPurchases::class)->can('view_purchase')->name('owner.purchases');
-    Route::get('/stocktaking', OwnerStocktaking::class)->can('stocktaking')->name('owner.stocktaking');
-    Route::get('/stocktaking/count/{stock?}', OwnerStocktakingSheet::class)->can('stocktaking')->name('owner.stocktaking.sheet');
-    Route::get('/suppliers', OwnerSuppliers::class)->can('view_suppliers')->name('owner.people.suppliers');
-    Route::get('/units', Units::class)->can('manage_units')->name('owner.units');
+    Route::get('/purchases', OwnerPurchases::class)->can('view_purchase')->middleware('not-rental-only')->name('owner.purchases');
+    Route::get('/stocktaking', OwnerStocktaking::class)->can('stocktaking')->middleware('not-rental-only')->name('owner.stocktaking');
+    Route::get('/stocktaking/count/{stock?}', OwnerStocktakingSheet::class)->can('stocktaking')->middleware('not-rental-only')->name('owner.stocktaking.sheet');
+    Route::get('/suppliers', OwnerSuppliers::class)->can('view_suppliers')->middleware('not-rental-only')->name('owner.people.suppliers');
+    Route::get('/units', Units::class)->can('manage_units')->middleware('not-rental-only')->name('owner.units');
     Route::get('/my-business', Mybusiness::class)->can('manage_business')->name('owner.mybusiness');
-    Route::get('/categories', Categories::class)->can('manage_categories')->name('owner.categories');
-    Route::get('/item-register', Itemregister::class)->can('add_item')->name('owner.itemregister');
-    Route::get('/upload-items', Uploaditems::class)->can('import_items')->name('owner.uploaditems');
+    Route::get('/categories', Categories::class)->can('manage_categories')->middleware('not-rental-only')->name('owner.categories');
+    Route::get('/item-register', Itemregister::class)->can('add_item')->middleware('not-rental-only')->name('owner.itemregister');
+    Route::get('/upload-items', Uploaditems::class)->can('import_items')->middleware('not-rental-only')->name('owner.uploaditems');
     Route::get('/pos-screen', Posscreen::class)->middleware('module:pos')->can('create_sale')->name('owner.posscreen');
     Route::get('/settings', OwnerSettings::class)->can('view_settings')->name('owner.settings');
     Route::get('/settings/hotel', Hotelsettings::class)->can('view_settings')->name('owner.settings.hotel');
@@ -254,12 +254,12 @@ Route::middleware(['auth', 'role:owner,staff', 'subscription.active'])->prefix('
 
     Route::get('/expenses/categories', Category::class)->can('manage_expense_categories')->name('owner.expenses.categories');
     Route::get('/expenses', Expenses::class)->can('view_expense')->name('owner.expenses');
-    Route::get('/list-items', Listitems::class)->can('view_item')->name('owner.list-items');
-    Route::get('/history/{itemId}', History::class)->can('view_item')->name('owner.history');
+    Route::get('/list-items', Listitems::class)->can('view_item')->middleware('not-rental-only')->name('owner.list-items');
+    Route::get('/history/{itemId}', History::class)->can('view_item')->middleware('not-rental-only')->name('owner.history');
     Route::get('/reports/profit-and-loss', Profitandloss::class)->can('view_profit_loss_report')->name('owner.reports.profitandloss');
-    Route::get('/reports/sales', Sales::class)->can('view_sales_report')->name('owner.reports.sales');
-    Route::get('/reports/stock', Stock::class)->can('view_stock_report')->name('owner.reports.stock');
-    Route::get('/reports/staff-commissions', Staffcommisions::class)->can('view_staff_commission_report')->name('owner.reports.staffcommissions');
+    Route::get('/reports/sales', Sales::class)->can('view_sales_report')->middleware('not-rental-only')->name('owner.reports.sales');
+    Route::get('/reports/stock', Stock::class)->can('view_stock_report')->middleware('not-rental-only')->name('owner.reports.stock');
+    Route::get('/reports/staff-commissions', Staffcommisions::class)->can('view_staff_commission_report')->middleware('not-rental-only')->name('owner.reports.staffcommissions');
 
     // Bar Management Routes
     Route::get('/barmanagement', function() {
@@ -294,9 +294,9 @@ Route::middleware(['auth', 'role:owner,staff', 'subscription.active'])->prefix('
     });
 
     // Inventory & Purchase Management
-    Route::get('/inventory/purchases', \App\Livewire\Owner\Inventory\PurchaseManagement::class)->can('view_purchase')->name('owner.inventory.purchases');
-    Route::get('/inventory/purchases/create', \App\Livewire\Owner\Inventory\CreatePurchase::class)->can('create_purchase')->name('owner.inventory.purchases.create');
-    Route::get('/inventory/stocktransfers', \App\Livewire\Owner\Inventory\StockTransferManagement::class)->can('transfer_stock')->name('owner.inventory.stocktransfers');
+    Route::get('/inventory/purchases', \App\Livewire\Owner\Inventory\PurchaseManagement::class)->can('view_purchase')->middleware('not-rental-only')->name('owner.inventory.purchases');
+    Route::get('/inventory/purchases/create', \App\Livewire\Owner\Inventory\CreatePurchase::class)->can('create_purchase')->middleware('not-rental-only')->name('owner.inventory.purchases.create');
+    Route::get('/inventory/stocktransfers', \App\Livewire\Owner\Inventory\StockTransferManagement::class)->can('transfer_stock')->middleware('not-rental-only')->name('owner.inventory.stocktransfers');
 
     // rental management
     Route::middleware('module:rental')->group(function () {

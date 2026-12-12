@@ -270,6 +270,25 @@ class Business extends Model
                 $module->id => ['is_active' => true],
             ]);
         }
+
+        if ($key === 'rental') {
+            $this->ensureOwnerIsLandlord();
+        }
+    }
+
+    /**
+     * Whoever owns a rental business is a landlord on it by default.
+     * Call after the rental module is granted; does nothing otherwise or if already a landlord.
+     */
+    public function ensureOwnerIsLandlord(): ?Landlord
+    {
+        if (! $this->owner_id || ! $this->modules()->where('key', 'rental')->wherePivot('is_active', true)->exists()) {
+            return null;
+        }
+
+        $owner = $this->owner;
+
+        return $owner ? Landlord::ensureForUser($this, $owner) : null;
     }
 
     // Rental module relationships

@@ -357,14 +357,7 @@ class Landlords extends Component
             return;
         }
 
-        Landlord::create([
-            'business_id' => $this->selectedBusiness,
-            'user_id' => $me->id,
-            'name' => $me->name,
-            'phone' => $me->phone ?: '-',
-            'email' => $me->email,
-            'status' => 'active',
-        ]);
+        Landlord::ensureForUser(\App\Models\Business::findOrFail($this->selectedBusiness), $me);
 
         session()->flash('message', 'You were added as a landlord on this business.');
     }

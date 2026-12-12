@@ -60,6 +60,7 @@ class Index extends Component
         }
 
         $business->modules()->sync($sync);
+        $business->ensureOwnerIsLandlord();
 
         session()->flash('success', 'Modules updated for ' . $business->name . '.');
         $this->closeModules();

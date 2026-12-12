@@ -29,6 +29,22 @@ class Landlord extends Model
         'status',
     ];
 
+    /**
+     * Make a platform user a landlord on a rental business (idempotent: returns the existing record if any).
+     */
+    public static function ensureForUser(Business $business, User $user): self
+    {
+        return static::firstOrCreate(
+            ['business_id' => $business->id, 'user_id' => $user->id],
+            [
+                'name' => $user->name,
+                'phone' => $user->phone ?: '-',
+                'email' => $user->email,
+                'status' => 'active',
+            ]
+        );
+    }
+
     // ─── Relationships ───────────────────────────────────────────
 
     public function business(): BelongsTo
