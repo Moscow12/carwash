@@ -114,7 +114,9 @@ class TenancyAgreement extends Model
         }
 
         if ($this->agreement_status === 'expired') {
-            $lastBilled = $this->rentPayments()->max('payment_for_month');
+            $lastBilled = $this->relationLoaded('rentPayments')
+                ? $this->rentPayments->max('payment_for_month')
+                : $this->rentPayments()->max('payment_for_month');
             $cap = $lastBilled
                 ? \Carbon\Carbon::parse($lastBilled)
                 : $this->start_date;

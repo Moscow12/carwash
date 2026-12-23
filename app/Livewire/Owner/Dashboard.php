@@ -6,6 +6,7 @@ use App\Models\expenses;
 use App\Models\Payment;
 use App\Models\PurchaseOrder;
 use App\Models\sales;
+use App\Traits\HasChartAxis;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -17,6 +18,8 @@ use Livewire\Component;
 #[Layout('components.layouts.app-owner')]
 class Dashboard extends Component
 {
+    use HasChartAxis;
+
     /** How many months the trend chart covers, ending with the selected month. */
     private const TREND_MONTHS = 6;
 
@@ -169,23 +172,6 @@ class Dashboard extends Component
                 'revenue' => (float) ($retail[$key] ?? 0) + (float) ($ledger[$key] ?? 0),
             ];
         });
-    }
-
-    /**
-     * Round axis values from 0 to just above $max, e.g. 74,000 => 0, 20,000, 40,000, 60,000, 80,000.
-     *
-     * @return array<int, float>
-     */
-    private function axisTicks(float $max): array
-    {
-        if ($max <= 0) {
-            return [0.0, 1.0];
-        }
-
-        $magnitude = 10 ** floor(log10($max / 4));
-        $step = collect([1, 2, 2.5, 5, 10])->map(fn ($factor) => $factor * $magnitude)->first(fn ($step) => $step * 4 >= $max) ?? $magnitude * 10;
-
-        return array_map(fn ($i) => (float) ($i * $step), range(0, (int) ceil($max / $step)));
     }
 
     /**

@@ -10,6 +10,9 @@ use App\Models\RentalUnit;
 use App\Models\RentPayment;
 use App\Models\TenancyAgreement;
 use App\Models\UtilityBill;
+use App\Traits\HasChartAxis;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -17,40 +20,72 @@ use Livewire\Component;
 #[Layout('components.layouts.app-owner')]
 class RentalDashboard extends Component
 {
+    use HasChartAxis;
+
     public ?string $selectedBusiness = null;
-    public $ownerBusinesses = [];
 
     public function mount(): void
     {
-        $this->ownerBusinesses = Business::where('owner_id', Auth::id())
+        $this->selectedBusiness = $this->rentalBusinesses()->first()?->id;
+    }
+
+    private function rentalBusinesses(): Collection
+    {
+        return Business::where('owner_id', Auth::id())
             ->where('type', 'rental')
             ->orderBy('name')
-            ->get();
+            ->get(['id', 'name']);
+    }
 
-        if ($this->ownerBusinesses->isNotEmpty()) {
-            $this->selectedBusiness = $this->ownerBusinesses->first()->id;
-        }
+    /**
+     * Rent due and collected in each of the last 12 months.
+     * Same rules as the monthly roll on the Rent Payments page, so both show the same figures.
+     */
+    private function rentByMonth(Builder $agreements): Collection
+    {
+        $agreements = $agreements->whereIn('agreement_status', ['active', 'draft', 'expired'])->with('rentPayments')->get();
+        $paidByMonth = $agreements->mapWithKeys(fn ($agreement) => [
+            $agreement->id => $agreement->rentPayments
+                ->groupBy(fn ($payment) => $payment->payment_for_month?->format('Y-m'))
+                ->map(fn ($payments) => (float) $payments->sum('amount_paid')),
+        ]);
+
+        return collect(range(11, 0))->map(function (int $ago) use ($agreements, $paidByMonth) {
+            $month = now()->startOfMonth()->subMonths($ago);
+            $rows = $agreements
+                ->map(function ($agreement) use ($month, $paidByMonth) {
+                    $due = $agreement->periodChargeForMonth($month);
+
+                    return ['due' => $due, 'collected' => min($due, $paidByMonth[$agreement->id][$month->format('Y-m')] ?? 0)];
+                })
+                ->filter(fn ($row) => $row['due'] > 0);
+
+            return [
+                'key' => $month->format('Y-m'),
+                'label' => $month->format('M'),
+                'long' => $month->format('F Y'),
+                'due' => (float) $rows->sum('due'),
+                'collected' => (float) $rows->sum('collected'),
+                'owed' => (float) $rows->sum(fn ($row) => $row['due'] - $row['collected']),
+                'tenants' => $rows->count(),
+                'owing' => $rows->filter(fn ($row) => $row['due'] > $row['collected'])->count(),
+            ];
+        });
     }
 
     public function render()
     {
-        if (!$this->selectedBusiness) {
-            return view('livewire.owner.rental.rental-dashboard', [
-                'kpis' => $this->emptyKpis(),
-                'cashflow' => $this->emptyCashflow(),
-                'occupancy' => ['vacant' => 0, 'occupied' => 0, 'maintenance' => 0, 'reserved' => 0, 'total' => 0],
-                'alerts' => $this->emptyAlerts(),
-                'recentPayments' => collect(),
-                'openTickets' => collect(),
-                'topProperties' => collect(),
-                'expiringAgreements' => collect(),
-                'businesses' => $this->ownerBusinesses,
-            ]);
+        $businesses = $this->rentalBusinesses();
+
+        if (! $this->selectedBusiness) {
+            return view('livewire.owner.rental.rental-dashboard', ['businesses' => $businesses]);
         }
+
+        // The browser can change this value, so check it on every request
+        abort_unless($businesses->contains('id', $this->selectedBusiness), 403);
 
         $bizId = $this->selectedBusiness;
         $monthStart = now()->startOfMonth();
-        $thisMonth = now()->format('Y-m');
         $today = now()->startOfDay();
         $soonThreshold = now()->copy()->addDays(30)->endOfDay();
 
@@ -64,33 +99,32 @@ class RentalDashboard extends Component
         // ─── KPIs ─────────────────────────────────────────────────
         $totalUnits = (clone $unitsQ)->count();
         $occupiedUnits = (clone $unitsQ)->where('status', 'occupied')->count();
-        $monthlyRevenue = (clone $agreementsQ)->where('agreement_status', 'active')->sum('rent_amount');
+        // Leases can still say "active" after their end date, and those bring in no more rent
+        $runningLeases = (clone $agreementsQ)->where('agreement_status', 'active')
+            ->whereDate('start_date', '<=', $today)
+            ->where(fn ($q) => $q->whereNull('end_date')->orWhereDate('end_date', '>=', $today));
 
         $kpis = [
             'properties' => Property::whereHas('landlord', fn ($q) => $q->where('business_id', $bizId))->count(),
             'units' => $totalUnits,
             'occupancy_pct' => $totalUnits > 0 ? round(($occupiedUnits / $totalUnits) * 100) : 0,
-            'monthly_revenue' => $monthlyRevenue,
+            'monthly_rent' => (float) (clone $runningLeases)->sum('rent_amount'),
             'landlords' => Landlord::where('business_id', $bizId)->count(),
-            'active_agreements' => (clone $agreementsQ)->where('agreement_status', 'active')->count(),
+            'running_leases' => (clone $runningLeases)->count(),
         ];
 
         // ─── Cashflow this month ─────────────────────────────────
-        $rentCollectedThisMonth = (clone $paymentsQ)->forMonth($thisMonth)->sum('amount_paid');
-        $utilCollectedThisMonth = (clone $billsQ)->where('billing_month', $monthStart->toDateString())->where('status', 'paid')->sum('amount');
-        $utilIssuedThisMonth = (clone $billsQ)->where('billing_month', $monthStart->toDateString())->sum('amount');
-        $expectedRentThisMonth = $monthlyRevenue;
-        $outstandingRent = max(0, $expectedRentThisMonth - $rentCollectedThisMonth);
-        $outstandingUtils = (clone $billsQ)->whereIn('status', ['unpaid', 'partial'])->sum('amount');
+        $trend = $this->rentByMonth(clone $agreementsQ);
+        $rentThisMonth = $trend->last();
 
         $cashflow = [
-            'rent_collected' => $rentCollectedThisMonth,
-            'rent_expected' => $expectedRentThisMonth,
-            'rent_collection_pct' => $expectedRentThisMonth > 0 ? round(($rentCollectedThisMonth / $expectedRentThisMonth) * 100) : 0,
-            'util_collected' => $utilCollectedThisMonth,
-            'util_issued' => $utilIssuedThisMonth,
-            'outstanding_rent' => $outstandingRent,
-            'outstanding_utils' => $outstandingUtils,
+            'rent_collected' => $rentThisMonth['collected'],
+            'rent_expected' => $rentThisMonth['due'],
+            'rent_owed' => $rentThisMonth['owed'],
+            // Rounded down, so 100% always means everyone has paid
+            'rent_collection_pct' => $rentThisMonth['due'] > 0 ? (int) floor($rentThisMonth['collected'] / $rentThisMonth['due'] * 100) : 0,
+            'util_collected' => (float) (clone $billsQ)->whereDate('billing_month', $monthStart)->where('status', 'paid')->sum('amount'),
+            'outstanding_utils' => (float) (clone $billsQ)->whereIn('status', ['unpaid', 'partial'])->sum('amount'),
         ];
 
         // ─── Occupancy breakdown ─────────────────────────────────
@@ -108,14 +142,6 @@ class RentalDashboard extends Component
         ];
 
         // ─── Alerts ─────────────────────────────────────────────
-        // Active agreements that have NO rent payment recorded for the current month
-        $overdueAgreements = (clone $agreementsQ)
-            ->where('agreement_status', 'active')
-            ->whereDoesntHave('rentPayments', function ($q) use ($monthStart) {
-                $q->where('payment_for_month', $monthStart->toDateString());
-            })
-            ->count();
-
         // ─── Expiring / expired agreements ───────────────────────
         // "Near expire": still active, has an end_date within the next 30 days (and not past).
         // "Expired": status is 'expired', OR still flagged active but the end_date has passed.
@@ -148,7 +174,7 @@ class RentalDashboard extends Component
         $expiringSoonCount = $expiringAgreements->where('is_expired', false)->count();
 
         $alerts = [
-            'overdue_rent' => $overdueAgreements,
+            'overdue_rent' => $rentThisMonth['owing'],
             'unpaid_bills' => (clone $billsQ)->whereIn('status', ['unpaid', 'partial'])->count(),
             'open_tickets' => (clone $ticketsQ)->whereIn('status', ['open', 'in_progress'])->count(),
             'units_in_maintenance' => $occupancy['maintenance'],
@@ -181,28 +207,15 @@ class RentalDashboard extends Component
         return view('livewire.owner.rental.rental-dashboard', [
             'kpis' => $kpis,
             'cashflow' => $cashflow,
+            'trend' => $trend,
+            'trendTicks' => $this->axisTicks((float) $trend->max('due')),
             'occupancy' => $occupancy,
             'alerts' => $alerts,
             'recentPayments' => $recentPayments,
             'openTickets' => $openTickets,
             'topProperties' => $topProperties,
             'expiringAgreements' => $expiringAgreements,
-            'businesses' => $this->ownerBusinesses,
+            'businesses' => $businesses,
         ]);
-    }
-
-    private function emptyKpis(): array
-    {
-        return ['properties' => 0, 'units' => 0, 'occupancy_pct' => 0, 'monthly_revenue' => 0, 'landlords' => 0, 'active_agreements' => 0];
-    }
-
-    private function emptyCashflow(): array
-    {
-        return ['rent_collected' => 0, 'rent_expected' => 0, 'rent_collection_pct' => 0, 'util_collected' => 0, 'util_issued' => 0, 'outstanding_rent' => 0, 'outstanding_utils' => 0];
-    }
-
-    private function emptyAlerts(): array
-    {
-        return ['overdue_rent' => 0, 'unpaid_bills' => 0, 'open_tickets' => 0, 'units_in_maintenance' => 0, 'expiring_soon' => 0, 'expired' => 0];
     }
 }
