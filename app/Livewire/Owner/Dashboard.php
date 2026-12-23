@@ -136,6 +136,59 @@ class Dashboard extends Component
     }
 
     /**
+     * Revenue for each day of the month, counted the same way as monthlyTotals(). Days still to come are left out.
+     *
+     * @param  Collection<int, string>  $businessIds
+     * @return Collection<int, array{day: int, label: string, revenue: float}>
+     */
+    private function dailyRevenue(Collection $businessIds, Carbon $month): Collection
+    {
+        $from = $month->copy()->startOfMonth();
+        $to = $month->copy()->endOfMonth();
+
+        $byDate = fn ($query, string $dateColumn, string $amountColumn) => $query
+            ->whereIn('business_id', $businessIds)
+            ->whereBetween($dateColumn, [$from, $to])
+            ->selectRaw("DATE({$dateColumn}) as d, SUM({$amountColumn}) as total")
+            ->groupBy('d')
+            ->toBase()
+            ->pluck('total', 'd');
+
+        $retail = $byDate(sales::where('sale_status', '!=', 'canceled'), 'sale_date', 'total_amount');
+        $ledger = $byDate(Payment::where('status', 'completed'), 'paid_at', 'amount_local');
+
+        $lastDay = $month->isSameMonth(now()) ? now()->day : $month->daysInMonth;
+
+        return collect(range(1, $lastDay))->map(function (int $day) use ($month, $retail, $ledger) {
+            $date = $month->copy()->day($day);
+            $key = $date->toDateString();
+
+            return [
+                'day' => $day,
+                'label' => $date->format('D, j M'),
+                'revenue' => (float) ($retail[$key] ?? 0) + (float) ($ledger[$key] ?? 0),
+            ];
+        });
+    }
+
+    /**
+     * Round axis values from 0 to just above $max, e.g. 74,000 => 0, 20,000, 40,000, 60,000, 80,000.
+     *
+     * @return array<int, float>
+     */
+    private function axisTicks(float $max): array
+    {
+        if ($max <= 0) {
+            return [0.0, 1.0];
+        }
+
+        $magnitude = 10 ** floor(log10($max / 4));
+        $step = collect([1, 2, 2.5, 5, 10])->map(fn ($factor) => $factor * $magnitude)->first(fn ($step) => $step * 4 >= $max) ?? $magnitude * 10;
+
+        return array_map(fn ($i) => (float) ($i * $step), range(0, (int) ceil($max / $step)));
+    }
+
+    /**
      * @param  array{revenue: float, expenses: float, purchases: float}  $totals
      * @return array{revenue: float, expenses: float, purchases: float, costs: float, profit: float, margin: ?float}
      */
@@ -202,7 +255,9 @@ class Dashboard extends Component
             return ['key' => $month->format('Y-m'), 'label' => $month->format('M'), 'long' => $month->format('F Y')]
                 + $this->withProfit($sumMonth($month->format('Y-m')));
         });
-        $trendMax = max(1.0, (float) $trend->max('revenue'), (float) $trend->max('costs'));
+        $trendTicks = $this->axisTicks(max((float) $trend->max('revenue'), (float) $trend->max('costs')));
+
+        $daily = $businessIds->isEmpty() ? collect() : $this->dailyRevenue($businessIds, $selected);
 
         $locations = $businesses->map(fn ($business) => [
             'id' => $business->id,
@@ -220,7 +275,9 @@ class Dashboard extends Component
             'current' => $current,
             'changes' => $changes,
             'trend' => $trend,
-            'trendMax' => $trendMax,
+            'trendTicks' => $trendTicks,
+            'daily' => $daily,
+            'dailyTicks' => $this->axisTicks((float) $daily->max('revenue')),
             'locations' => $locations,
             'activeLocations' => $locations->filter(fn ($location) => $location['revenue'] > 0 || $location['costs'] > 0)->count(),
         ]);

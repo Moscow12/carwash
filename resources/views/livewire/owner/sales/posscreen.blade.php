@@ -1,15 +1,16 @@
 <div class="pos-container" x-data="{ view: 'products' }" :data-view="view">
     <style>
         .pos-container {
-            --pos-surface: var(--bs-body-bg);
-            --pos-muted: var(--bs-tertiary-bg);
-            --pos-border: var(--bs-border-color);
+            --pos-surface: var(--ds-body-bg);
+            --pos-muted: var(--ds-tertiary-bg);
+            --pos-border: var(--ds-border-color);
             --pos-cart-width: 400px;
             display: flex;
             flex-direction: column;
             background: var(--pos-muted);
             border: 1px solid var(--pos-border);
             border-radius: 16px;
+            box-shadow: 0 8px 28px rgba(var(--ds-black-rgb, 0, 0, 0), .06);
             overflow: clip;
         }
 
@@ -74,12 +75,12 @@
             padding: 10px;
             font-weight: 600;
             background: transparent;
-            color: var(--bs-secondary-color);
+            color: var(--ds-secondary-color);
         }
 
         .pos-tabs button.active {
-            background: var(--bs-primary-bg-subtle);
-            color: var(--bs-primary-text-emphasis);
+            background: var(--ds-primary-bg-subtle);
+            color: var(--ds-primary-text-emphasis);
         }
 
         .pos-mobile-bar {
@@ -149,6 +150,7 @@
             position: relative;
             display: flex;
             flex-direction: column;
+            align-items: stretch; /* Chrome defaults buttons to flex-start */
             gap: 6px;
             width: 100%;
             text-align: left;
@@ -157,23 +159,54 @@
             border-radius: 14px;
             padding: 10px;
             color: inherit;
-            transition: border-color .15s, box-shadow .15s, transform .1s;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, .04);
+            transition: border-color .18s, box-shadow .18s, transform .18s;
+            animation: pos-rise .3s ease-out backwards;
             -webkit-tap-highlight-color: transparent;
         }
 
-        .product-card:hover { border-color: var(--bs-primary); box-shadow: 0 4px 14px rgba(13, 110, 253, .12); }
-        .product-card:active { transform: scale(.97); }
-        .product-card.in-cart { border-color: var(--bs-primary); }
+        .product-card:focus-visible { outline: 3px solid rgba(var(--ds-primary-rgb), .35); outline-offset: 2px; }
+        .product-card.in-cart { border-color: var(--ds-primary); box-shadow: 0 0 0 1px var(--ds-primary); }
+
+        /* Touch screens keep :hover after a tap, so only lift cards for a real pointer */
+        @media (hover: hover) {
+            .product-card:hover { border-color: var(--ds-primary); transform: translateY(-3px); }
+            .product-card:not(.in-cart):hover { box-shadow: 0 8px 20px rgba(var(--ds-primary-rgb), .16); }
+            .product-card:hover .product-thumb img,
+            .product-card:hover .product-thumb > .ti { transform: scale(1.08); }
+            .product-card:hover .product-add { background: var(--ds-primary); color: #fff; }
+        }
+
+        .product-card:active { transform: scale(.96); }
+
+        .product-add {
+            width: 28px;
+            height: 28px;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9px;
+            background: var(--ds-primary-bg-subtle);
+            color: var(--ds-primary-text-emphasis);
+            transition: background-color .18s, color .18s;
+        }
 
         .product-thumb {
             aspect-ratio: 4 / 3;
             border-radius: 10px;
-            background: var(--pos-muted);
+            background: var(--ds-info-bg-subtle);
             display: flex;
             align-items: center;
             justify-content: center;
             overflow: hidden;
         }
+
+        .product-thumb.is-service { background: var(--ds-primary-bg-subtle); }
+        .product-thumb.has-image { background: var(--pos-muted); }
+        .product-thumb.has-image > .ti { display: none; }
+        .product-thumb img,
+        .product-thumb > .ti { transition: transform .25s; }
 
         .product-thumb img { width: 100%; height: 100%; object-fit: cover; }
 
@@ -201,9 +234,11 @@
             justify-content: center;
             font-size: .8rem;
             font-weight: 700;
-            background: var(--bs-primary);
+            background: var(--ds-primary);
             color: #fff;
             box-shadow: 0 2px 6px rgba(0, 0, 0, .2);
+            z-index: 1;
+            animation: pos-pop .25s ease-out;
         }
 
         /* Cart */
@@ -216,6 +251,7 @@
         .cart-line {
             padding: 12px 16px;
             border-bottom: 1px solid var(--pos-border);
+            animation: pos-slide .25s ease-out;
         }
 
         .qty-stepper {
@@ -232,7 +268,10 @@
             border: 0;
             background: var(--pos-muted);
             color: inherit;
+            transition: background-color .15s, color .15s;
         }
+
+        .qty-stepper button:hover { background: var(--ds-primary-bg-subtle); color: var(--ds-primary-text-emphasis); }
 
         .qty-stepper input {
             width: 48px;
@@ -258,22 +297,30 @@
             min-height: 52px;
             font-weight: 600;
             border-radius: 12px;
+            transition: transform .12s, box-shadow .18s, background-color .15s, color .15s;
         }
+
+        .pay-btn:not(:disabled):active { transform: scale(.97); }
+        .pay-btn.btn-success:not(:disabled) { box-shadow: 0 6px 16px rgba(var(--ds-success-rgb), .28); }
 
         .pos-field {
             border-radius: 12px;
             padding: 10px 12px;
             min-height: 60px;
             background: var(--pos-muted);
+            border: 1px solid var(--pos-border);
+            transition: border-color .15s, box-shadow .15s;
         }
 
-        .served-by { background: var(--bs-primary-bg-subtle); }
+        .pos-field:focus-within { border-color: var(--ds-primary); box-shadow: 0 0 0 3px rgba(var(--ds-primary-rgb), .14); }
+
+        .served-by { background: var(--ds-primary-bg-subtle); }
 
         .pos-field .avatar-initials {
             width: 36px;
             height: 36px;
             border-radius: 50%;
-            background: var(--bs-primary);
+            background: var(--ds-primary);
             color: #fff;
             display: inline-flex;
             align-items: center;
@@ -283,8 +330,8 @@
         }
 
         .customer-field .avatar-initials {
-            background: var(--bs-secondary-bg);
-            color: var(--bs-secondary-color);
+            background: var(--ds-secondary-bg);
+            color: var(--ds-secondary-color);
         }
 
         .pos-field .field-action {
@@ -311,7 +358,7 @@
             outline: none;
             min-height: 24px;
         }
-        .customer-search-input::placeholder { color: var(--bs-secondary-color); font-weight: 500; }
+        .customer-search-input::placeholder { color: var(--ds-secondary-color); font-weight: 500; }
         .customer-results {
             position: absolute;
             top: calc(100% + 6px);
@@ -337,13 +384,14 @@
             text-align: left;
         }
         .customer-result:last-child { border-bottom: 0; }
-        .customer-result:hover, .customer-result:focus { background: var(--bs-primary-bg-subtle); outline: none; }
-        .customer-field.has-balance { background: var(--bs-danger-bg-subtle); }
-        .customer-field.has-balance .avatar-initials { background: var(--bs-danger); color: #fff; }
+        .customer-result:hover, .customer-result:focus { background: var(--ds-primary-bg-subtle); outline: none; }
+        .customer-field.has-balance { background: var(--ds-danger-bg-subtle); }
+        .customer-field.has-balance .avatar-initials { background: var(--ds-danger); color: #fff; }
 
         .pos-container .pos-field .form-select {
             border: 0;
             background-color: transparent;
+            color: var(--ds-body-color);
             font-weight: 600;
             padding-left: 0;
             min-height: auto;
@@ -357,6 +405,48 @@
             transform: translateX(-50%);
             z-index: 1090;
             width: min(92vw, 480px);
+        }
+
+        .cart-empty-icon {
+            width: 88px;
+            height: 88px;
+            margin: 0 auto 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed var(--pos-border);
+            border-radius: 50%;
+            background: var(--pos-muted);
+            color: var(--ds-secondary-color);
+        }
+
+        .cart-total { display: inline-block; animation: pos-bump .25s ease-out; }
+
+        /* Thin bar along the top of the products while the page is working */
+        .pos-progress { position: relative; height: 0; z-index: 2; }
+        .pos-progress span {
+            position: absolute;
+            inset: 0 0 auto;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--ds-primary), transparent);
+            background-size: 40% 100%;
+            background-repeat: no-repeat;
+            animation: pos-progress 1s linear infinite;
+        }
+
+        .pos-container .modal { animation: pos-fade .18s ease-out; }
+        .pos-container .modal-content { overflow: hidden; animation: pos-pop-in .22s ease-out; }
+
+        @keyframes pos-rise { from { opacity: 0; transform: translateY(10px); } }
+        @keyframes pos-slide { from { opacity: 0; transform: translateX(16px); } }
+        @keyframes pos-pop { from { transform: scale(.4); } 70% { transform: scale(1.15); } }
+        @keyframes pos-bump { 40% { transform: scale(1.08); } }
+        @keyframes pos-fade { from { opacity: 0; } }
+        @keyframes pos-pop-in { from { opacity: 0; transform: translateY(12px) scale(.97); } }
+        @keyframes pos-progress { from { background-position: -70% 0; } to { background-position: 170% 0; } }
+
+        @media (prefers-reduced-motion: reduce) {
+            .pos-container *:not(.spinner-border) { animation: none !important; transition: none !important; }
         }
 
         /* Touch-friendly inputs; 16px avoids iOS zoom */
@@ -459,6 +549,9 @@
             @php
                 $cartQuantities = collect($cart)->groupBy('id')->map(fn ($lines) => $lines->sum('quantity'));
             @endphp
+            <div class="pos-progress" aria-hidden="true">
+                <span wire:loading.delay wire:target="search,selectedCategory,selectedBusiness,addToCart"></span>
+            </div>
             <div class="product-grid" wire:loading.class="opacity-75" wire:target="search,selectedCategory">
                 @forelse($availableItems as $item)
                     @php $inCartQuantity = $cartQuantities[$item['id']] ?? 0; @endphp
@@ -466,22 +559,26 @@
                             wire:key="product-{{ $item['id'] }}"
                             wire:click="addToCart('{{ $item['id'] }}')"
                             class="product-card {{ $inCartQuantity > 0 ? 'in-cart' : '' }}"
+                            style="animation-delay: {{ min($loop->index, 14) * 20 }}ms"
                             title="{{ $item['name'] }}">
                         @if($inCartQuantity > 0)
-                            <span class="product-qty-badge">{{ $inCartQuantity + 0 }}</span>
+                            <span class="product-qty-badge" wire:key="product-qty-{{ $item['id'] }}-{{ $inCartQuantity }}">{{ $inCartQuantity + 0 }}</span>
                         @endif
-                        <div class="product-thumb">
+                        <div class="product-thumb {{ $item['type'] === 'Service' ? 'is-service' : '' }} {{ !empty($item['image']) ? 'has-image' : '' }}">
                             @if(!empty($item['image']))
-                                <img src="{{ asset('storage/' . $item['image']) }}" alt="" loading="lazy" onerror="this.remove()">
+                                <img src="{{ asset('storage/' . $item['image']) }}" alt="" loading="lazy" onerror="this.parentElement.classList.remove('has-image'); this.remove()">
                             @endif
                             <i class="ti ti-{{ $item['type'] === 'Service' ? 'car-garage text-primary' : 'package text-info' }} fs-1"></i>
                         </div>
                         <div class="product-name">{{ $item['name'] }}</div>
                         <div class="d-flex justify-content-between align-items-center gap-1">
                             <span class="fw-bold text-primary small">TZS {{ number_format($item['selling_price'], 0) }}</span>
-                            @if($item['require_plate_number'] === 'yes')
-                                <i class="ti ti-car text-muted" title="Requires plate number"></i>
-                            @endif
+                            <span class="d-inline-flex align-items-center gap-1">
+                                @if($item['require_plate_number'] === 'yes')
+                                    <i class="ti ti-car text-muted" title="Requires plate number"></i>
+                                @endif
+                                <span class="product-add" aria-hidden="true"><i class="ti ti-plus"></i></span>
+                            </span>
                         </div>
                     </button>
                 @empty
@@ -510,7 +607,8 @@
                     <span class="avatar-initials {{ $staffName ? '' : 'bg-danger' }}">{{ $staffInitials }}</span>
                     <div class="flex-grow-1 min-w-0">
                         <small class="text-muted d-block lh-1">Served by</small>
-                        <select wire:model.live="selectedStaff" class="form-select form-select-sm" aria-label="Served by">
+                        {{-- Keyed by business: a reused select keeps showing the previous option, not the staff the sale is recorded under --}}
+                        <select wire:key="served-by-{{ $selectedBusiness }}" wire:model.live="selectedStaff" class="form-select form-select-sm" aria-label="Served by">
                             @if(!$staffName)
                                 <option value="">Select staff member</option>
                             @endif
@@ -622,7 +720,7 @@
                     </div>
                 @empty
                     <div class="text-center text-muted py-5 px-3">
-                        <i class="ti ti-shopping-cart fs-1 d-block mb-2"></i>
+                        <div class="cart-empty-icon"><i class="ti ti-shopping-cart fs-1"></i></div>
                         <div class="fw-semibold">Cart is empty</div>
                         <small><span class="d-none d-lg-inline">Click</span><span class="d-lg-none">Tap</span> a product to add it.</small>
                         <div class="d-lg-none mt-3">
@@ -648,7 +746,7 @@
                 @endif
                 <div class="d-flex justify-content-between align-items-baseline mb-3">
                     <span class="fw-semibold">Total</span>
-                    <span class="fs-3 fw-bold text-primary">TZS {{ number_format($cartTotal, 0) }}</span>
+                    <span class="cart-total fs-3 fw-bold text-primary" wire:key="cart-total-{{ $cartTotal }}">TZS {{ number_format($cartTotal, 0) }}</span>
                 </div>
 
                 <button wire:click="quickCashOut" wire:loading.attr="disabled" class="btn btn-success pay-btn w-100 mb-2" @disabled(empty($cart))>
