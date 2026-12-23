@@ -31,6 +31,13 @@
     // Generate unique ID
     $uniqueId = $name . '_' . uniqid();
 
+    // Options may be value => label pairs, or records (models or arrays) with an id and a name
+    $options = collect($options)->mapWithKeys(fn ($option, $key) => match (true) {
+        $option instanceof \Illuminate\Database\Eloquent\Model => [$option->getKey() => $option->name],
+        is_array($option) && array_key_exists('id', $option) && array_key_exists('name', $option) => [$option['id'] => $option['name']],
+        default => [$key => $option],
+    })->all();
+
     // Default placeholder
     $defaultPlaceholder = $placeholder ?? ($label ? "Select {$label}" : "Select an option");
 @endphp
@@ -58,7 +65,7 @@
             @if($disabled) disabled @endif
             @if($multiple) multiple @endif>
 
-            @if(!$multiple && !$required)
+            @if(!$multiple && !$required && !array_key_exists('', $options))
                 <option value="">{{ $defaultPlaceholder }}</option>
             @endif
 

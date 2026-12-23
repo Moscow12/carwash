@@ -5,13 +5,14 @@ namespace App\Livewire\Owner\Expenses;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\WithPagination;
+use App\Traits\HasBusinessAccess;
 use Illuminate\Support\Facades\Auth;
 use App\Models\expense_category;
 
 #[Layout('components.layouts.app-owner')]
 class Category extends Component
 {
-    use WithPagination;
+    use HasBusinessAccess, WithPagination;
 
     public $search = '';
     public $perPage = 25;
@@ -48,6 +49,10 @@ class Category extends Component
 
     public function updatedSelectedBusiness()
     {
+        if ($this->selectedBusiness) {
+            $this->authorizeBusiness($this->selectedBusiness);
+        }
+
         $this->resetPage();
         $this->loadStats();
     }
@@ -99,7 +104,7 @@ class Category extends Component
 
     public function edit($id)
     {
-        $category = expense_category::find($id);
+        $category = expense_category::whereIn('business_id', $this->getAccessibleBusinessIds())->find($id);
         if ($category) {
             $this->editingId = $id;
             $this->name = $category->name;
@@ -123,6 +128,8 @@ class Category extends Component
             return;
         }
 
+        $this->authorizeBusiness($this->selectedBusiness);
+
         try {
             $data = [
                 'name' => $this->name,
@@ -133,7 +140,7 @@ class Category extends Component
             ];
 
             if ($this->editingId) {
-                $category = expense_category::find($this->editingId);
+                $category = expense_category::whereIn('business_id', $this->getAccessibleBusinessIds())->find($this->editingId);
                 if ($category) {
                     // Prevent setting parent to self or own children
                     if ($this->isSubcategory && $this->parent_id === $this->editingId) {
@@ -158,7 +165,7 @@ class Category extends Component
     public function delete($id)
     {
         try {
-            $category = expense_category::find($id);
+            $category = expense_category::whereIn('business_id', $this->getAccessibleBusinessIds())->find($id);
             if ($category) {
                 // Check if has children
                 if ($category->children()->count() > 0) {
@@ -210,8 +217,8 @@ class Category extends Component
             $parentCategories = expense_category::where('business_id', $this->selectedBusiness)
                 ->parentCategories()
                 ->when($this->search, function ($q) {
-                    $q->where('name', 'like', "%{$this->search}%")
-                        ->orWhere('code', 'like', "%{$this->search}%");
+                    $q->where(fn ($query) => $query->where('name', 'like', "%{$this->search}%")
+                        ->orWhere('code', 'like', "%{$this->search}%"));
                 })
                 ->with('children')
                 ->orderBy('name')

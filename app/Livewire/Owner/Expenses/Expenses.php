@@ -5,8 +5,11 @@ namespace App\Livewire\Owner\Expenses;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\WithPagination;
+use App\Traits\HasBusinessAccess;
 use App\Traits\WithPrintMode;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use App\Models\expenses as ExpenseModel;
 use App\Models\expense_category;
 use App\Models\staffs;
@@ -16,9 +19,9 @@ use Carbon\Carbon;
 #[Layout('components.layouts.app-owner')]
 class Expenses extends Component
 {
-    use WithPagination, WithPrintMode;
+    use HasBusinessAccess, WithPagination, WithPrintMode;
 
-    // Filters
+    // Filters; an empty business means all of the user's locations
     public $selectedBusiness = '';
     public $categoryFilter = '';
     public $subcategoryFilter = '';
@@ -35,6 +38,7 @@ class Expenses extends Component
     public $editingId = null;
 
     // Form fields
+    public $business_id = '';
     public $expense_date = '';
     public $reference_no = '';
     public $category_id = '';
@@ -59,34 +63,121 @@ class Expenses extends Component
 
     public function mount()
     {
-        $firstBusiness = Auth::user()->assignedBusinesses()->first();
-        if ($firstBusiness) {
-            $this->selectedBusiness = $firstBusiness->id;
+        // With a single location there is nothing to choose between
+        $businessIds = $this->getAccessibleBusinessIds();
+        if (count($businessIds) === 1) {
+            $this->selectedBusiness = $businessIds[0];
         }
 
-        // Set default date range to current year
-        $this->dateFrom = Carbon::now()->startOfYear()->format('Y-m-d');
-        $this->dateTo = Carbon::now()->endOfYear()->format('Y-m-d');
+        $this->setDefaultDates();
         $this->expense_date = Carbon::now()->format('Y-m-d');
     }
 
-    public function updatingSearch()
+    /** The current year. */
+    private function setDefaultDates(): void
     {
-        $this->resetPage();
+        $this->dateFrom = Carbon::now()->startOfYear()->format('Y-m-d');
+        $this->dateTo = Carbon::now()->endOfYear()->format('Y-m-d');
+    }
+
+    /**
+     * Any filter change goes back to page 1; otherwise a shorter list can look empty.
+     */
+    public function updated($property)
+    {
+        $filters = ['selectedBusiness', 'categoryFilter', 'subcategoryFilter', 'paymentStatusFilter', 'expenseForFilter', 'contactFilter', 'dateFrom', 'dateTo', 'search', 'perPage'];
+
+        if (in_array($property, $filters, true)) {
+            $this->resetPage();
+        }
     }
 
     public function updatedSelectedBusiness()
     {
-        $this->resetPage();
-        $this->categoryFilter = '';
-        $this->subcategoryFilter = '';
-        $this->loadStats();
+        if ($this->selectedBusiness) {
+            $this->authorizeBusiness($this->selectedBusiness);
+        }
+
+        // These lists belong to a location, so a choice from the previous one no longer applies
+        $this->reset('categoryFilter', 'subcategoryFilter', 'expenseForFilter', 'contactFilter');
     }
 
     public function updatedCategoryFilter()
     {
         $this->subcategoryFilter = '';
+    }
+
+    public function clearFilters(): void
+    {
+        $this->reset('categoryFilter', 'subcategoryFilter', 'paymentStatusFilter', 'expenseForFilter', 'contactFilter', 'search');
+        if (count($this->getAccessibleBusinessIds()) > 1) {
+            $this->selectedBusiness = '';
+        }
+        $this->setDefaultDates();
         $this->resetPage();
+    }
+
+    /** Location chosen in the add/edit form. */
+    public function updatedBusinessId(): void
+    {
+        if ($this->business_id) {
+            $this->authorizeBusiness($this->business_id);
+        }
+
+        $this->category_id = '';
+        $this->subcategory_id = '';
+        $this->expense_for_id = '';
+        $this->contact_id = '';
+
+        if (! $this->editingId) {
+            $this->reference_no = $this->business_id ? ExpenseModel::generateReferenceNo($this->business_id) : '';
+        }
+    }
+
+    public function updatedCategoryId(): void
+    {
+        $this->subcategory_id = '';
+    }
+
+    /**
+     * The businesses the filters cover: the chosen one, or all the user may see.
+     *
+     * @return array<int, string>
+     */
+    private function filteredBusinessIds(): array
+    {
+        $businessIds = $this->getAccessibleBusinessIds();
+
+        return $this->selectedBusiness ? array_values(array_intersect($businessIds, [$this->selectedBusiness])) : $businessIds;
+    }
+
+    /** Expenses the user may open or change, whatever the filters say. */
+    private function accessibleExpenses(): Builder
+    {
+        return ExpenseModel::whereIn('business_id', $this->getAccessibleBusinessIds());
+    }
+
+    /** Expenses matching every filter; the table, the totals and the cards all use it. */
+    private function filteredExpenses(): Builder
+    {
+        return ExpenseModel::whereIn('business_id', $this->filteredBusinessIds())
+            ->when($this->categoryFilter, fn ($q) => $q->where('category_id', $this->categoryFilter))
+            ->when($this->subcategoryFilter, fn ($q) => $q->where('subcategory_id', $this->subcategoryFilter))
+            ->when($this->paymentStatusFilter, fn ($q) => $q->where('payment_status', $this->paymentStatusFilter))
+            ->when($this->expenseForFilter, fn ($q) => $q->where('expense_for_id', $this->expenseForFilter))
+            ->when($this->contactFilter, fn ($q) => $q->where('contact_id', $this->contactFilter))
+            ->when($this->dateFrom, fn ($q) => $q->whereDate('expense_date', '>=', $this->dateFrom))
+            ->when($this->dateTo, fn ($q) => $q->whereDate('expense_date', '<=', $this->dateTo))
+            ->when(trim($this->search) !== '', function ($q) {
+                $term = '%'.trim($this->search).'%';
+                $q->where(fn ($query) => $query
+                    ->where('reference_no', 'like', $term)
+                    ->orWhere('expense_note', 'like', $term)
+                    ->orWhere('expense_for', 'like', $term)
+                    ->orWhere('contact', 'like', $term)
+                    ->orWhereHas('expenseForStaff', fn ($staff) => $staff->where('name', 'like', $term))
+                    ->orWhereHas('contactSupplier', fn ($supplier) => $supplier->where('name', 'like', $term)));
+            });
     }
 
     public function updatedIsRecurring()
@@ -99,32 +190,21 @@ class Expenses extends Component
 
     public function loadStats()
     {
-        if (!$this->selectedBusiness) {
-            $this->totalExpenses = 0;
-            $this->totalAmount = 0;
-            $this->totalPaid = 0;
-            $this->totalPending = 0;
-            return;
-        }
+        $query = $this->filteredExpenses();
 
-        $baseQuery = ExpenseModel::where('business_id', $this->selectedBusiness);
-
-        if ($this->dateFrom && $this->dateTo) {
-            $baseQuery->inDateRange($this->dateFrom, $this->dateTo);
-        }
-
-        $this->totalExpenses = (clone $baseQuery)->count();
-        $this->totalAmount = (clone $baseQuery)->sum('total_amount');
-        $this->totalPaid = (clone $baseQuery)->paid()->sum('total_amount');
-        $this->totalPending = (clone $baseQuery)->where('payment_status', '!=', 'paid')->sum('payment_due');
+        $this->totalExpenses = (clone $query)->count();
+        $this->totalAmount = (clone $query)->sum('total_amount');
+        $this->totalPaid = (clone $query)->paid()->sum('total_amount');
+        $this->totalPending = (clone $query)->where('payment_status', '!=', 'paid')->sum('payment_due');
     }
 
     public function openModal()
     {
         $this->resetForm();
         $this->expense_date = Carbon::now()->format('Y-m-d');
-        if ($this->selectedBusiness) {
-            $this->reference_no = ExpenseModel::generateReferenceNo($this->selectedBusiness);
+        $this->business_id = $this->selectedBusiness;
+        if ($this->business_id) {
+            $this->reference_no = ExpenseModel::generateReferenceNo($this->business_id);
         }
         $this->showModal = true;
     }
@@ -138,6 +218,7 @@ class Expenses extends Component
     public function resetForm()
     {
         $this->editingId = null;
+        $this->business_id = '';
         $this->expense_date = Carbon::now()->format('Y-m-d');
         $this->reference_no = '';
         $this->category_id = '';
@@ -158,9 +239,10 @@ class Expenses extends Component
 
     public function edit($id)
     {
-        $expense = ExpenseModel::find($id);
+        $expense = $this->accessibleExpenses()->find($id);
         if ($expense) {
             $this->editingId = $id;
+            $this->business_id = $expense->business_id;
             $this->expense_date = $expense->expense_date->format('Y-m-d');
             $this->reference_no = $expense->reference_no;
             $this->category_id = $expense->category_id ?? '';
@@ -182,16 +264,22 @@ class Expenses extends Component
 
     public function save()
     {
+        // Everything picked in the form must belong to the chosen location
+        $inLocation = fn (string $table) => ['nullable', Rule::exists($table, 'id')->where('business_id', $this->business_id)];
+
         $this->validate([
+            'business_id' => ['required', Rule::in($this->getAccessibleBusinessIds())],
             'expense_date' => 'required|date',
             'total_amount' => 'required|numeric|min:0',
             'payment_status' => 'required|in:pending,partial,paid',
+            'category_id' => $inLocation('expense_categories'),
+            'subcategory_id' => $inLocation('expense_categories'),
+            'expense_for_id' => $inLocation('staffs'),
+            'contact_id' => $inLocation('supliers'),
+        ], [
+            'business_id.required' => 'Choose a business location.',
+            'business_id.in' => 'Choose a business location from the list.',
         ]);
-
-        if (!$this->selectedBusiness) {
-            session()->flash('error', 'Please select a business first.');
-            return;
-        }
 
         try {
             $paymentDue = $this->payment_status === 'paid' ? 0 : $this->total_amount;
@@ -201,8 +289,8 @@ class Expenses extends Component
 
             $data = [
                 'expense_date' => $this->expense_date,
-                'reference_no' => $this->reference_no ?: ExpenseModel::generateReferenceNo($this->selectedBusiness),
-                'business_id' => $this->selectedBusiness,
+                'reference_no' => $this->reference_no ?: ExpenseModel::generateReferenceNo($this->business_id),
+                'business_id' => $this->business_id,
                 'category_id' => $this->category_id ?: null,
                 'subcategory_id' => $this->subcategory_id ?: null,
                 'total_amount' => $this->total_amount,
@@ -220,7 +308,7 @@ class Expenses extends Component
             ];
 
             if ($this->editingId) {
-                $expense = ExpenseModel::find($this->editingId);
+                $expense = $this->accessibleExpenses()->find($this->editingId);
                 if ($expense) {
                     $expense->update($data);
                     session()->flash('message', 'Expense updated successfully.');
@@ -241,7 +329,7 @@ class Expenses extends Component
     public function delete($id)
     {
         try {
-            $expense = ExpenseModel::find($id);
+            $expense = $this->accessibleExpenses()->find($id);
             if ($expense) {
                 $expense->delete();
                 $this->loadStats();
@@ -254,7 +342,7 @@ class Expenses extends Component
 
     public function markAsPaid($id)
     {
-        $expense = ExpenseModel::find($id);
+        $expense = $this->accessibleExpenses()->find($id);
         if ($expense) {
             $expense->update([
                 'payment_status' => 'paid',
@@ -265,102 +353,58 @@ class Expenses extends Component
         }
     }
 
-    public function getCategories()
+    /**
+     * Turn records into id => name. When several locations are listed together,
+     * the location is added so same-named entries can be told apart.
+     *
+     * @return array<string, string>
+     */
+    private function options(Builder $query, array $businessIds): array
     {
-        if (!$this->selectedBusiness) {
-            return collect();
-        }
+        $rows = $query->whereIn('business_id', $businessIds)->orderBy('name')->get();
+        $names = count($businessIds) > 1 ? $this->getAccessibleBusinesses()->pluck('name', 'id') : null;
 
-        return expense_category::where('business_id', $this->selectedBusiness)
-            ->parentCategories()
-            ->active()
-            ->orderBy('name')
-            ->get();
+        return $rows->mapWithKeys(fn ($row) => [
+            $row->id => $row->name.($names ? ' ('.($names[$row->business_id] ?? '-').')' : ''),
+        ])->all();
     }
 
-    public function getSubcategories($parentId = null)
+    private function subcategoriesOf(string $categoryId): Builder
     {
-        if (!$this->selectedBusiness) {
-            return collect();
-        }
-
-        $query = expense_category::where('business_id', $this->selectedBusiness)
-            ->subCategories()
-            ->active()
-            ->orderBy('name');
-
-        if ($parentId) {
-            $query->where('parent_id', $parentId);
-        }
-
-        return $query->get();
-    }
-
-    public function getStaffs()
-    {
-        if (!$this->selectedBusiness) {
-            return collect();
-        }
-
-        return staffs::where('business_id', $this->selectedBusiness)
-            ->active()
-            ->orderBy('name')
-            ->get();
-    }
-
-    public function getSuppliers()
-    {
-        return suplier::active()->orderBy('name')->get();
+        return expense_category::query()->subCategories()->active()->when($categoryId, fn ($q) => $q->where('parent_id', $categoryId));
     }
 
     public function render()
     {
         $this->loadStats();
 
-        $businesses = Auth::user()->assignedBusinesses()->orderBy('name')->get();
+        $filterIds = $this->filteredBusinessIds();
+        $formIds = $this->showModal && $this->business_id ? array_values(array_intersect($this->getAccessibleBusinessIds(), [$this->business_id])) : [];
 
-        $expenses = collect();
-        $paidCount = 0;
-        $grandTotal = 0;
-        $grandPaymentDue = 0;
+        $query = $this->filteredExpenses();
+        $paidCount = (clone $query)->paid()->count();
+        $grandPaymentDue = (clone $query)->sum('payment_due');
 
-        if ($this->selectedBusiness) {
-            $query = ExpenseModel::where('business_id', $this->selectedBusiness)
-                ->when($this->categoryFilter, fn($q) => $q->where('category_id', $this->categoryFilter))
-                ->when($this->subcategoryFilter, fn($q) => $q->where('subcategory_id', $this->subcategoryFilter))
-                ->when($this->paymentStatusFilter, fn($q) => $q->where('payment_status', $this->paymentStatusFilter))
-                ->when($this->expenseForFilter, fn($q) => $q->where('expense_for_id', $this->expenseForFilter))
-                ->when($this->contactFilter, fn($q) => $q->where('contact_id', $this->contactFilter))
-                ->when($this->dateFrom && $this->dateTo, fn($q) => $q->inDateRange($this->dateFrom, $this->dateTo))
-                ->when($this->search, function ($q) {
-                    $q->where(function ($query) {
-                        $query->where('reference_no', 'like', "%{$this->search}%")
-                            ->orWhere('expense_note', 'like', "%{$this->search}%")
-                            ->orWhere('expense_for', 'like', "%{$this->search}%")
-                            ->orWhere('contact', 'like', "%{$this->search}%");
-                    });
-                })
-                ->with(['category', 'subcategory', 'business', 'addedByUser', 'expenseForStaff', 'contactSupplier'])
-                ->orderBy('expense_date', 'desc')
-                ->orderBy('created_at', 'desc');
-
-            // Calculate totals before pagination
-            $paidCount = (clone $query)->paid()->count();
-            $grandTotal = (clone $query)->sum('total_amount');
-            $grandPaymentDue = (clone $query)->sum('payment_due');
-
-            $expenses = $this->paginateForPrint($query);
-        }
+        $expenses = $this->paginateForPrint($query
+            ->with(['category', 'subcategory', 'business', 'addedByUser', 'expenseForStaff', 'contactSupplier'])
+            ->orderBy('expense_date', 'desc')
+            ->orderBy('created_at', 'desc'));
 
         return view('livewire.owner.expenses.expenses', [
             'expenses' => $expenses,
-            'businesses' => $businesses,
-            'categories' => $this->getCategories(),
-            'subcategories' => $this->getSubcategories($this->categoryFilter ?: $this->category_id),
-            'staffs' => $this->getStaffs(),
-            'suppliers' => $this->getSuppliers(),
+            'businesses' => $this->getAccessibleBusinesses()->orderBy('name')->pluck('name', 'id')->all(),
+            // Filter lists
+            'categories' => $this->options(expense_category::query()->parentCategories()->active(), $filterIds),
+            'subcategories' => $this->options($this->subcategoriesOf((string) $this->categoryFilter), $filterIds),
+            'staffs' => $this->options(staffs::query()->active(), $filterIds),
+            'suppliers' => $this->options(suplier::query()->active(), $filterIds),
+            // Add/edit form lists, for the location chosen in the form
+            'formCategories' => $this->options(expense_category::query()->parentCategories()->active(), $formIds),
+            'formSubcategories' => $this->category_id ? $this->options($this->subcategoriesOf((string) $this->category_id), $formIds) : [],
+            'formStaffs' => $this->options(staffs::query()->active(), $formIds),
+            'formSuppliers' => $this->options(suplier::query()->active(), $formIds),
             'paidCount' => $paidCount,
-            'grandTotal' => $grandTotal,
+            'grandTotal' => $this->totalAmount,
             'grandPaymentDue' => $grandPaymentDue,
         ]);
     }

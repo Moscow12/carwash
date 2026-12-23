@@ -88,82 +88,80 @@
 
     <!-- Filters Card -->
     <div class="card border-0 shadow-sm mb-4">
-        <div class="card-header bg-transparent">
+        <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
             <h6 class="mb-0 text-primary"><i class="ti ti-filter me-2"></i>Filters</h6>
+            <div class="d-flex align-items-center gap-2">
+                <span wire:loading.delay class="spinner-border spinner-border-sm text-primary" aria-label="Loading"></span>
+                <button type="button" wire:click="clearFilters" class="btn btn-sm btn-outline-secondary">
+                    <i class="ti ti-filter-off me-1"></i> Clear filters
+                </button>
+            </div>
         </div>
         <div class="card-body">
             <div class="row g-3">
-                <div class="col-md-3">
-                    <x-forms.select2
-                        name="selectedBusiness"
-                        label="Business Location"
-                        :options="$businesses"
-                        wire:model.live="selectedBusiness"
-                        placeholder="All locations"
-                        wrapper="false"
-                    />
+                <div class="col-sm-6 col-lg-3">
+                    <label class="form-label small" for="selectedBusiness">Business Location</label>
+                    <select id="selectedBusiness" wire:model.live="selectedBusiness" class="form-select">
+                        @if(count($businesses) !== 1)
+                            <option value="">All locations</option>
+                        @endif
+                        @foreach($businesses as $id => $name)
+                            <option value="{{ $id }}" wire:key="location-option-{{ $id }}">{{ $name }}</option>
+                        @endforeach
+                    </select>
                 </div>
-                <div class="col-md-3">
-                    <x-forms.select2
-                        name="expenseForFilter"
-                        label="Expense for"
-                        :options="$staffs"
-                        wire:model.live="expenseForFilter"
-                        placeholder="All"
-                        wrapper="false"
-                    />
+                <div class="col-sm-6 col-lg-3">
+                    <label class="form-label small" for="expenseForFilter">Expense for</label>
+                    <select id="expenseForFilter" wire:key="expenseForFilter-{{ $selectedBusiness }}" wire:model.live="expenseForFilter" class="form-select">
+                        <option value="">All</option>
+                        @foreach($staffs as $id => $name)
+                            <option value="{{ $id }}" wire:key="expenseForFilter-option-{{ $id }}">{{ $name }}</option>
+                        @endforeach
+                    </select>
                 </div>
-                <div class="col-md-3">
-                    <x-forms.select2
-                        name="contactFilter"
-                        label="Contact"
-                        :options="$suppliers"
-                        wire:model.live="contactFilter"
-                        placeholder="All"
-                        wrapper="false"
-                    />
+                <div class="col-sm-6 col-lg-3">
+                    <label class="form-label small" for="contactFilter">Contact</label>
+                    <select id="contactFilter" wire:key="contactFilter-{{ $selectedBusiness }}" wire:model.live="contactFilter" class="form-select">
+                        <option value="">All</option>
+                        @foreach($suppliers as $id => $name)
+                            <option value="{{ $id }}" wire:key="contactFilter-option-{{ $id }}">{{ $name }}</option>
+                        @endforeach
+                    </select>
                 </div>
-                <div class="col-md-3">
-                    <x-forms.select2
-                        name="categoryFilter"
-                        label="Expense Category"
-                        :options="$categories"
-                        wire:model.live="categoryFilter"
-                        placeholder="All"
-                        wrapper="false"
-                    />
+                <div class="col-sm-6 col-lg-3">
+                    <label class="form-label small" for="categoryFilter">Expense Category</label>
+                    <select id="categoryFilter" wire:key="categoryFilter-{{ $selectedBusiness }}" wire:model.live="categoryFilter" class="form-select">
+                        <option value="">All</option>
+                        @foreach($categories as $id => $name)
+                            <option value="{{ $id }}" wire:key="categoryFilter-option-{{ $id }}">{{ $name }}</option>
+                        @endforeach
+                    </select>
                 </div>
-                <div class="col-md-3">
-                    <x-forms.select2
-                        name="subcategoryFilter"
-                        label="Sub category"
-                        :options="$subcategories"
-                        wire:model.live="subcategoryFilter"
-                        placeholder="All"
-                        wrapper="false"
-                    />
+                <div class="col-sm-6 col-lg-3">
+                    <label class="form-label small" for="subcategoryFilter">Sub category</label>
+                    <select id="subcategoryFilter" wire:key="subcategoryFilter-{{ $selectedBusiness }}-{{ $categoryFilter }}" wire:model.live="subcategoryFilter" class="form-select">
+                        <option value="">All</option>
+                        @foreach($subcategories as $id => $name)
+                            <option value="{{ $id }}" wire:key="subcategoryFilter-option-{{ $id }}">{{ $name }}</option>
+                        @endforeach
+                    </select>
                 </div>
-                <div class="col-md-3">
-                    <label class="form-label small">Date Range:</label>
-                    <div class="input-group">
-                        <input type="date" wire:model.live="dateFrom" class="form-control">
-                        <span class="input-group-text">-</span>
-                        <input type="date" wire:model.live="dateTo" class="form-control">
-                    </div>
+                <div class="col-sm-6 col-lg-3">
+                    <label class="form-label small" for="paymentStatusFilter">Payment Status</label>
+                    <select id="paymentStatusFilter" wire:key="paymentStatusFilter" wire:model.live="paymentStatusFilter" class="form-select">
+                        <option value="">All</option>
+                        @foreach(['paid' => 'Paid', 'partial' => 'Partial', 'pending' => 'Pending'] as $id => $name)
+                            <option value="{{ $id }}" wire:key="paymentStatusFilter-option-{{ $id }}">{{ $name }}</option>
+                        @endforeach
+                    </select>
                 </div>
-                <div class="col-md-3">
-                    <x-forms.select2
-                        name="paymentStatusFilter"
-                        label="Payment Status"
-                        :options="[
-                            ['id' => 'paid', 'name' => 'Paid'],
-                            ['id' => 'partial', 'name' => 'Partial'],
-                            ['id' => 'pending', 'name' => 'Pending']
-                        ]"
-                        wire:model.live="paymentStatusFilter"
-                        placeholder="All"
-                        wrapper="false"
-                    />
+                <div class="col-sm-6 col-lg-3">
+                    <label class="form-label small" for="dateFrom">From</label>
+                    <input type="date" id="dateFrom" wire:model.live="dateFrom" max="{{ $dateTo }}" class="form-control">
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <label class="form-label small" for="dateTo">To</label>
+                    <input type="date" id="dateTo" wire:model.live="dateTo" min="{{ $dateFrom }}" class="form-control">
                 </div>
             </div>
         </div>
@@ -193,6 +191,8 @@
                     <div class="btn-group btn-group-sm">
                         <x-print.button title="Expenses" :business="$selectedBusiness" all class="btn btn-outline-secondary" :meta="[
                             'Period' => $dateFrom || $dateTo ? ($dateFrom ? \Carbon\Carbon::parse($dateFrom)->format('d M Y') : 'Start').' – '.($dateTo ? \Carbon\Carbon::parse($dateTo)->format('d M Y') : 'Today') : 'All dates',
+                            'Location' => $selectedBusiness ? null : 'All locations',
+                            'Category' => $categories[$categoryFilter] ?? null,
                             'Payment' => $paymentStatusFilter ? ucfirst($paymentStatusFilter) : null,
                             'Search' => $search,
                         ]" />
@@ -227,7 +227,7 @@
                     </thead>
                     <tbody>
                         @forelse($expenses as $expense)
-                            <tr>
+                            <tr wire:key="expense-{{ $expense->id }}">
                                 <td>
                                     <div class="dropdown">
                                         <button class="btn btn-sm btn-info dropdown-toggle" type="button" data-bs-toggle="dropdown">
@@ -330,6 +330,18 @@
                     </div>
                     <div class="modal-body">
                         <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label" for="expenseLocation">Business Location <span class="text-danger">*</span></label>
+                                <select id="expenseLocation" wire:model.live="business_id" class="form-select @error('business_id') is-invalid @enderror">
+                                    <option value="">Select location</option>
+                                    @foreach($businesses as $id => $name)
+                                        <option value="{{ $id }}" wire:key="form-location-{{ $id }}">{{ $name }}</option>
+                                    @endforeach
+                                </select>
+                                @error('business_id')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
                             <div class="col-md-6">
                                 <label class="form-label">Expense Date <span class="text-danger">*</span></label>
                                 <input type="date" wire:model="expense_date" class="form-control @error('expense_date') is-invalid @enderror">
@@ -343,19 +355,19 @@
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">Expense Category</label>
-                                <select wire:model.live="category_id" class="form-select">
+                                <select wire:key="form-category-{{ $business_id }}" wire:model.live="category_id" class="form-select">
                                     <option value="">Select Category</option>
-                                    @foreach($categories as $category)
-                                        <option value="{{ $category->id }}">{{ $category->name }}</option>
+                                    @foreach($formCategories as $id => $name)
+                                        <option value="{{ $id }}" wire:key="form-category-{{ $id }}">{{ $name }}</option>
                                     @endforeach
                                 </select>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">Sub Category</label>
-                                <select wire:model="subcategory_id" class="form-select">
+                                <select wire:key="form-subcategory-{{ $business_id }}-{{ $category_id }}" wire:model="subcategory_id" class="form-select">
                                     <option value="">Select Sub Category</option>
-                                    @foreach($subcategories as $subcategory)
-                                        <option value="{{ $subcategory->id }}">{{ $subcategory->name }}</option>
+                                    @foreach($formSubcategories as $id => $name)
+                                        <option value="{{ $id }}" wire:key="form-subcategory-{{ $id }}">{{ $name }}</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -389,20 +401,20 @@
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">Expense For (Staff)</label>
-                                <select wire:model="expense_for_id" class="form-select">
+                                <select wire:key="form-staff-{{ $business_id }}" wire:model="expense_for_id" class="form-select">
                                     <option value="">Select Staff</option>
-                                    @foreach($staffs as $staff)
-                                        <option value="{{ $staff->id }}">{{ $staff->name }}</option>
+                                    @foreach($formStaffs as $id => $name)
+                                        <option value="{{ $id }}" wire:key="form-staff-{{ $id }}">{{ $name }}</option>
                                     @endforeach
                                 </select>
                                 <input type="text" wire:model="expense_for" class="form-control mt-2" placeholder="Or enter name manually">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">Contact (Supplier)</label>
-                                <select wire:model="contact_id" class="form-select">
+                                <select wire:key="form-supplier-{{ $business_id }}" wire:model="contact_id" class="form-select">
                                     <option value="">Select Supplier</option>
-                                    @foreach($suppliers as $supplier)
-                                        <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
+                                    @foreach($formSuppliers as $id => $name)
+                                        <option value="{{ $id }}" wire:key="form-supplier-{{ $id }}">{{ $name }}</option>
                                     @endforeach
                                 </select>
                                 <input type="text" wire:model="contact" class="form-control mt-2" placeholder="Or enter contact manually">
