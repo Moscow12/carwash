@@ -33,6 +33,15 @@ trait HasBusinessAccess
     }
 
     /**
+     * Stop with a 403 unless the current user may use this business.
+     * Public Livewire properties can be changed in the browser, so check before every read or write.
+     */
+    protected function authorizeBusiness(?string $businessId): void
+    {
+        abort_unless($businessId && $this->hasAccessToBusiness($businessId), 403);
+    }
+
+    /**
      * Get the first accessible business for current user
      */
     public function getFirstAccessibleBusiness()

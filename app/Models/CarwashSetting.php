@@ -105,6 +105,8 @@ class CarwashSetting extends Model
         'sms_sender_id',
         'sms_sale_notification',
         'sms_payment_notification',
+        'sms_sale_template',
+        'sms_payment_template',
         // Reward Point Settings
         'reward_enabled',
         'reward_points_per_amount',
@@ -211,19 +213,6 @@ class CarwashSetting extends Model
     }
 
     /**
-     * SMS providers offered in SMS Settings: key => name.
-     *
-     * @var array<string, string>
-     */
-    public const SMS_PROVIDERS = [
-        'ghala' => 'Ghala SMS',
-        'beem' => 'Beem Africa',
-        'africastalking' => "Africa's Talking",
-        'twilio' => 'Twilio',
-        'nexmo' => 'Nexmo',
-    ];
-
-    /**
      * Currencies offered in Business Settings: code => name and the symbols people use for it (first is the default).
      *
      * @var array<string, array{name: string, symbols: array<int, string>}>
@@ -321,6 +310,19 @@ class CarwashSetting extends Model
         $number = number_format($amount, $decimals, $decimal, $thousands);
 
         return $position === 'after' ? "{$number} {$symbol}" : "{$symbol} {$number}";
+    }
+
+    /** Format an amount with this business's currency settings. */
+    public function money(float $amount): string
+    {
+        return self::formatMoney(
+            $amount,
+            (string) ($this->currency_symbol ?? 'TZS'),
+            (string) ($this->currency_position ?? 'before'),
+            (int) ($this->decimal_places ?? 2),
+            (string) ($this->thousand_separator ?? ','),
+            (string) ($this->decimal_separator ?? '.'),
+        );
     }
 
     // Default settings

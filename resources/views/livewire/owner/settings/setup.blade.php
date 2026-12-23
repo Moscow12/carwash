@@ -794,6 +794,7 @@
 
                     <!-- SMS Settings -->
                     @if($activeTab === 'sms')
+                        @php $smsProviders = \App\Services\Sms\SmsManager::providers(); @endphp
                         <h5 class="card-title mb-4"><i class="ti ti-message me-2"></i>SMS Settings</h5>
                         <div class="row g-3">
                             <div class="col-12">
@@ -807,8 +808,8 @@
                                     <label class="form-label" for="settingSmsProvider">SMS Provider</label>
                                     <select id="settingSmsProvider" wire:model.live="sms_provider" class="form-select @error('sms_provider') is-invalid @enderror">
                                         <option value="">Select Provider</option>
-                                        @foreach(\App\Models\CarwashSetting::SMS_PROVIDERS as $key => $providerName)
-                                            <option value="{{ $key }}" wire:key="sms-provider-{{ $key }}">{{ $providerName }}</option>
+                                        @foreach($smsProviders as $key => $provider)
+                                            <option value="{{ $key }}" wire:key="sms-provider-{{ $key }}">{{ $provider['label'] }}</option>
                                         @endforeach
                                     </select>
                                     @error('sms_provider') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -817,8 +818,8 @@
                                     <label class="form-label" for="settingSmsSenderId">Sender ID</label>
                                     <input type="text" id="settingSmsSenderId" wire:model="sms_sender_id" class="form-control @error('sms_sender_id') is-invalid @enderror" placeholder="e.g. CAR WASH">
                                     @error('sms_sender_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                                    @if($sms_provider === 'ghala')
-                                        <small class="text-muted">Must be a sender ID approved in your Ghala account.</small>
+                                    @if($smsProviders[$sms_provider]['sender_hint'] ?? null)
+                                        <small class="text-muted">{{ $smsProviders[$sms_provider]['sender_hint'] }}</small>
                                     @endif
                                 </div>
                                 @php $smsKeySaved = $savedSmsProvider !== '' && $savedSmsProvider === $sms_provider; @endphp
@@ -827,7 +828,7 @@
                                     <input type="password" id="settingSmsApiKey" wire:model="sms_api_key" autocomplete="new-password" class="form-control @error('sms_api_key') is-invalid @enderror" placeholder="{{ $smsKeySaved ? 'Saved. Leave blank to keep it' : 'Enter API key' }}">
                                     @error('sms_api_key') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
-                                @if($smsKeySaved && $sms_provider === 'ghala')
+                                @if($smsKeySaved)
                                     <div class="col-12">
                                         <label class="form-label" for="settingTestSmsPhone">Send a test SMS</label>
                                         <div class="input-group has-validation">
@@ -837,7 +838,7 @@
                                             </button>
                                             @error('test_sms_phone') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                         </div>
-                                        <small class="text-muted">Uses the saved settings and is charged to your Ghala account.</small>
+                                        <small class="text-muted">Uses the saved settings and is charged to your SMS account.</small>
                                     </div>
                                 @endif
                                 <div class="col-md-6">
@@ -851,6 +852,21 @@
                                         <input type="checkbox" wire:model="sms_payment_notification" class="form-check-input" id="smsPayment">
                                         <label class="form-check-label" for="smsPayment">Send Payment SMS</label>
                                     </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="settingSaleSmsTemplate">Sale message</label>
+                                    <textarea id="settingSaleSmsTemplate" wire:model="sms_sale_template" rows="4" maxlength="480" class="form-control @error('sms_sale_template') is-invalid @enderror"></textarea>
+                                    @error('sms_sale_template') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                    <small class="text-muted">You can use: {{ collect(\App\Services\Sms\SaleSmsNotifier::SALE_PLACEHOLDERS)->map(fn ($name) => '{'.$name.'}')->implode(' ') }}</small>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="settingPaymentSmsTemplate">Payment message</label>
+                                    <textarea id="settingPaymentSmsTemplate" wire:model="sms_payment_template" rows="4" maxlength="480" class="form-control @error('sms_payment_template') is-invalid @enderror"></textarea>
+                                    @error('sms_payment_template') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                    <small class="text-muted">You can use: {{ collect(\App\Services\Sms\SaleSmsNotifier::PAYMENT_PLACEHOLDERS)->map(fn ($name) => '{'.$name.'}')->implode(' ') }}</small>
+                                </div>
+                                <div class="col-12">
+                                    <small class="text-muted">Messages go to the customer's saved phone number. Walk-in sales without a customer send nothing. With both switched on, a new sale sends only the sale message.</small>
                                 </div>
                             @endif
                         </div>

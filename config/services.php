@@ -45,11 +45,4 @@ return [
         'token_ttl_buffer' => 30,
     ],
 
-    // Structural Ghala SMS constants only. Each business enters its own API
-    // key and sender ID under Settings > SMS (see CarwashSetting model).
-    'ghala' => [
-        'base_url' => env('GHALA_BASE_URL', 'https://api.ghala.io/v1'),
-        'timeout' => env('GHALA_HTTP_TIMEOUT', 30),
-    ],
-
 ];

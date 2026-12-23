@@ -17,6 +17,7 @@ use App\Models\customers;
 use App\Models\staffs;
 use App\Models\payment_method;
 use App\Models\item_balance;
+use App\Services\Sms\SaleSmsNotifier;
 
 #[Layout('components.layouts.app-owner')]
 class Posscreen extends Component
@@ -779,6 +780,8 @@ class Posscreen extends Component
             }
 
             DB::commit();
+
+            app(SaleSmsNotifier::class)->saleCompleted($sale);
 
             // Load sale data for receipt
             $this->showReceipt($sale->id);

@@ -11,6 +11,7 @@ use App\Models\Business;
 use App\Models\sales;
 use App\Models\sales_payments;
 use App\Models\payment_method;
+use App\Services\Sms\SaleSmsNotifier;
 
 #[Layout('components.layouts.app-owner')]
 class Index extends Component
@@ -285,6 +286,8 @@ class Index extends Component
 
         DB::beginTransaction();
         try {
+            $amountReceived = 0;
+
             // Create payment records
             foreach ($this->paymentRows as $paymentRow) {
                 $amount = (float) ($paymentRow['amount'] ?? 0);
@@ -299,6 +302,7 @@ class Index extends Component
                         'payment_method_id' => $methodId,
                         'notes' => $paymentRow['note'] ?? null,
                     ]);
+                    $amountReceived += $amount;
                 }
             }
 
@@ -319,6 +323,8 @@ class Index extends Component
             }
 
             DB::commit();
+
+            app(SaleSmsNotifier::class)->paymentReceived($sale, $amountReceived);
 
             $this->closePaymentModal();
             $this->loadStats();

@@ -131,10 +131,13 @@ class SmsSettingsTest extends TestCase
     public function test_saved_key_is_not_reused_for_another_provider(): void
     {
         $this->saveGhala();
+        config(['sms.providers.other' => ['label' => 'Other SMS'] + config('sms.providers.ghala')]);
 
         Livewire::actingAs($this->owner)
             ->test(Setup::class)
-            ->set('sms_provider', 'beem')
+            ->call('setTab', 'sms')
+            ->assertSee('Other SMS')
+            ->set('sms_provider', 'other')
             ->call('saveSettings')
             ->assertHasErrors('sms_api_key')
             ->set('sms_enabled', false)
@@ -178,7 +181,7 @@ class SmsSettingsTest extends TestCase
             ->call('sendTestSms')
             ->assertSee('Sender ID is not approved.')
             ->call('sendTestSms')
-            ->assertSee('Ghala did not send the message to any number.');
+            ->assertSee('Ghala did not send the message to this number.');
     }
 
     public function test_test_sms_cannot_use_another_owners_business(): void
@@ -186,13 +189,32 @@ class SmsSettingsTest extends TestCase
         $this->saveGhala();
         Http::fake();
 
-        Livewire::actingAs(User::factory()->create(['role' => 'owner']))
+        // The page was opened while the business was still theirs
+        $page = Livewire::actingAs($this->owner)
             ->test(Setup::class)
-            ->set('selectedBusiness', $this->business->id)
-            ->set('test_sms_phone', '0712345678')
-            ->call('sendTestSms')
-            ->assertForbidden();
+            ->set('test_sms_phone', '0712345678');
+        $this->business->update(['owner_id' => User::factory()->create(['role' => 'owner'])->id]);
+
+        $page->call('sendTestSms')->assertForbidden();
 
         Http::assertNothingSent();
+    }
+
+    public function test_message_templates_are_saved_and_reject_unknown_placeholders(): void
+    {
+        $this->saveGhala();
+
+        Livewire::actingAs($this->owner)
+            ->test(Setup::class)
+            ->call('setTab', 'sms')
+            ->assertSee('{customer} {business} {invoice}')
+            ->set('sms_sale_template', 'Hi {custmer}')
+            ->call('saveSettings')
+            ->assertHasErrors('sms_sale_template')
+            ->set('sms_sale_template', 'Asante {customer}')
+            ->call('saveSettings')
+            ->assertHasNoErrors();
+
+        $this->assertSame('Asante {customer}', $this->settings()->sms_sale_template);
     }
 }

@@ -10,12 +10,15 @@ use App\Models\CarwashSetting;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use App\Models\payment_method;
-use App\Services\Ghala\GhalaClient;
-use App\Services\Ghala\GhalaException;
+use App\Services\Sms\SaleSmsNotifier;
+use App\Services\Sms\SmsException;
+use App\Services\Sms\SmsManager;
+use App\Traits\HasBusinessAccess;
 
 #[Layout('components.layouts.app-owner')]
 class Setup extends Component
 {
+    use HasBusinessAccess;
     use WithFileUploads;
 
     // Business selection
@@ -141,6 +144,8 @@ class Setup extends Component
     public $sms_sender_id = '';
     public $sms_sale_notification = false;
     public $sms_payment_notification = false;
+    public $sms_sale_template = '';
+    public $sms_payment_template = '';
 
     /** Provider that already has a stored API key. The key itself is never sent to the browser. */
     public $savedSmsProvider = '';
@@ -275,6 +280,8 @@ class Setup extends Component
     {
         if (!$this->selectedBusiness) return;
 
+        $this->authorizeBusiness($this->selectedBusiness);
+
         $settings = CarwashSetting::getForBusiness($this->selectedBusiness);
 
         // Load payment methods
@@ -389,6 +396,8 @@ class Setup extends Component
         $this->sms_sender_id = $settings->sms_sender_id ?? '';
         $this->sms_sale_notification = $settings->sms_sale_notification ?? false;
         $this->sms_payment_notification = $settings->sms_payment_notification ?? false;
+        $this->sms_sale_template = $settings->sms_sale_template ?: SaleSmsNotifier::DEFAULT_SALE_TEMPLATE;
+        $this->sms_payment_template = $settings->sms_payment_template ?: SaleSmsNotifier::DEFAULT_PAYMENT_TEMPLATE;
 
         // Reward Point Settings
         $this->reward_enabled = $settings->reward_enabled ?? false;
@@ -422,6 +431,8 @@ class Setup extends Component
             session()->flash('error', 'Please select a business first.');
             return;
         }
+
+        $this->authorizeBusiness($this->selectedBusiness);
 
         $this->validate([
             'currency' => ['required', Rule::in(array_keys(CarwashSetting::CURRENCIES))],
@@ -557,6 +568,8 @@ class Setup extends Component
                 'sms_sender_id' => $this->sms_sender_id,
                 'sms_sale_notification' => $this->sms_sale_notification,
                 'sms_payment_notification' => $this->sms_payment_notification,
+                'sms_sale_template' => trim((string) $this->sms_sale_template) ?: null,
+                'sms_payment_template' => trim((string) $this->sms_payment_template) ?: null,
                 // Reward Point Settings
                 'reward_enabled' => $this->reward_enabled,
                 'reward_points_per_amount' => $this->reward_points_per_amount,
@@ -600,9 +613,11 @@ class Setup extends Component
 
         try {
             $this->validate([
-                'sms_provider' => ['required', Rule::in(array_keys(CarwashSetting::SMS_PROVIDERS))],
+                'sms_provider' => ['required', Rule::in(array_keys(SmsManager::providers()))],
                 'sms_sender_id' => ['required', 'string', 'max:255'],
                 'sms_api_key' => [$hasStoredKey ? 'nullable' : 'required', 'string', 'max:255'],
+                'sms_sale_template' => ['nullable', 'string', 'max:480', $this->knownPlaceholders(SaleSmsNotifier::SALE_PLACEHOLDERS)],
+                'sms_payment_template' => ['nullable', 'string', 'max:480', $this->knownPlaceholders(SaleSmsNotifier::PAYMENT_PLACEHOLDERS)],
             ], [
                 'sms_provider.required' => 'Choose an SMS provider.',
                 'sms_provider.in' => 'Choose an SMS provider from the list.',
@@ -618,12 +633,28 @@ class Setup extends Component
     }
 
     /**
-     * Send a real SMS using the saved Ghala settings.
+     * Rejects misspelled placeholders, which would otherwise reach customers as typed.
+     *
+     * @param  array<int, string>  $allowed
+     */
+    private function knownPlaceholders(array $allowed): \Closure
+    {
+        return function (string $attribute, mixed $value, \Closure $fail) use ($allowed) {
+            preg_match_all('/\{([^{}]*)\}/', (string) $value, $matches);
+
+            if ($unknown = array_diff($matches[1], $allowed)) {
+                $fail('Unknown placeholder: {'.implode('}, {', $unknown).'}.');
+            }
+        };
+    }
+
+    /**
+     * Send a real SMS using the saved settings.
      */
     public function sendTestSms(): void
     {
         // This spends the business's SMS credit, so don't trust the id from the browser
-        abort_unless(Auth::user()->assignedBusinesses()->whereKey($this->selectedBusiness)->exists(), 403);
+        $this->authorizeBusiness($this->selectedBusiness);
 
         $this->validate(
             ['test_sms_phone' => ['required', 'string', 'max:20']],
@@ -631,12 +662,12 @@ class Setup extends Component
         );
 
         try {
-            // The time keeps repeat tests from being skipped by Ghala as duplicates
-            GhalaClient::fromSettings(CarwashSetting::getForBusiness($this->selectedBusiness))
+            // The time keeps repeat tests from being skipped as duplicates
+            SmsManager::forSettings(CarwashSetting::getForBusiness($this->selectedBusiness))
                 ->send($this->test_sms_phone, 'Test SMS from '.config('app.name').' at '.now()->format('H:i:s'));
 
             session()->flash('message', 'Test SMS sent to '.$this->test_sms_phone.'.');
-        } catch (GhalaException $e) {
+        } catch (SmsException $e) {
             $this->addError('test_sms_phone', $e->getMessage());
         }
     }
@@ -654,6 +685,14 @@ class Setup extends Component
         }
 
         session()->flash('message', 'Settings reset to defaults. Click Save to apply.');
+    }
+
+    /** Payment methods of the selected business only, so another business's id finds nothing. */
+    private function businessPaymentMethods()
+    {
+        $this->authorizeBusiness($this->selectedBusiness);
+
+        return payment_method::where('business_id', $this->selectedBusiness);
     }
 
     // Payment Method Management
@@ -679,7 +718,7 @@ class Setup extends Component
 
     public function editPaymentMethod($id)
     {
-        $method = payment_method::find($id);
+        $method = $this->businessPaymentMethods()->find($id);
         if ($method) {
             $this->editingPaymentMethodId = $id;
             $this->paymentMethodName = $method->name;
@@ -700,10 +739,12 @@ class Setup extends Component
             return;
         }
 
+        $this->authorizeBusiness($this->selectedBusiness);
+
         try {
             if ($this->editingPaymentMethodId) {
                 // Update existing
-                $method = payment_method::find($this->editingPaymentMethodId);
+                $method = $this->businessPaymentMethods()->find($this->editingPaymentMethodId);
                 if ($method) {
                     $method->update([
                         'name' => $this->paymentMethodName,
@@ -732,7 +773,7 @@ class Setup extends Component
 
     public function togglePaymentMethodStatus($id)
     {
-        $method = payment_method::find($id);
+        $method = $this->businessPaymentMethods()->find($id);
         if ($method) {
             $method->update([
                 'status' => $method->status === 'active' ? 'inactive' : 'active',
@@ -744,8 +785,10 @@ class Setup extends Component
 
     public function deletePaymentMethod($id)
     {
+        $this->authorizeBusiness($this->selectedBusiness);
+
         try {
-            $method = payment_method::find($id);
+            $method = $this->businessPaymentMethods()->find($id);
             if ($method) {
                 $method->delete();
                 $this->loadPaymentMethods();
@@ -763,7 +806,7 @@ class Setup extends Component
             return;
         }
 
-        $this->availablePaymentMethods = payment_method::where('business_id', $this->selectedBusiness)
+        $this->availablePaymentMethods = $this->businessPaymentMethods()
             ->orderBy('name')
             ->get(['id', 'name', 'description', 'status'])
             ->toArray();
