@@ -17,6 +17,16 @@ class SmsManager
         return config('sms.providers', []);
     }
 
+    /** Whether the business has SMS switched on and fully set up. */
+    public static function isReady(?CarwashSetting $settings): bool
+    {
+        return $settings
+            && $settings->sms_enabled
+            && $settings->sms_api_key
+            && $settings->sms_sender_id
+            && array_key_exists((string) $settings->sms_provider, self::providers());
+    }
+
     public static function forSettings(CarwashSetting $settings): SmsProvider
     {
         $config = self::providers()[(string) $settings->sms_provider] ?? null;

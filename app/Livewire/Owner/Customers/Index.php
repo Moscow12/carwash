@@ -4,18 +4,27 @@ namespace App\Livewire\Owner\Customers;
 
 use Livewire\Component;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\WithPagination;
 use Illuminate\Support\Facades\Auth;
 use App\Models\customers;
+use App\Traits\HasBusinessAccess;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 #[Layout('components.layouts.app-owner')]
 class Index extends Component
 {
-    use WithPagination;
+    use HasBusinessAccess, WithPagination;
 
     public $search = '';
     public $selectedBusiness = '';
     public $statusFilter = '';
+    public $debtOnly = false;
+
+    /** Ids of the ticked customers. */
+    public array $selected = [];
 
     // Modal state
     public $showModal = false;
@@ -32,42 +41,116 @@ class Index extends Component
     // Summary stats
     public $totalCustomers = 0;
     public $activeCustomers = 0;
-    public $inactiveCustomers = 0;
+    public $owingCustomers = 0;
+    public $totalDebt = 0;
 
     public function mount()
     {
-        $firstBusiness = Auth::user()->assignedBusinesses()->first();
-        if ($firstBusiness) {
-            $this->selectedBusiness = $firstBusiness->id;
-            $this->business_id = $firstBusiness->id;
+        $businessIds = $this->getAccessibleBusinessIds();
+        if (count($businessIds) === 1) {
+            $this->selectedBusiness = $businessIds[0];
         }
+        $this->business_id = $this->selectedBusiness;
     }
 
-    public function updatingSearch()
+    /**
+     * A changed filter starts again on page 1 with nothing ticked, so nobody hidden from view gets a message.
+     */
+    public function updated($property): void
     {
-        $this->resetPage();
+        if (in_array($property, ['search', 'selectedBusiness', 'statusFilter', 'debtOnly'], true)) {
+            $this->resetPage();
+            $this->selected = [];
+        }
     }
 
     public function updatedSelectedBusiness()
     {
-        $this->resetPage();
+        if ($this->selectedBusiness) {
+            $this->authorizeBusiness($this->selectedBusiness);
+        }
+
         $this->business_id = $this->selectedBusiness;
-        $this->loadStats();
+    }
+
+    /** Customers of the user's businesses, whatever the filters say. */
+    private function accessibleCustomers(): Builder
+    {
+        return customers::whereIn('business_id', $this->getAccessibleBusinessIds());
+    }
+
+    private function businessCustomers(): Builder
+    {
+        return $this->accessibleCustomers()->when($this->selectedBusiness, fn ($q) => $q->where('business_id', $this->selectedBusiness));
+    }
+
+    private function filteredCustomers(): Builder
+    {
+        return $this->businessCustomers()
+            ->when($this->statusFilter, fn ($q) => $q->where('status', $this->statusFilter))
+            ->when($this->debtOnly, fn ($q) => $q->owing())
+            ->when(trim($this->search) !== '', function ($q) {
+                $term = '%'.trim($this->search).'%';
+                $q->where(fn ($query) => $query->where('name', 'like', $term)->orWhere('phone', 'like', $term)->orWhere('email', 'like', $term));
+            });
+    }
+
+    /** Everyone matching the filters. Inactive customers are only included when that status is chosen. */
+    private function messageableCustomers(): Builder
+    {
+        return $this->filteredCustomers()->when(! $this->statusFilter, fn ($q) => $q->active());
+    }
+
+    public function selectAll(): void
+    {
+        $this->selected = $this->messageableCustomers()->pluck('id')->all();
+    }
+
+    public function togglePage(array $ids, bool $checked): void
+    {
+        $this->selected = array_values($checked ? array_unique([...$this->selected, ...$ids]) : array_diff($this->selected, $ids));
+    }
+
+    /** Also runs after sending, so the same people aren't messaged again by accident. */
+    #[On('sms-finished')]
+    public function clearSelection(): void
+    {
+        $this->selected = [];
+    }
+
+    public function messageSelected(): void
+    {
+        if ($this->selected !== []) {
+            $this->dispatch('compose-sms', ids: array_values($this->selected));
+        }
+    }
+
+    public function messageAll(): void
+    {
+        $this->selectAll();
+        $this->messageSelected();
+    }
+
+    public function remindDebtors(): void
+    {
+        $ids = $this->businessCustomers()->active()->owing()->pluck('id')->all();
+
+        if ($ids !== []) {
+            $this->dispatch('compose-sms', ids: $ids, preset: 'debt');
+        }
     }
 
     public function loadStats()
     {
-        if (!$this->selectedBusiness) {
-            $this->totalCustomers = 0;
-            $this->activeCustomers = 0;
-            $this->inactiveCustomers = 0;
-            return;
-        }
+        $stats = DB::query()
+            ->fromSub($this->businessCustomers()->withDebt()->toBase(), 'c')
+            ->selectRaw("COUNT(*) as total, SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) as active, SUM(CASE WHEN debt > 0 THEN 1 ELSE 0 END) as owing, SUM(debt) as debt")
+            ->first();
 
-        $baseQuery = customers::where('business_id', $this->selectedBusiness);
-        $this->totalCustomers = (clone $baseQuery)->count();
-        $this->activeCustomers = (clone $baseQuery)->where('status', 'active')->count();
-        $this->inactiveCustomers = (clone $baseQuery)->where('status', 'inactive')->count();
+        $this->totalCustomers = (int) $stats->total;
+        $this->activeCustomers = (int) $stats->active;
+        $this->owingCustomers = (int) $stats->owing;
+        $this->totalDebt = (float) $stats->debt;
     }
 
     public function openModal()
@@ -97,7 +180,7 @@ class Index extends Component
 
     public function edit($id)
     {
-        $customer = customers::find($id);
+        $customer = $this->accessibleCustomers()->find($id);
         if ($customer) {
             $this->editingId = $id;
             $this->name = $customer->name;
@@ -116,7 +199,11 @@ class Index extends Component
             'name' => 'required|min:2',
             'phone' => 'required|min:10',
             'email' => 'nullable|email',
-            'business_id' => 'required',
+            'business_id' => ['required', Rule::in($this->getAccessibleBusinessIds())],
+            'status' => 'required|in:active,inactive',
+        ], [
+            'business_id.required' => 'Choose a business.',
+            'business_id.in' => 'Choose a business from the list.',
         ]);
 
         try {
@@ -131,7 +218,7 @@ class Index extends Component
             ];
 
             if ($this->editingId) {
-                $customer = customers::find($this->editingId);
+                $customer = $this->accessibleCustomers()->find($this->editingId);
                 if ($customer) {
                     unset($data['user_id']); // Don't update user_id on edit
                     $customer->update($data);
@@ -151,7 +238,7 @@ class Index extends Component
 
     public function toggleStatus($id)
     {
-        $customer = customers::find($id);
+        $customer = $this->accessibleCustomers()->find($id);
         if ($customer) {
             $customer->update([
                 'status' => $customer->status === 'active' ? 'inactive' : 'active',
@@ -164,14 +251,14 @@ class Index extends Component
     public function delete($id)
     {
         try {
-            $customer = customers::find($id);
+            $customer = $this->accessibleCustomers()->find($id);
             if ($customer) {
-                // Check if customer has sales
-                if ($customer->sales()->count() > 0) {
-                    session()->flash('error', 'Cannot delete customer with sales history. Deactivate instead.');
+                if ($customer->hasTransactions()) {
+                    session()->flash('error', "{$customer->name} has transactions and can't be deleted. Deactivate them instead.");
                     return;
                 }
                 $customer->delete();
+                $this->selected = array_values(array_diff($this->selected, [$id]));
                 $this->loadStats();
                 session()->flash('message', 'Customer deleted successfully.');
             }
@@ -184,25 +271,10 @@ class Index extends Component
     {
         $this->loadStats();
 
-        $businesses = Auth::user()->assignedBusinesses()->orderBy('name')->get();
-
-        $customers = customers::query()
-            ->when($this->selectedBusiness, fn($q) => $q->where('business_id', $this->selectedBusiness))
-            ->when($this->statusFilter, fn($q) => $q->where('status', $this->statusFilter))
-            ->when($this->search, function ($q) {
-                $q->where(function ($query) {
-                    $query->where('name', 'like', "%{$this->search}%")
-                        ->orWhere('phone', 'like', "%{$this->search}%")
-                        ->orWhere('email', 'like', "%{$this->search}%");
-                });
-            })
-            ->with('business')
-            ->orderBy('name')
-            ->paginate(15);
-
         return view('livewire.owner.customers.index', [
-            'customers' => $customers,
-            'businesses' => $businesses
+            'customers' => $this->filteredCustomers()->withDebt()->withHasTransactions()->with('business')->orderBy('name')->paginate(15),
+            'messageableCount' => $this->messageableCustomers()->count(),
+            'businesses' => $this->getAccessibleBusinesses()->orderBy('name')->pluck('name', 'id')->all(),
         ]);
     }
 }

@@ -2,15 +2,14 @@
 
 namespace App\Jobs;
 
-use App\Models\CarwashSetting;
-use App\Services\Sms\SmsException;
-use App\Services\Sms\SmsManager;
+use App\Models\CommunicationLog;
+use App\Services\Sms\SmsDelivery;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Support\Facades\Log;
 
 /**
  * Dispatched after the response, so the cashier never waits for the provider
- * and no queue worker is needed.
+ * and no queue worker is needed. The message appears in the customer's history.
  */
 class SendSms
 {
@@ -20,16 +19,23 @@ class SendSms
         public readonly string $businessId,
         public readonly string $phone,
         public readonly string $message,
+        public readonly ?string $customerId = null,
     ) {
     }
 
-    public function handle(): void
+    public function handle(SmsDelivery $delivery): void
     {
-        try {
-            SmsManager::forSettings(CarwashSetting::getForBusiness($this->businessId))
-                ->send($this->phone, $this->message);
-        } catch (SmsException $e) {
-            Log::warning('SMS notification not sent: '.$e->getMessage(), ['business_id' => $this->businessId]);
+        $log = CommunicationLog::create([
+            'business_id' => $this->businessId,
+            'customer_id' => $this->customerId,
+            'channel' => 'sms',
+            'recipient' => $this->phone,
+            'body' => $this->message,
+            'status' => 'pending',
+        ]);
+
+        if (! $delivery->deliver($log)) {
+            Log::warning('SMS notification not sent: '.$log->fresh()?->error_message, ['business_id' => $this->businessId]);
         }
     }
 }

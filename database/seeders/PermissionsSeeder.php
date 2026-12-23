@@ -76,6 +76,7 @@ class PermissionsSeeder extends Seeder
                     ['name' => 'add_customer', 'display_name' => 'Add customer', 'sort_order' => 2],
                     ['name' => 'edit_customer', 'display_name' => 'Edit customer', 'sort_order' => 3],
                     ['name' => 'delete_customer', 'display_name' => 'Delete customer', 'sort_order' => 4],
+                    ['name' => 'send_customer_sms', 'display_name' => 'Send SMS to customers', 'sort_order' => 5],
                 ],
             ],
 

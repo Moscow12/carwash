@@ -68,7 +68,7 @@ class SaleSmsNotifier
             '{balance}' => $settings->money((float) $sale->balance_due),
             '{amount}' => $settings->money($amount),
             '{date}' => now($settings->timezone ?: null)->format($settings->date_format ?: 'Y-m-d'),
-        ]));
+        ]), $customer->id);
     }
 
     /** What was paid towards the sale, without cash handed back as change. */

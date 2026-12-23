@@ -5,6 +5,7 @@ namespace Tests\Feature\Owner;
 use App\Livewire\Owner\Sales\Index;
 use App\Models\Business;
 use App\Models\CarwashSetting;
+use App\Models\CommunicationLog;
 use App\Models\User;
 use App\Models\customers;
 use App\Models\sales;
@@ -69,7 +70,7 @@ class SaleSmsNotificationTest extends TestCase
             $table->timestamps();
         });
 
-        foreach ([customers::class, sales::class, sales_payments::class] as $model) {
+        foreach ([CommunicationLog::class, customers::class, sales::class, sales_payments::class] as $model) {
             Schema::create((new $model)->getTable(), function (Blueprint $table) use ($model) {
                 $table->uuid('id')->primary();
                 foreach ((new $model)->getFillable() as $column) {
@@ -126,6 +127,7 @@ class SaleSmsNotificationTest extends TestCase
         $this->complete($sale);
 
         Http::assertSentCount(1);
+        $this->assertSame([$sale->customer_id, 'sent'], [CommunicationLog::first()->customer_id, CommunicationLog::first()->status]);
         Http::assertSent(fn ($request) => $request['to'] === ['0712345678']
             && $request['body'] === "Dear Asha, thank you for your purchase at TS Shop. Invoice {$sale->invoice_number}: total TSh 5,000, paid TSh 2,000, balance TSh 3,000.");
     }

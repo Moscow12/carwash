@@ -10,6 +10,7 @@ use App\Models\CarwashSetting;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use App\Models\payment_method;
+use App\Rules\KnownPlaceholders;
 use App\Services\Sms\SaleSmsNotifier;
 use App\Services\Sms\SmsException;
 use App\Services\Sms\SmsManager;
@@ -616,8 +617,8 @@ class Setup extends Component
                 'sms_provider' => ['required', Rule::in(array_keys(SmsManager::providers()))],
                 'sms_sender_id' => ['required', 'string', 'max:255'],
                 'sms_api_key' => [$hasStoredKey ? 'nullable' : 'required', 'string', 'max:255'],
-                'sms_sale_template' => ['nullable', 'string', 'max:480', $this->knownPlaceholders(SaleSmsNotifier::SALE_PLACEHOLDERS)],
-                'sms_payment_template' => ['nullable', 'string', 'max:480', $this->knownPlaceholders(SaleSmsNotifier::PAYMENT_PLACEHOLDERS)],
+                'sms_sale_template' => ['nullable', 'string', 'max:480', new KnownPlaceholders(SaleSmsNotifier::SALE_PLACEHOLDERS)],
+                'sms_payment_template' => ['nullable', 'string', 'max:480', new KnownPlaceholders(SaleSmsNotifier::PAYMENT_PLACEHOLDERS)],
             ], [
                 'sms_provider.required' => 'Choose an SMS provider.',
                 'sms_provider.in' => 'Choose an SMS provider from the list.',
@@ -630,22 +631,6 @@ class Setup extends Component
 
             throw $e;
         }
-    }
-
-    /**
-     * Rejects misspelled placeholders, which would otherwise reach customers as typed.
-     *
-     * @param  array<int, string>  $allowed
-     */
-    private function knownPlaceholders(array $allowed): \Closure
-    {
-        return function (string $attribute, mixed $value, \Closure $fail) use ($allowed) {
-            preg_match_all('/\{([^{}]*)\}/', (string) $value, $matches);
-
-            if ($unknown = array_diff($matches[1], $allowed)) {
-                $fail('Unknown placeholder: {'.implode('}, {', $unknown).'}.');
-            }
-        };
     }
 
     /**
