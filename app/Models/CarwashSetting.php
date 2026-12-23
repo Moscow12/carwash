@@ -211,6 +211,19 @@ class CarwashSetting extends Model
     }
 
     /**
+     * SMS providers offered in SMS Settings: key => name.
+     *
+     * @var array<string, string>
+     */
+    public const SMS_PROVIDERS = [
+        'ghala' => 'Ghala SMS',
+        'beem' => 'Beem Africa',
+        'africastalking' => "Africa's Talking",
+        'twilio' => 'Twilio',
+        'nexmo' => 'Nexmo',
+    ];
+
+    /**
      * Currencies offered in Business Settings: code => name and the symbols people use for it (first is the default).
      *
      * @var array<string, array{name: string, symbols: array<int, string>}>

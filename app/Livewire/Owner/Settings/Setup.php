@@ -8,7 +8,10 @@ use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Auth;
 use App\Models\CarwashSetting;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use App\Models\payment_method;
+use App\Services\Ghala\GhalaClient;
+use App\Services\Ghala\GhalaException;
 
 #[Layout('components.layouts.app-owner')]
 class Setup extends Component
@@ -138,6 +141,10 @@ class Setup extends Component
     public $sms_sender_id = '';
     public $sms_sale_notification = false;
     public $sms_payment_notification = false;
+
+    /** Provider that already has a stored API key. The key itself is never sent to the browser. */
+    public $savedSmsProvider = '';
+    public $test_sms_phone = '';
 
     // Reward Point Settings
     public $reward_enabled = false;
@@ -376,7 +383,9 @@ class Setup extends Component
         // SMS Settings
         $this->sms_enabled = $settings->sms_enabled ?? false;
         $this->sms_provider = $settings->sms_provider ?? '';
-        $this->sms_api_key = $settings->sms_api_key ?? '';
+        $this->sms_api_key = '';
+        $this->savedSmsProvider = $settings->sms_api_key ? (string) $settings->sms_provider : '';
+        $this->test_sms_phone = '';
         $this->sms_sender_id = $settings->sms_sender_id ?? '';
         $this->sms_sale_notification = $settings->sms_sale_notification ?? false;
         $this->sms_payment_notification = $settings->sms_payment_notification ?? false;
@@ -439,6 +448,8 @@ class Setup extends Component
             'language.in' => 'Choose a language from the list.',
         ]);
 
+        $this->validateSmsSettings();
+
         try {
             $settings = CarwashSetting::getForBusiness($this->selectedBusiness);
 
@@ -447,6 +458,10 @@ class Setup extends Component
             if ($this->business_logo && is_object($this->business_logo)) {
                 $logoPath = $this->business_logo->store('settings/logos', 'public');
             }
+
+            // A blank key keeps the stored one, but a key never carries over to another provider
+            $smsApiKey = trim((string) $this->sms_api_key)
+                ?: ($settings->sms_provider === $this->sms_provider ? $settings->sms_api_key : null);
 
             $settings->update([
                 // Business Settings
@@ -538,7 +553,7 @@ class Setup extends Component
                 // SMS Settings
                 'sms_enabled' => $this->sms_enabled,
                 'sms_provider' => $this->sms_provider,
-                'sms_api_key' => $this->sms_api_key,
+                'sms_api_key' => $smsApiKey,
                 'sms_sender_id' => $this->sms_sender_id,
                 'sms_sale_notification' => $this->sms_sale_notification,
                 'sms_payment_notification' => $this->sms_payment_notification,
@@ -565,9 +580,64 @@ class Setup extends Component
                 'show_tax_on_receipt' => $this->show_tax_on_receipt,
             ]);
 
+            $this->sms_api_key = '';
+            $this->savedSmsProvider = $smsApiKey ? (string) $this->sms_provider : '';
+
             session()->flash('message', 'Settings saved successfully!');
         } catch (\Exception $e) {
             session()->flash('error', 'Error saving settings: ' . $e->getMessage());
+        }
+    }
+
+    private function validateSmsSettings(): void
+    {
+        if (! $this->sms_enabled) {
+            return;
+        }
+
+        $stored = CarwashSetting::getForBusiness($this->selectedBusiness);
+        $hasStoredKey = $stored->sms_api_key && $stored->sms_provider === $this->sms_provider;
+
+        try {
+            $this->validate([
+                'sms_provider' => ['required', Rule::in(array_keys(CarwashSetting::SMS_PROVIDERS))],
+                'sms_sender_id' => ['required', 'string', 'max:255'],
+                'sms_api_key' => [$hasStoredKey ? 'nullable' : 'required', 'string', 'max:255'],
+            ], [
+                'sms_provider.required' => 'Choose an SMS provider.',
+                'sms_provider.in' => 'Choose an SMS provider from the list.',
+                'sms_sender_id.required' => 'Enter the sender ID approved by your SMS provider.',
+                'sms_api_key.required' => 'Enter the API key for this SMS provider.',
+            ]);
+        } catch (ValidationException $e) {
+            // The page saves every tab at once, so show the one with the problem
+            $this->activeTab = 'sms';
+
+            throw $e;
+        }
+    }
+
+    /**
+     * Send a real SMS using the saved Ghala settings.
+     */
+    public function sendTestSms(): void
+    {
+        // This spends the business's SMS credit, so don't trust the id from the browser
+        abort_unless(Auth::user()->assignedBusinesses()->whereKey($this->selectedBusiness)->exists(), 403);
+
+        $this->validate(
+            ['test_sms_phone' => ['required', 'string', 'max:20']],
+            ['test_sms_phone.required' => 'Enter a phone number to send the test to.'],
+        );
+
+        try {
+            // The time keeps repeat tests from being skipped by Ghala as duplicates
+            GhalaClient::fromSettings(CarwashSetting::getForBusiness($this->selectedBusiness))
+                ->send($this->test_sms_phone, 'Test SMS from '.config('app.name').' at '.now()->format('H:i:s'));
+
+            session()->flash('message', 'Test SMS sent to '.$this->test_sms_phone.'.');
+        } catch (GhalaException $e) {
+            $this->addError('test_sms_phone', $e->getMessage());
         }
     }
 

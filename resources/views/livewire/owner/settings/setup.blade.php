@@ -804,24 +804,42 @@
                             </div>
                             @if($sms_enabled)
                                 <div class="col-md-6">
-                                    <label class="form-label">SMS Provider</label>
-                                    <x-forms.select2
-                                        name="sms_provider"
-                                        :options="['nexmo' => 'Nexmo', 'twilio' => 'Twilio', 'africastalking' => 'Africa\'s Talking', 'beem' => 'Beem Africa']"
-                                        placeholder="Select Provider"
-                                        wire:model="sms_provider"
-                                        placeholder="Select Provider"
-                                        wrapper="false"
-                                    />
+                                    <label class="form-label" for="settingSmsProvider">SMS Provider</label>
+                                    <select id="settingSmsProvider" wire:model.live="sms_provider" class="form-select @error('sms_provider') is-invalid @enderror">
+                                        <option value="">Select Provider</option>
+                                        @foreach(\App\Models\CarwashSetting::SMS_PROVIDERS as $key => $providerName)
+                                            <option value="{{ $key }}" wire:key="sms-provider-{{ $key }}">{{ $providerName }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('sms_provider') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label">Sender ID</label>
-                                    <input type="text" wire:model="sms_sender_id" class="form-control" placeholder="Your Business">
+                                    <label class="form-label" for="settingSmsSenderId">Sender ID</label>
+                                    <input type="text" id="settingSmsSenderId" wire:model="sms_sender_id" class="form-control @error('sms_sender_id') is-invalid @enderror" placeholder="e.g. CAR WASH">
+                                    @error('sms_sender_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                    @if($sms_provider === 'ghala')
+                                        <small class="text-muted">Must be a sender ID approved in your Ghala account.</small>
+                                    @endif
                                 </div>
+                                @php $smsKeySaved = $savedSmsProvider !== '' && $savedSmsProvider === $sms_provider; @endphp
                                 <div class="col-12">
-                                    <label class="form-label">API Key</label>
-                                    <input type="password" wire:model="sms_api_key" class="form-control" placeholder="Enter API key">
+                                    <label class="form-label" for="settingSmsApiKey">API Key</label>
+                                    <input type="password" id="settingSmsApiKey" wire:model="sms_api_key" autocomplete="new-password" class="form-control @error('sms_api_key') is-invalid @enderror" placeholder="{{ $smsKeySaved ? 'Saved. Leave blank to keep it' : 'Enter API key' }}">
+                                    @error('sms_api_key') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
+                                @if($smsKeySaved && $sms_provider === 'ghala')
+                                    <div class="col-12">
+                                        <label class="form-label" for="settingTestSmsPhone">Send a test SMS</label>
+                                        <div class="input-group has-validation">
+                                            <input type="tel" id="settingTestSmsPhone" wire:model="test_sms_phone" class="form-control @error('test_sms_phone') is-invalid @enderror" placeholder="0712345678">
+                                            <button type="button" wire:click="sendTestSms" wire:loading.attr="disabled" wire:target="sendTestSms" class="btn btn-outline-primary">
+                                                <i class="ti ti-send me-1"></i> Send Test
+                                            </button>
+                                            @error('test_sms_phone') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                        </div>
+                                        <small class="text-muted">Uses the saved settings and is charged to your Ghala account.</small>
+                                    </div>
+                                @endif
                                 <div class="col-md-6">
                                     <div class="form-check form-switch">
                                         <input type="checkbox" wire:model="sms_sale_notification" class="form-check-input" id="smsSale">
