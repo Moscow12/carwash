@@ -10,6 +10,7 @@ use App\Models\Property;
 use App\Models\regions;
 use App\Models\street;
 use App\Models\wards;
+use App\Traits\RentalPage;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -18,7 +19,7 @@ use Livewire\WithPagination;
 #[Layout('components.layouts.app-owner')]
 class RentalProperties extends Component
 {
-    use WithPagination;
+    use RentalPage, WithPagination;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -290,7 +291,7 @@ class RentalProperties extends Component
                 ->where('business_id', $businessId)
                 ->exists();
             if (!$belongs) {
-                $fail('The selected landlord does not belong to this business.');
+                $fail(__('The selected landlord does not belong to this business.'));
             }
         };
 
@@ -313,14 +314,14 @@ class RentalProperties extends Component
                 $property = $this->scopedPropertyQuery()->find($this->propertyId);
                 if (!$property) return;
                 $property->update($data);
-                session()->flash('message', 'Property updated successfully.');
+                session()->flash('message', __('Property updated successfully.'));
             } else {
                 Property::create($data);
-                session()->flash('message', 'Property created successfully.');
+                session()->flash('message', __('Property created successfully.'));
             }
             $this->closeModal();
         } catch (\Throwable $e) {
-            session()->flash('error', 'Error saving property: ' . $e->getMessage());
+            session()->flash('error', __('Error saving property: ') . $e->getMessage());
         }
     }
 
@@ -332,15 +333,15 @@ class RentalProperties extends Component
         if (!$property) return;
 
         if ($property->units()->count() > 0) {
-            session()->flash('error', 'Cannot delete a property that has rental units. Deactivate it instead.');
+            session()->flash('error', __('Cannot delete a property that has rental units. Deactivate it instead.'));
             return;
         }
 
         try {
             $property->delete();
-            session()->flash('message', 'Property deleted.');
+            session()->flash('message', __('Property deleted.'));
         } catch (\Throwable) {
-            session()->flash('error', 'Error deleting property.');
+            session()->flash('error', __('Error deleting property.'));
         }
     }
 
@@ -355,7 +356,7 @@ class RentalProperties extends Component
             'status' => $property->status === 'active' ? 'inactive' : 'active',
         ]);
 
-        session()->flash('message', 'Property status updated.');
+        session()->flash('message', __('Property status updated.'));
     }
 
     // ─── Helpers ─────────────────────────────────────────────────
@@ -363,7 +364,7 @@ class RentalProperties extends Component
     protected function ensureBusinessSelected(): bool
     {
         if (!$this->selectedBusiness) {
-            session()->flash('error', 'Please select a rental business first.');
+            session()->flash('error', __('Please select a rental business first.'));
             return false;
         }
         return true;

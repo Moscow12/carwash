@@ -167,6 +167,14 @@ class User extends Authenticatable
         return $this->role === 'owner';
     }
 
+    public const LANGUAGES = ['en' => 'English', 'sw' => 'Kiswahili'];
+
+    /** The language this user chose, or the app's default. */
+    public function preferredLanguage(): string
+    {
+        return array_key_exists((string) $this->locale, self::LANGUAGES) ? $this->locale : config('app.locale');
+    }
+
     /**
      * Check if user is a customer
      */

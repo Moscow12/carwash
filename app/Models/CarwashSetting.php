@@ -107,6 +107,7 @@ class CarwashSetting extends Model
         'sms_payment_notification',
         'sms_sale_template',
         'sms_payment_template',
+        'rental_sms',
         // Reward Point Settings
         'reward_enabled',
         'reward_points_per_amount',
@@ -169,6 +170,7 @@ class CarwashSetting extends Model
         'sms_enabled' => 'boolean',
         'sms_sale_notification' => 'boolean',
         'sms_payment_notification' => 'boolean',
+        'rental_sms' => 'array',
         'reward_enabled' => 'boolean',
         'module_sales' => 'boolean',
         'module_purchases' => 'boolean',

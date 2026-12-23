@@ -52,7 +52,7 @@
                 @endif
             </span>
             <button type="button" class="btn btn-sm btn-outline-secondary" wire:click="{{ $clearMethod }}">
-                <i class="fa-solid fa-pen me-1"></i> Change
+                <i class="fa-solid fa-pen me-1"></i> {{ __('Change') }}
             </button>
         </div>
     @elseif($allowCreate && $createMode)
@@ -90,7 +90,7 @@
                             @endif
                         </button>
                     @empty
-                        <div class="px-3 py-2 text-muted small">{{ $emptyText }}</div>
+                        <div class="px-3 py-2 text-muted small">{{ __($emptyText) }}</div>
                     @endforelse
 
                     @if($allowCreate)
@@ -98,7 +98,7 @@
                             <button type="button" class="btn btn-sm btn-outline-primary w-100"
                                     wire:click="{{ $startCreateMethod }}">
                                 <i class="fa-solid fa-plus me-1"></i>
-                                {{ $createButtonText }}
+                                {{ __($createButtonText) }}
                             </button>
                         </div>
                     @endif

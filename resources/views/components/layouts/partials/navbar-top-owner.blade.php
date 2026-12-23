@@ -19,6 +19,10 @@
 
     <!-- Navbar nav -->
     <ul class="list-unstyled d-flex align-items-center mb-0 gap-2">
+      {{-- Only the rental pages are translated so far --}}
+      @if(auth()->check() && request()->routeIs('owner.rental.*'))
+        <li><x-ui.language-switcher /></li>
+      @endif
       <!-- Light dark mode-->
       <li>
         @if(View::exists('components.ui.theme-switcher'))

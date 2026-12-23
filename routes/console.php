@@ -9,3 +9,6 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('subscriptions:expire')->daily();
+
+// In the morning, so nobody gets a text at night
+Schedule::command('rental:sms-reminders')->dailyAt('09:00')->timezone('Africa/Dar_es_Salaam')->withoutOverlapping();

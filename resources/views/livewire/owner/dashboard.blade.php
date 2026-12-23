@@ -62,6 +62,12 @@
 
     <div wire:loading.class="opacity-50" wire:target="previousMonth,nextMonth,thisMonth,month" style="transition: opacity .15s;">
 
+    {{-- New rental owners see their next setup step here; others find it under Rentals --}}
+    @php $rentalSetup = auth()->user()->role === 'owner' ? \App\Support\RentalSetup::unfinishedFor(auth()->user()) : null; @endphp
+    @if($rentalSetup && auth()->user()->isRentalOnly())
+        <x-rental.setup-steps :setup="$rentalSetup" :locale="auth()->user()->preferredLanguage()" />
+    @endif
+
     {{-- KPI cards --}}
     @php
         $kpiCards = [

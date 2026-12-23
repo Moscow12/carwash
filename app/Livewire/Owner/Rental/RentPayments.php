@@ -3,11 +3,15 @@
 namespace App\Livewire\Owner\Rental;
 
 use App\Models\Business;
+use App\Models\CarwashSetting;
 use App\Models\Payment;
 use App\Models\payment_method;
 use App\Models\RentPayment;
 use App\Models\TenancyAgreement;
 use Carbon\Carbon;
+use App\Services\Sms\RentalSmsNotifier;
+use App\Services\Sms\SmsManager;
+use App\Traits\RentalPage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
@@ -17,7 +21,7 @@ use Livewire\WithPagination;
 #[Layout('components.layouts.app-owner')]
 class RentPayments extends Component
 {
-    use WithPagination;
+    use RentalPage, WithPagination;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -60,7 +64,7 @@ class RentPayments extends Component
         }
         $this->rollMonth = now()->format('Y-m');
         $this->payment_date = now()->toDateString();
-        $this->payment_for_month = now()->startOfMonth()->toDateString();
+        $this->payment_for_month = now()->format('Y-m');
     }
 
     // ─── Reactivity ─────────────────────────────────────────────
@@ -105,7 +109,7 @@ class RentPayments extends Component
         $agreement = TenancyAgreement::whereHas('landlord', fn ($q) => $q->where('business_id', $this->selectedBusiness))
             ->find($agreementId);
         if (!$agreement) {
-            session()->flash('error', 'That agreement is not part of this business.');
+            session()->flash('error', __('That agreement is not part of this business.'));
             return;
         }
 
@@ -119,7 +123,7 @@ class RentPayments extends Component
         $remaining = max(0, $due - $paid);
 
         $this->tenancy_agreement_id = $agreement->id;
-        $this->payment_for_month = $month->startOfMonth()->toDateString();
+        $this->payment_for_month = $month->format('Y-m');
         // Default to the outstanding balance (fall back to full rent if the month isn't a due month)
         $this->amount_paid = $remaining > 0 ? $remaining : $agreement->rent_amount;
 
@@ -138,7 +142,7 @@ class RentPayments extends Component
         $this->amount_paid = $rp->amount_paid;
         $this->payment_method_id = $rp->payment_method_id ?: '';
         $this->reference_no = $rp->reference_no ?: '';
-        $this->payment_for_month = $rp->payment_for_month?->toDateString();
+        $this->payment_for_month = $rp->payment_for_month?->format('Y-m');
         $this->notes = $rp->notes ?: '';
         $this->receipt_channel = $rp->payment?->receipt_channel ?? 'none';
 
@@ -223,7 +227,7 @@ class RentPayments extends Component
                 ->whereHas('landlord', fn ($q) => $q->where('business_id', $businessId))
                 ->whereIn('agreement_status', ['active', 'terminated', 'expired', 'renewed', 'draft'])
                 ->exists();
-            if (!$ok) $fail('Select a valid tenancy agreement from this business.');
+            if (!$ok) $fail(__('Select a valid tenancy agreement from this business.'));
         };
 
         $data = $this->validate([
@@ -242,24 +246,35 @@ class RentPayments extends Component
         $receiptChannel = $data['receipt_channel'];
         unset($data['receipt_channel']);
 
+        $textTenant = null;
+
         try {
-            DB::transaction(function () use ($data, $businessId, $receiptChannel) {
+            DB::transaction(function () use ($data, $businessId, $receiptChannel, &$textTenant) {
                 if ($this->editMode && $this->paymentId) {
                     $rp = $this->scopedQuery()->find($this->paymentId);
                     if (!$rp) return;
 
+                    $previousChannel = $rp->payment?->receipt_channel;
                     $rp->update($data + ['received_by' => $rp->received_by ?? Auth::id()]);
+                    if ($receiptChannel === 'sms' && $previousChannel !== 'sms') {
+                        $textTenant = $rp;
+                    }
                     $this->syncMirroredPayment($rp, $businessId, $receiptChannel);
-                    session()->flash('message', 'Receipt updated.');
+                    session()->flash('message', __('Receipt updated.'));
                 } else {
                     $rp = RentPayment::create($data + ['received_by' => Auth::id()]);
+                    $textTenant = $receiptChannel === 'sms' ? $rp : null;
                     $this->syncMirroredPayment($rp, $businessId, $receiptChannel);
-                    session()->flash('message', 'Receipt recorded.');
+                    session()->flash('message', __('Receipt recorded.'));
                 }
             });
             $this->closeModal();
+
+            if ($textTenant && $problem = app(RentalSmsNotifier::class)->paymentReceived($textTenant->fresh())) {
+                session()->flash('error', __('The payment is saved, but no SMS was sent.').' '.__($problem));
+            }
         } catch (\Throwable $e) {
-            session()->flash('error', 'Error saving receipt: ' . $e->getMessage());
+            session()->flash('error', __('Error saving receipt: ') . $e->getMessage());
         }
     }
 
@@ -314,18 +329,30 @@ class RentPayments extends Component
                     ->delete();
                 $rp->delete();
             });
-            session()->flash('message', 'Receipt voided.');
+            session()->flash('message', __('Receipt voided.'));
         } catch (\Throwable) {
-            session()->flash('error', 'Error voiding receipt.');
+            session()->flash('error', __('Error voiding receipt.'));
         }
     }
 
     // ─── Helpers ────────────────────────────────────────────────
 
+    /** The owner switched on the "Rent received" SMS and it can be sent. */
+    private function textsPayments(): bool
+    {
+        if (! $this->selectedBusiness) {
+            return false;
+        }
+
+        $settings = CarwashSetting::getForBusiness($this->selectedBusiness);
+
+        return RentalSmsNotifier::options($settings)['on']['payment'] && SmsManager::isReady($settings);
+    }
+
     protected function ensureBusinessSelected(): bool
     {
         if (!$this->selectedBusiness) {
-            session()->flash('error', 'Please select a rental business first.');
+            session()->flash('error', __('Please select a rental business first.'));
             return false;
         }
         return true;
@@ -347,8 +374,8 @@ class RentPayments extends Component
             'amount_paid', 'payment_method_id', 'reference_no', 'notes',
         ]);
         $this->payment_date = now()->toDateString();
-        $this->payment_for_month = now()->startOfMonth()->toDateString();
-        $this->receipt_channel = 'none';
+        $this->payment_for_month = now()->format('Y-m');
+        $this->receipt_channel = $this->textsPayments() ? 'sms' : 'none';
         $this->resetValidation();
     }
 

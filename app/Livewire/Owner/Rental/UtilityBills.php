@@ -8,6 +8,7 @@ use App\Models\payment_method;
 use App\Models\TenancyAgreement;
 use App\Models\UtilityBill;
 use Carbon\Carbon;
+use App\Traits\RentalPage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
@@ -17,7 +18,7 @@ use Livewire\WithPagination;
 #[Layout('components.layouts.app-owner')]
 class UtilityBills extends Component
 {
-    use WithPagination;
+    use RentalPage, WithPagination;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -180,7 +181,7 @@ class UtilityBills extends Component
             $ok = TenancyAgreement::where('id', $value)
                 ->whereHas('landlord', fn ($q) => $q->where('business_id', $businessId))
                 ->exists();
-            if (!$ok) $fail('Pick an agreement from this business.');
+            if (!$ok) $fail(__('Pick an agreement from this business.'));
         };
 
         $unique = function (string $a, $value, \Closure $fail) use ($billId) {
@@ -191,7 +192,7 @@ class UtilityBills extends Component
                 ->where('billing_month', $month)
                 ->when($billId, fn ($q) => $q->where('id', '!=', $billId))
                 ->exists();
-            if ($exists) $fail("A {$this->bill_type} bill already exists for this agreement and month.");
+            if ($exists) $fail(__('This agreement already has this bill type for that month.'));
         };
 
         $data = $this->validate([
@@ -210,14 +211,14 @@ class UtilityBills extends Component
                 $bill = $this->scopedQuery()->find($this->billId);
                 if (!$bill) return;
                 $bill->update($data);
-                session()->flash('message', 'Bill updated.');
+                session()->flash('message', __('Bill updated.'));
             } else {
                 UtilityBill::create($data);
-                session()->flash('message', 'Bill issued.');
+                session()->flash('message', __('Bill issued.'));
             }
             $this->closeModal();
         } catch (\Throwable $e) {
-            session()->flash('error', 'Error saving bill: ' . $e->getMessage());
+            session()->flash('error', __('Error saving bill: ') . $e->getMessage());
         }
     }
 
@@ -265,10 +266,10 @@ class UtilityBills extends Component
                     );
                 }
             });
-            session()->flash('message', 'Bill settled.');
+            session()->flash('message', __('Bill settled.'));
             $this->closeSettleModal();
         } catch (\Throwable $e) {
-            session()->flash('error', 'Error settling bill: ' . $e->getMessage());
+            session()->flash('error', __('Error settling bill: ') . $e->getMessage());
         }
     }
 
@@ -281,14 +282,14 @@ class UtilityBills extends Component
         $agreementsScope = function (string $a, $value, \Closure $fail) use ($businessId) {
             unset($a);
             if (!is_array($value) || empty($value)) {
-                $fail('Pick at least one agreement.');
+                $fail(__('Pick at least one agreement.'));
                 return;
             }
             $count = TenancyAgreement::whereIn('id', $value)
                 ->whereHas('landlord', fn ($q) => $q->where('business_id', $businessId))
                 ->count();
             if ($count !== count($value)) {
-                $fail('One or more agreements do not belong to this business.');
+                $fail(__('One or more agreements do not belong to this business.'));
             }
         };
 
@@ -334,7 +335,7 @@ class UtilityBills extends Component
             session()->flash('message', $msg);
             $this->closeBulkModal();
         } catch (\Throwable $e) {
-            session()->flash('error', 'Error during bulk issue: ' . $e->getMessage());
+            session()->flash('error', __('Error during bulk issue: ') . $e->getMessage());
         }
     }
 
@@ -345,15 +346,15 @@ class UtilityBills extends Component
         if (!$bill) return;
 
         if ($bill->payment) {
-            session()->flash('error', 'Cannot delete a bill linked to a ledger payment. Void the payment first.');
+            session()->flash('error', __('Cannot delete a bill linked to a ledger payment. Void the payment first.'));
             return;
         }
 
         try {
             $bill->delete();
-            session()->flash('message', 'Bill deleted.');
+            session()->flash('message', __('Bill deleted.'));
         } catch (\Throwable) {
-            session()->flash('error', 'Error deleting bill.');
+            session()->flash('error', __('Error deleting bill.'));
         }
     }
 
@@ -368,7 +369,7 @@ class UtilityBills extends Component
             'status' => $newStatus,
             'paid_at' => $newStatus === 'waived' ? now()->toDateString() : null,
         ]);
-        session()->flash('message', "Marked as {$newStatus}.");
+        session()->flash('message', __('Marked as :status.', ['status' => __(ucfirst($newStatus))]));
     }
 
     // ─── Helpers ────────────────────────────────────────────────
@@ -376,7 +377,7 @@ class UtilityBills extends Component
     protected function ensureBusinessSelected(): bool
     {
         if (!$this->selectedBusiness) {
-            session()->flash('error', 'Please select a rental business first.');
+            session()->flash('error', __('Please select a rental business first.'));
             return false;
         }
         return true;

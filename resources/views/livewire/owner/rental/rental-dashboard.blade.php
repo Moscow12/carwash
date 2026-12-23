@@ -41,46 +41,49 @@
     {{-- Header --}}
     <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
         <div>
-            <h3 class="mb-1">Rental Dashboard</h3>
-            <p class="text-muted mb-0">{{ now()->format('l, F j, Y') }}</p>
+            <h3 class="mb-1">{{ __('Rental Dashboard') }}</h3>
+            <p class="text-muted mb-0">{{ now()->translatedFormat('l, F j, Y') }}</p>
         </div>
         <div class="d-flex flex-wrap gap-2 align-items-center">
             @if($businesses->isNotEmpty())
-                <select wire:model.live="selectedBusiness" class="form-select" style="width: 220px;" aria-label="Rental business">
-                    <option value="">Choose business...</option>
+                <select wire:model.live="selectedBusiness" class="form-select" style="width: 220px;" aria-label="{{ __('Rental business') }}">
+                    <option value="">{{ __('Choose business...') }}</option>
                     @foreach($businesses as $business)
                         <option value="{{ $business->id }}" wire:key="rental-business-{{ $business->id }}">{{ $business->name }}</option>
                     @endforeach
                 </select>
             @endif
-            <a href="{{ route('owner.rental.agreements') }}" class="btn btn-outline-primary"><i class="ti ti-file-plus me-1"></i>New Agreement</a>
-            <a href="{{ route('owner.rental.rent-payments') }}" class="btn btn-primary"><i class="ti ti-cash me-1"></i>Record Payment</a>
+            <a href="{{ route('owner.rental.agreements') }}" class="btn btn-outline-primary"><i class="ti ti-file-plus me-1"></i>{{ __('New Agreement') }}</a>
+            <a href="{{ route('owner.rental.rent-payments') }}" class="btn btn-primary"><i class="ti ti-cash me-1"></i>{{ __('Record Payment') }}</a>
         </div>
     </div>
 
     @if($businesses->isEmpty())
         <div class="alert alert-warning">
             <i class="ti ti-alert-triangle me-2"></i>
-            No rental businesses yet. Create one with type <strong>rental</strong> under
-            <a href="{{ route('owner.businesses') }}" class="alert-link">My Businesses</a> first.
+            {{ __('No rental businesses yet. Create one with type') }} <strong>rental</strong> {{ __('under') }}
+            <a href="{{ route('owner.businesses') }}" class="alert-link">{{ __('My Businesses') }}</a> {{ __('first.') }}
         </div>
     @elseif(! $selectedBusiness)
-        <div class="card"><div class="card-body text-center text-muted py-5"><i class="ti ti-building fs-1 d-block mb-2"></i>Choose a business to see its rentals.</div></div>
+        <div class="card"><div class="card-body text-center text-muted py-5"><i class="ti ti-building fs-1 d-block mb-2"></i>{{ __('Choose a business to see its rentals.') }}</div></div>
     @endif
 
     @if($selectedBusiness)
     {{-- The key redraws the charts, with their animation, when another business is chosen --}}
     <div wire:key="rental-{{ $selectedBusiness }}" wire:loading.class="opacity-50" wire:target="selectedBusiness" style="transition: opacity .15s;">
 
+    {{-- Setup steps --}}
+    <x-rental.setup-steps :setup="$selectedBusiness ? new \App\Support\RentalSetup($selectedBusiness) : null" />
+
     {{-- Things to act on --}}
     @php
         $alertCards = collect([
-            ['count' => $alerts['overdue_rent'], 'text' => Str::plural('tenant', $alerts['overdue_rent']).' still to pay for '.now()->format('F'), 'icon' => 'ti-alert-circle', 'tone' => 'danger', 'route' => 'owner.rental.rent-payments'],
-            ['count' => $alerts['expired'], 'text' => 'expired '.Str::plural('lease', $alerts['expired']), 'icon' => 'ti-file-x', 'tone' => 'danger', 'route' => 'owner.rental.agreements'],
-            ['count' => $alerts['expiring_soon'], 'text' => Str::plural('lease', $alerts['expiring_soon']).' ending within 30 days', 'icon' => 'ti-calendar-exclamation', 'tone' => 'warning', 'route' => 'owner.rental.agreements'],
-            ['count' => $alerts['unpaid_bills'], 'text' => 'unpaid utility '.Str::plural('bill', $alerts['unpaid_bills']), 'icon' => 'ti-bolt', 'tone' => 'warning', 'route' => 'owner.rental.utility-bills'],
-            ['count' => $alerts['open_tickets'], 'text' => 'open maintenance '.Str::plural('ticket', $alerts['open_tickets']), 'icon' => 'ti-tool', 'tone' => 'warning', 'route' => 'owner.rental.maintenance'],
-            ['count' => $alerts['units_in_maintenance'], 'text' => Str::plural('unit', $alerts['units_in_maintenance']).' out of service', 'icon' => 'ti-home-cog', 'tone' => 'info', 'route' => 'owner.rental.units'],
+            ['count' => $alerts['overdue_rent'], 'text' => trans_choice('tenant still to pay for :month|tenants still to pay for :month', $alerts['overdue_rent'], ['month' => now()->translatedFormat('F')]), 'icon' => 'ti-alert-circle', 'tone' => 'danger', 'route' => 'owner.rental.rent-payments'],
+            ['count' => $alerts['expired'], 'text' => trans_choice('expired lease|expired leases', $alerts['expired']), 'icon' => 'ti-file-x', 'tone' => 'danger', 'route' => 'owner.rental.agreements'],
+            ['count' => $alerts['expiring_soon'], 'text' => trans_choice('lease ending within 30 days|leases ending within 30 days', $alerts['expiring_soon']), 'icon' => 'ti-calendar-exclamation', 'tone' => 'warning', 'route' => 'owner.rental.agreements'],
+            ['count' => $alerts['unpaid_bills'], 'text' => trans_choice('unpaid utility bill|unpaid utility bills', $alerts['unpaid_bills']), 'icon' => 'ti-bolt', 'tone' => 'warning', 'route' => 'owner.rental.utility-bills'],
+            ['count' => $alerts['open_tickets'], 'text' => trans_choice('open maintenance ticket|open maintenance tickets', $alerts['open_tickets']), 'icon' => 'ti-tool', 'tone' => 'warning', 'route' => 'owner.rental.maintenance'],
+            ['count' => $alerts['units_in_maintenance'], 'text' => trans_choice('unit out of service|units out of service', $alerts['units_in_maintenance']), 'icon' => 'ti-home-cog', 'tone' => 'info', 'route' => 'owner.rental.units'],
         ])->where('count', '>', 0);
     @endphp
     @if($alertCards->isNotEmpty())
@@ -102,10 +105,10 @@
     {{-- Key figures --}}
     <div class="row g-3 mb-4">
         @foreach([
-            ['label' => 'Properties', 'value' => number_format($kpis['properties']), 'note' => $kpis['landlords'].' '.Str::plural('landlord', $kpis['landlords']), 'icon' => 'ti-building', 'tone' => 'primary'],
-            ['label' => 'Rental units', 'value' => number_format($kpis['units']), 'note' => $kpis['running_leases'].' running '.Str::plural('lease', $kpis['running_leases']), 'icon' => 'ti-home-2', 'tone' => 'info'],
-            ['label' => 'Occupancy', 'value' => $kpis['occupancy_pct'].'%', 'note' => $occupancy['occupied'].' of '.$occupancy['total'].' units', 'icon' => 'ti-percentage', 'tone' => 'success'],
-            ['label' => 'Rent per month', 'value' => $money($kpis['monthly_rent']), 'note' => 'from running leases', 'icon' => 'ti-cash', 'tone' => 'primary'],
+            ['label' => __('Properties'), 'value' => number_format($kpis['properties']), 'note' => trans_choice(':count landlord|:count landlords', $kpis['landlords']), 'icon' => 'ti-building', 'tone' => 'primary'],
+            ['label' => __('Rental Units'), 'value' => number_format($kpis['units']), 'note' => trans_choice(':count running lease|:count running leases', $kpis['running_leases']), 'icon' => 'ti-home-2', 'tone' => 'info'],
+            ['label' => __('Occupancy'), 'value' => $kpis['occupancy_pct'].'%', 'note' => __(':occupied of :total units', ['occupied' => $occupancy['occupied'], 'total' => $occupancy['total']]), 'icon' => 'ti-percentage', 'tone' => 'success'],
+            ['label' => __('Rent per month'), 'value' => $money($kpis['monthly_rent']), 'note' => __('from running leases'), 'icon' => 'ti-cash', 'tone' => 'primary'],
         ] as $card)
             <div class="col-6 col-xl-3" wire:key="rental-kpi-{{ $loop->index }}">
                 <div class="card kpi-card shadow-sm h-100" style="animation-delay: {{ 100 + $loop->index * 60 }}ms">
@@ -129,18 +132,18 @@
                 <div class="card-body">
                     <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
                         <div>
-                            <h5 class="mb-1">Rent collected and still owed</h5>
-                            <small class="text-muted">Last 12 months, by the month the rent was due</small>
+                            <h5 class="mb-1">{{ __('Rent collected and still owed') }}</h5>
+                            <small class="text-muted">{{ __('Last 12 months, by the month the rent was due') }}</small>
                         </div>
-                        <div class="d-flex flex-wrap gap-4 small" aria-label="Legend">
-                            @foreach(['collected' => 'Collected', 'owed' => 'Still owed'] as $measure => $measureLabel)
+                        <div class="d-flex flex-wrap gap-4 small" aria-label="{{ __('Legend') }}">
+                            @foreach(['collected' => __('Collected'), 'owed' => __('Still owed')] as $measure => $measureLabel)
                                 <div><span class="legend-swatch me-1" style="background: var(--rent-{{ $measure }})"></span>{{ $measureLabel }}<strong class="d-block num">{{ $money($trend->sum($measure)) }}</strong></div>
                             @endforeach
                         </div>
                     </div>
 
                     @if($trend->sum('due') <= 0)
-                        <div class="text-center text-muted py-5"><i class="ti ti-chart-bar-off fs-1 d-block mb-2"></i>No rent was due in the last 12 months.</div>
+                        <div class="text-center text-muted py-5"><i class="ti ti-chart-bar-off fs-1 d-block mb-2"></i>{{ __('No rent was due in the last 12 months.') }}</div>
                     @else
                         @php $trendTop = end($trendTicks); @endphp
                         <div class="plot">
@@ -150,7 +153,7 @@
                             <div class="trend">
                                 @foreach($trend as $point)
                                     <div wire:key="rent-{{ $point['key'] }}" class="trend-month {{ $loop->last ? 'selected' : '' }}" tabindex="0" role="img" style="animation-delay: {{ 250 + $loop->index * 45 }}ms"
-                                         aria-label="{{ $point['long'] }}: due {{ $money($point['due']) }}, collected {{ $money($point['collected']) }}, still owed {{ $money($point['owed']) }}">
+                                         aria-label="{{ $point['long'] }}: {{ __('Rent due') }} {{ $money($point['due']) }}, {{ __('Collected') }} {{ $money($point['collected']) }}, {{ __('Still owed') }} {{ $money($point['owed']) }}">
                                         <span class="trend-bar" style="height: {{ round($point['due'] / $trendTop * 100, 2) }}%">
                                             @foreach(['owed', 'collected'] as $measure)
                                                 @if($point[$measure] > 0)<span style="flex: {{ $point[$measure] }} 1 0; background: var(--rent-{{ $measure }})"></span>@endif
@@ -159,13 +162,13 @@
                                         <span class="chart-tooltip">
                                             <span class="d-block text-muted mb-1">{{ $point['long'] }}</span>
                                             @if($point['due'] > 0)
-                                                @foreach(['collected' => 'Collected', 'owed' => 'Still owed'] as $measure => $measureLabel)
+                                                @foreach(['collected' => __('Collected'), 'owed' => __('Still owed')] as $measure => $measureLabel)
                                                     <span class="d-flex justify-content-between gap-3"><span class="text-muted"><span class="line-key me-1" style="background: var(--rent-{{ $measure }})"></span>{{ $measureLabel }}</span><strong class="num">{{ $money($point[$measure]) }}</strong></span>
                                                 @endforeach
-                                                <span class="d-flex justify-content-between gap-3 border-top mt-1 pt-1"><span class="text-muted">Rent due</span><strong class="num">{{ $money($point['due']) }}</strong></span>
-                                                <span class="d-block text-muted mt-1">{{ $point['tenants'] - $point['owing'] }} of {{ $point['tenants'] }} {{ Str::plural('tenant', $point['tenants']) }} paid in full</span>
+                                                <span class="d-flex justify-content-between gap-3 border-top mt-1 pt-1"><span class="text-muted">{{ __('Rent due') }}</span><strong class="num">{{ $money($point['due']) }}</strong></span>
+                                                <span class="d-block text-muted mt-1">{{ trans_choice(':paid of :count tenant paid in full|:paid of :count tenants paid in full', $point['tenants'], ['paid' => $point['tenants'] - $point['owing']]) }}</span>
                                             @else
-                                                <span class="d-block">No rent due</span>
+                                                <span class="d-block">{{ __('No rent due') }}</span>
                                             @endif
                                         </span>
                                     </div>
@@ -178,10 +181,10 @@
                             @endforeach
                         </div>
                         <details class="table-view mt-3" wire:ignore.self>
-                            <summary>Show as a table</summary>
+                            <summary>{{ __('Show as a table') }}</summary>
                             <div class="table-responsive mt-2">
                                 <table class="table table-sm mb-0">
-                                    <thead><tr><th>Month</th><th class="text-end">Rent due</th><th class="text-end">Collected</th><th class="text-end">Still owed</th></tr></thead>
+                                    <thead><tr><th>{{ __('Month') }}</th><th class="text-end">{{ __('Rent due') }}</th><th class="text-end">{{ __('Collected') }}</th><th class="text-end">{{ __('Still owed') }}</th></tr></thead>
                                     <tbody>
                                         @foreach($trend as $point)
                                             <tr wire:key="rent-row-{{ $point['key'] }}"><td>{{ $point['long'] }}</td><td class="text-end num">{{ $money($point['due']) }}</td><td class="text-end num">{{ $money($point['collected']) }}</td><td class="text-end num">{{ $money($point['owed']) }}</td></tr>
@@ -200,10 +203,10 @@
             <div class="card shadow-sm h-100" style="animation-delay: 300ms">
                 <div class="card-body d-flex flex-column">
                     <div class="d-flex justify-content-between align-items-start mb-3">
-                        <div><h5 class="mb-1">{{ now()->format('F') }} rent</h5><small class="text-muted">How much is in so far</small></div>
-                        <a href="{{ route('owner.rental.rent-payments') }}" class="small text-decoration-none">View all <i class="ti ti-arrow-right"></i></a>
+                        <div><h5 class="mb-1">{{ __('Rent for :month', ['month' => now()->translatedFormat('F')]) }}</h5><small class="text-muted">{{ __('How much is in so far') }}</small></div>
+                        <a href="{{ route('owner.rental.rent-payments') }}" class="small text-decoration-none">{{ __('View all') }} <i class="ti ti-arrow-right"></i></a>
                     </div>
-                    <div class="ring mb-3" role="img" aria-label="{{ $cashflow['rent_expected'] > 0 ? $cashflow['rent_collection_pct'].'% of this month\'s rent collected' : 'No rent due this month' }}">
+                    <div class="ring mb-3" role="img" aria-label="{{ $cashflow['rent_expected'] > 0 ? $cashflow['rent_collection_pct'].'% '.__('collected') : __('No rent due this month') }}">
                         <svg viewBox="0 0 36 36" aria-hidden="true">
                             <circle class="track" cx="18" cy="18" r="15.9155" />
                             @if($cashflow['rent_collected'] > 0)
@@ -212,19 +215,19 @@
                         </svg>
                         <div class="ring-center">
                             @if($cashflow['rent_expected'] > 0)
-                                <span class="fs-2 fw-bold lh-1">{{ $cashflow['rent_collection_pct'] }}%</span><small class="text-muted mt-1">collected</small>
+                                <span class="fs-2 fw-bold lh-1">{{ $cashflow['rent_collection_pct'] }}%</span><small class="text-muted mt-1">{{ __('collected') }}</small>
                             @else
-                                <small class="text-muted">No rent due<br>this month</small>
+                                <small class="text-muted">{{ __('No rent due') }}<br>{{ __('this month') }}</small>
                             @endif
                         </div>
                     </div>
                     <div class="d-flex flex-column gap-2 small mt-auto">
                         @foreach([
-                            ['Rent due', $cashflow['rent_expected'], false],
-                            ['Rent collected', $cashflow['rent_collected'], false],
-                            ['Rent still owed', $cashflow['rent_owed'], true],
-                            ['Utility bills paid this month', $cashflow['util_collected'], false],
-                            ['All unpaid utility bills', $cashflow['outstanding_utils'], true],
+                            [__('Rent due'), $cashflow['rent_expected'], false],
+                            [__('Rent collected'), $cashflow['rent_collected'], false],
+                            [__('Rent still owed'), $cashflow['rent_owed'], true],
+                            [__('Utility bills paid this month'), $cashflow['util_collected'], false],
+                            [__('All unpaid utility bills'), $cashflow['outstanding_utils'], true],
                         ] as [$rowLabel, $amount, $isDebt])
                             <div class="d-flex justify-content-between gap-2 {{ $loop->index === 3 ? 'border-top pt-2' : '' }}"><span class="text-muted">{{ $rowLabel }}</span><span class="num fw-semibold {{ $isDebt && $amount > 0 ? 'text-danger' : '' }}">{{ $money($amount) }}</span></div>
                         @endforeach
@@ -237,13 +240,13 @@
         <div class="col-md-6 col-xl-4">
             <div class="card shadow-sm h-100" style="animation-delay: 360ms">
                 <div class="card-body">
-                    <h5 class="mb-1">Units by status</h5>
-                    <small class="text-muted d-block mb-3">Vacant units are ready to rent out</small>
+                    <h5 class="mb-1">{{ __('Units by status') }}</h5>
+                    <small class="text-muted d-block mb-3">{{ __('Vacant units are ready to rent out') }}</small>
                     @if($occupancy['total'] === 0)
-                        <div class="text-center text-muted py-5"><i class="ti ti-home-off fs-1 d-block mb-2"></i>No units yet. <a href="{{ route('owner.rental.units') }}">Add some</a>.</div>
+                        <div class="text-center text-muted py-5"><i class="ti ti-home-off fs-1 d-block mb-2"></i>{{ __('No units yet.') }} <a href="{{ route('owner.rental.units') }}">{{ __('Add some') }}</a>.</div>
                     @else
                         @php
-                            $unitStatuses = collect(['occupied' => 'Occupied', 'vacant' => 'Vacant', 'reserved' => 'Reserved', 'maintenance' => 'In maintenance']);
+                            $unitStatuses = collect(['occupied' => __('Occupied'), 'vacant' => __('Vacant'), 'reserved' => __('Reserved'), 'maintenance' => __('In maintenance')]);
                             $gap = $unitStatuses->keys()->filter(fn ($status) => $occupancy[$status] > 0)->count() > 1 ? 1 : 0;
                             $offset = 0;
                         @endphp
@@ -260,7 +263,7 @@
                                     @endforeach
                                 </svg>
                                 <div class="ring-center">
-                                    <span x-show="! on"><span class="fs-2 fw-bold lh-1 d-block">{{ $occupancy['total'] }}</span><small class="text-muted">{{ Str::plural('unit', $occupancy['total']) }}</small></span>
+                                    <span x-show="! on"><span class="fs-2 fw-bold lh-1 d-block">{{ $occupancy['total'] }}</span><small class="text-muted">{{ trans_choice('unit|units', $occupancy['total']) }}</small></span>
                                     @foreach($unitStatuses as $status => $name)
                                         <span x-show="on === '{{ $status }}'" x-cloak><span class="fs-2 fw-bold lh-1 d-block">{{ round($occupancy[$status] / $occupancy['total'] * 100) }}%</span><small class="text-muted">{{ $name }}</small></span>
                                     @endforeach
@@ -282,20 +285,20 @@
             <div class="card shadow-sm h-100" style="animation-delay: 420ms">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-start mb-4">
-                        <div><h5 class="mb-1">Occupancy by property</h5><small class="text-muted">Your {{ $topProperties->count() > 1 ? $topProperties->count().' largest properties' : 'property' }}</small></div>
-                        <a href="{{ route('owner.rental.properties') }}" class="small text-decoration-none">Manage <i class="ti ti-arrow-right"></i></a>
+                        <div><h5 class="mb-1">{{ __('Occupancy by property') }}</h5><small class="text-muted">{{ trans_choice('Your property|Your :count largest properties', max(1, $topProperties->count())) }}</small></div>
+                        <a href="{{ route('owner.rental.properties') }}" class="small text-decoration-none">{{ __('Manage') }} <i class="ti ti-arrow-right"></i></a>
                     </div>
                     @forelse($topProperties as $property)
                         @php $occupiedShare = $property->units_count > 0 ? round($property->occupied_count / $property->units_count * 100) : 0; @endphp
                         <div class="mb-4" wire:key="property-{{ $property->id }}">
                             <div class="d-flex justify-content-between align-items-end gap-3 mb-2">
-                                <div><span class="fw-semibold">{{ $property->property_name }}</span> <small class="text-muted">{{ ucfirst($property->property_type) }}</small></div>
-                                <div class="text-end num"><strong>{{ $occupiedShare }}%</strong> <small class="text-muted">{{ $property->occupied_count }} of {{ $property->units_count }} {{ Str::plural('unit', $property->units_count) }}</small></div>
+                                <div><span class="fw-semibold">{{ $property->property_name }}</span> <small class="text-muted">{{ __(ucfirst($property->property_type)) }}</small></div>
+                                <div class="text-end num"><strong>{{ $occupiedShare }}%</strong> <small class="text-muted">{{ trans_choice(':occupied of :count unit|:occupied of :count units', $property->units_count, ['occupied' => $property->occupied_count]) }}</small></div>
                             </div>
                             <div class="meter" style="height: 12px;"><span style="width: {{ $occupiedShare }}%; background: var(--unit-occupied); animation-delay: {{ 450 + $loop->index * 90 }}ms"></span></div>
                         </div>
                     @empty
-                        <div class="text-center text-muted py-5"><i class="ti ti-building fs-1 d-block mb-2"></i>No properties yet.</div>
+                        <div class="text-center text-muted py-5"><i class="ti ti-building fs-1 d-block mb-2"></i>{{ __('No properties yet.') }}</div>
                     @endforelse
                 </div>
             </div>
@@ -308,25 +311,25 @@
             <div class="card shadow-sm h-100">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h6 class="mb-0"><i class="ti ti-receipt text-success me-2"></i>Recent Payments</h6>
-                        <a href="{{ route('owner.rental.rent-payments') }}" class="small text-decoration-none">View all <i class="ti ti-arrow-right"></i></a>
+                        <h6 class="mb-0"><i class="ti ti-receipt text-success me-2"></i>{{ __('Recent Payments') }}</h6>
+                        <a href="{{ route('owner.rental.rent-payments') }}" class="small text-decoration-none">{{ __('View all') }} <i class="ti ti-arrow-right"></i></a>
                     </div>
 
                     @forelse($recentPayments as $p)
                     <div class="d-flex justify-content-between align-items-start py-2 {{ !$loop->last ? 'border-bottom' : '' }}">
                         <div>
                             <div class="fw-medium small">{{ $p->agreement?->customer?->name ?? '—' }}</div>
-                            <small class="text-muted">Unit {{ $p->agreement?->unit?->unit_number ?? '—' }} · {{ $p->payment_date?->format('M d, Y') }}</small>
+                            <small class="text-muted">{{ __('Unit') }} {{ $p->agreement?->unit?->unit_number ?? '—' }} · {{ $p->payment_date?->translatedFormat('M d, Y') }}</small>
                         </div>
                         <div class="text-end">
                             <div class="fw-bold small text-success">TZS {{ number_format($p->amount_paid, 0) }}</div>
-                            <small class="text-muted">for {{ $p->payment_for_month?->format('M Y') }}</small>
+                            <small class="text-muted">{{ __('for') }} {{ $p->payment_for_month?->translatedFormat('M Y') }}</small>
                         </div>
                     </div>
                     @empty
                     <div class="text-center text-muted small py-4">
                         <i class="ti ti-receipt-off fs-2 d-block mb-1"></i>
-                        No payments yet.
+                        {{ __('No payments yet.') }}
                     </div>
                     @endforelse
                 </div>
@@ -337,8 +340,8 @@
             <div class="card shadow-sm h-100">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h6 class="mb-0"><i class="ti ti-tool text-warning me-2"></i>Open Tickets</h6>
-                        <a href="{{ route('owner.rental.maintenance') }}" class="small text-decoration-none">View all <i class="ti ti-arrow-right"></i></a>
+                        <h6 class="mb-0"><i class="ti ti-tool text-warning me-2"></i>{{ __('Open Tickets') }}</h6>
+                        <a href="{{ route('owner.rental.maintenance') }}" class="small text-decoration-none">{{ __('View all') }} <i class="ti ti-arrow-right"></i></a>
                     </div>
 
                     @forelse($openTickets as $t)
@@ -347,21 +350,21 @@
                     @endphp
                     <div class="d-flex justify-content-between align-items-start py-2 {{ !$loop->last ? 'border-bottom' : '' }}">
                         <div class="flex-grow-1 me-2">
-                            <div class="fw-medium small">{{ ucwords(str_replace('_',' ',$t->maintenance_type)) }}</div>
-                            <small class="text-muted">{{ $t->agreement?->customer?->name }} · Unit {{ $t->agreement?->unit?->unit_number }}</small>
+                            <div class="fw-medium small">{{ __(ucwords(str_replace('_',' ',$t->maintenance_type))) }}</div>
+                            <small class="text-muted">{{ $t->agreement?->customer?->name }} · {{ __('Unit') }} {{ $t->agreement?->unit?->unit_number }}</small>
                             @if($t->description)
                                 <div class="small text-muted text-truncate" style="max-width:280px;">{{ $t->description }}</div>
                             @endif
                         </div>
                         <div class="text-end">
-                            <span class="badge bg-{{ $statusColor }}-subtle text-{{ $statusColor }}">{{ ucwords(str_replace('_',' ',$t->status)) }}</span>
-                            <div><small class="text-muted">{{ $t->assignee?->name ?? 'Unassigned' }}</small></div>
+                            <span class="badge bg-{{ $statusColor }}-subtle text-{{ $statusColor }}">{{ __(ucwords(str_replace('_',' ',$t->status))) }}</span>
+                            <div><small class="text-muted">{{ $t->assignee?->name ?? __('Unassigned') }}</small></div>
                         </div>
                     </div>
                     @empty
                     <div class="text-center text-muted small py-4">
                         <i class="ti ti-circle-check fs-2 d-block mb-1"></i>
-                        No open tickets.
+                        {{ __('No open tickets.') }}
                     </div>
                     @endforelse
                 </div>
@@ -374,19 +377,19 @@
     <div class="card shadow-sm mb-4">
         <div class="card-body">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h6 class="mb-0"><i class="ti ti-calendar-exclamation text-warning me-2"></i>Expiring &amp; Expired Leases</h6>
-                <a href="{{ route('owner.rental.agreements') }}" class="small text-decoration-none">Manage <i class="ti ti-arrow-right"></i></a>
+                <h6 class="mb-0"><i class="ti ti-calendar-exclamation text-warning me-2"></i>{{ __('Expiring & Expired Leases') }}</h6>
+                <a href="{{ route('owner.rental.agreements') }}" class="small text-decoration-none">{{ __('Manage') }} <i class="ti ti-arrow-right"></i></a>
             </div>
 
             <div class="table-responsive">
                 <table class="table table-sm align-middle mb-0">
                     <thead class="text-muted small">
                         <tr>
-                            <th>Tenant</th>
-                            <th>Unit</th>
-                            <th>End date</th>
-                            <th>Status</th>
-                            <th class="text-end">Action</th>
+                            <th>{{ __('Tenant') }}</th>
+                            <th>{{ __('Unit') }}</th>
+                            <th>{{ __('End date') }}</th>
+                            <th>{{ __('Status') }}</th>
+                            <th class="text-end">{{ __('Action') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -396,10 +399,10 @@
                             $days = $row['days'];
                             if ($row['is_expired']) {
                                 $badge = 'danger';
-                                $label = $days === null ? 'Expired' : ($days < 0 ? abs($days) . 'd overdue' : 'Expired');
+                                $label = $days === null || $days >= 0 ? __('Expired') : __(':days days overdue', ['days' => abs($days)]);
                             } else {
                                 $badge = $days !== null && $days <= 7 ? 'danger' : 'warning';
-                                $label = $days === 0 ? 'Ends today' : 'in ' . $days . 'd';
+                                $label = $days === 0 ? __('Ends today') : __('in :days days', ['days' => $days]);
                             }
                         @endphp
                         <tr wire:key="exp-{{ $a->id }}">
@@ -409,18 +412,18 @@
                             </td>
                             <td>
                                 <small>{{ $a->unit?->property?->property_name }}</small><br>
-                                <small class="text-muted">Unit {{ $a->unit?->unit_number ?? '—' }}</small>
+                                <small class="text-muted">{{ __('Unit') }} {{ $a->unit?->unit_number ?? '—' }}</small>
                             </td>
-                            <td><small>{{ $a->end_date?->format('M d, Y') ?? '—' }}</small></td>
+                            <td><small>{{ $a->end_date?->translatedFormat('M d, Y') ?? '—' }}</small></td>
                             <td>
                                 <span class="badge bg-{{ $badge }}-subtle text-{{ $badge }}">
-                                    {{ $row['is_expired'] ? 'Expired' : 'Expiring' }}
+                                    {{ $row['is_expired'] ? __('Expired') : __('Expiring') }}
                                 </span>
                                 <div><small class="text-muted">{{ $label }}</small></div>
                             </td>
                             <td class="text-end">
                                 <a href="{{ route('owner.rental.agreements') }}" class="btn btn-sm btn-outline-primary">
-                                    <i class="ti ti-refresh me-1"></i>Renew
+                                    <i class="ti ti-refresh me-1"></i>{{ __('Renew') }}
                                 </a>
                             </td>
                         </tr>
@@ -438,7 +441,7 @@
             <a href="{{ route('owner.rental.landlords') }}" class="card kpi-card shadow-sm text-decoration-none h-100">
                 <div class="card-body text-center py-3">
                     <i class="ti ti-users text-primary fs-2 d-block mb-1"></i>
-                    <small class="fw-medium">Landlords</small>
+                    <small class="fw-medium">{{ __('Landlords') }}</small>
                 </div>
             </a>
         </div>
@@ -446,7 +449,7 @@
             <a href="{{ route('owner.rental.properties') }}" class="card kpi-card shadow-sm text-decoration-none h-100">
                 <div class="card-body text-center py-3">
                     <i class="ti ti-building text-primary fs-2 d-block mb-1"></i>
-                    <small class="fw-medium">Properties</small>
+                    <small class="fw-medium">{{ __('Properties') }}</small>
                 </div>
             </a>
         </div>
@@ -454,7 +457,7 @@
             <a href="{{ route('owner.rental.units') }}" class="card kpi-card shadow-sm text-decoration-none h-100">
                 <div class="card-body text-center py-3">
                     <i class="ti ti-home-2 text-info fs-2 d-block mb-1"></i>
-                    <small class="fw-medium">Units</small>
+                    <small class="fw-medium">{{ __('Units') }}</small>
                 </div>
             </a>
         </div>
@@ -462,7 +465,7 @@
             <a href="{{ route('owner.rental.agreements') }}" class="card kpi-card shadow-sm text-decoration-none h-100">
                 <div class="card-body text-center py-3">
                     <i class="ti ti-file-text text-success fs-2 d-block mb-1"></i>
-                    <small class="fw-medium">Agreements</small>
+                    <small class="fw-medium">{{ __('Agreements') }}</small>
                 </div>
             </a>
         </div>

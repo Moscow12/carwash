@@ -14,6 +14,8 @@ use App\Models\street;
 use App\Models\TenancyAgreement;
 use App\Models\wards;
 use Carbon\Carbon;
+use App\Services\Sms\RentalSmsNotifier;
+use App\Traits\RentalPage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
@@ -23,7 +25,7 @@ use Livewire\WithPagination;
 #[Layout('components.layouts.app-owner')]
 class RentalAgreements extends Component
 {
-    use WithPagination;
+    use RentalPage, WithPagination;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -399,14 +401,14 @@ class RentalAgreements extends Component
             $belongs = Property::where('id', $value)
                 ->whereHas('landlord', fn ($q) => $q->where('business_id', $businessId))
                 ->exists();
-            if (!$belongs) $fail('The selected property does not belong to this business.');
+            if (!$belongs) $fail(__('The selected property does not belong to this business.'));
         };
 
         // Unit must belong to the chosen property AND must not have a different active agreement
         $unitScope = function (string $a, $value, \Closure $fail) use ($agreementId) {
             unset($a);
             if (!RentalUnit::where('id', $value)->where('property_id', $this->property_id)->exists()) {
-                $fail('The selected unit does not belong to that property.');
+                $fail(__('The selected unit does not belong to that property.'));
                 return;
             }
             if ($this->agreement_status === 'active') {
@@ -414,7 +416,7 @@ class RentalAgreements extends Component
                     ->where('agreement_status', 'active')
                     ->when($agreementId, fn ($q) => $q->where('id', '!=', $agreementId))
                     ->exists();
-                if ($clash) $fail('Another active agreement already exists for this unit.');
+                if ($clash) $fail(__('Another active agreement already exists for this unit.'));
             }
         };
 
@@ -422,7 +424,7 @@ class RentalAgreements extends Component
         $customerScope = function (string $a, $value, \Closure $fail) use ($businessId) {
             unset($a);
             if (!customers::where('id', $value)->where('business_id', $businessId)->exists()) {
-                $fail('Tenant must be a customer of this business.');
+                $fail(__('Tenant must be a customer of this business.'));
             }
         };
 
@@ -459,8 +461,11 @@ class RentalAgreements extends Component
         );
         unset($data['country_id'], $data['region_id'], $data['district_id'], $data['ward_id'], $data['street_id']);
 
+        $saved = null;
+        $statusBefore = null;
+
         try {
-            DB::transaction(function () use ($data, $location) {
+            DB::transaction(function () use ($data, $location, &$saved, &$statusBefore) {
                 // Persist the chosen location onto the landlord record
                 if ($location) {
                     Landlord::where('id', $data['landlord_id'])->update($location);
@@ -470,7 +475,8 @@ class RentalAgreements extends Component
                     $agreement = $this->scopedQuery()->find($this->agreementId);
                     if (!$agreement) return;
 
-                    $previousStatus = $agreement->agreement_status;
+                    $statusBefore = $agreement->agreement_status;
+                    $saved = $agreement;
                     $previousUnitId = $agreement->rental_unit_id;
 
                     $agreement->update($data + ['created_by' => $agreement->created_by ?? Auth::id()]);
@@ -481,16 +487,20 @@ class RentalAgreements extends Component
                     }
                     $this->refreshUnitStatus($agreement->rental_unit_id);
 
-                    session()->flash('message', 'Agreement updated.');
+                    session()->flash('message', __('Agreement updated.'));
                 } else {
-                    $agreement = TenancyAgreement::create($data + ['created_by' => Auth::id()]);
+                    $saved = $agreement = TenancyAgreement::create($data + ['created_by' => Auth::id()]);
                     $this->refreshUnitStatus($agreement->rental_unit_id);
-                    session()->flash('message', 'Agreement created.');
+                    session()->flash('message', __('Agreement created.'));
                 }
             });
             $this->closeModal();
+
+            if ($saved) {
+                app(RentalSmsNotifier::class)->statusChanged($saved->fresh(), $statusBefore);
+            }
         } catch (\Throwable $e) {
-            session()->flash('error', 'Error saving agreement: ' . $e->getMessage());
+            session()->flash('error', __('Error saving agreement: ') . $e->getMessage());
         }
     }
 
@@ -507,15 +517,17 @@ class RentalAgreements extends Component
             ->where('id', '!=', $agreement->id)
             ->exists();
         if ($clash) {
-            session()->flash('error', 'Cannot activate — another active agreement holds this unit.');
+            session()->flash('error', __('Cannot activate — another active agreement holds this unit.'));
             return;
         }
 
+        $statusBefore = $agreement->agreement_status;
         DB::transaction(function () use ($agreement) {
             $agreement->update(['agreement_status' => 'active']);
             $this->refreshUnitStatus($agreement->rental_unit_id);
         });
-        session()->flash('message', 'Agreement activated.');
+        app(RentalSmsNotifier::class)->statusChanged($agreement->fresh(), $statusBefore);
+        session()->flash('message', __('Agreement activated.'));
     }
 
     public function terminate(string $id): void
@@ -524,6 +536,7 @@ class RentalAgreements extends Component
         $agreement = $this->scopedQuery()->find($id);
         if (!$agreement) return;
 
+        $statusBefore = $agreement->agreement_status;
         DB::transaction(function () use ($agreement) {
             $agreement->update([
                 'agreement_status' => 'terminated',
@@ -531,7 +544,8 @@ class RentalAgreements extends Component
             ]);
             $this->refreshUnitStatus($agreement->rental_unit_id);
         });
-        session()->flash('message', 'Agreement terminated; unit released.');
+        app(RentalSmsNotifier::class)->statusChanged($agreement->fresh(), $statusBefore);
+        session()->flash('message', __('Agreement terminated; unit released.'));
     }
 
     public function deleteAgreement(string $id): void
@@ -541,7 +555,7 @@ class RentalAgreements extends Component
         if (!$agreement) return;
 
         if ($agreement->rentPayments()->exists()) {
-            session()->flash('error', 'Cannot delete — rent payments are recorded against this agreement.');
+            session()->flash('error', __('Cannot delete — rent payments are recorded against this agreement.'));
             return;
         }
 
@@ -551,9 +565,9 @@ class RentalAgreements extends Component
                 $agreement->delete();
                 $this->refreshUnitStatus($unitId);
             });
-            session()->flash('message', 'Agreement deleted.');
+            session()->flash('message', __('Agreement deleted.'));
         } catch (\Throwable) {
-            session()->flash('error', 'Error deleting agreement.');
+            session()->flash('error', __('Error deleting agreement.'));
         }
     }
 
@@ -584,7 +598,7 @@ class RentalAgreements extends Component
     protected function ensureBusinessSelected(): bool
     {
         if (!$this->selectedBusiness) {
-            session()->flash('error', 'Please select a rental business first.');
+            session()->flash('error', __('Please select a rental business first.'));
             return false;
         }
         return true;

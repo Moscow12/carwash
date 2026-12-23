@@ -7,6 +7,7 @@ use App\Models\RentalMaintenanceRequest;
 use App\Models\staffs;
 use App\Models\TenancyAgreement;
 use Carbon\Carbon;
+use App\Traits\RentalPage;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -15,7 +16,7 @@ use Livewire\WithPagination;
 #[Layout('components.layouts.app-owner')]
 class MaintenanceRequests extends Component
 {
-    use WithPagination;
+    use RentalPage, WithPagination;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -111,7 +112,7 @@ class MaintenanceRequests extends Component
         $r = $this->scopedQuery()->find($id);
         if (!$r) return;
         if (in_array($r->status, ['resolved', 'closed', 'cancelled'], true)) {
-            session()->flash('error', 'This request is already finished.');
+            session()->flash('error', __('This request is already finished.'));
             return;
         }
 
@@ -158,14 +159,14 @@ class MaintenanceRequests extends Component
             $ok = TenancyAgreement::where('id', $value)
                 ->whereHas('landlord', fn ($q) => $q->where('business_id', $businessId))
                 ->exists();
-            if (!$ok) $fail('Pick an agreement from this business.');
+            if (!$ok) $fail(__('Pick an agreement from this business.'));
         };
 
         $assigneeScope = function (string $a, $value, \Closure $fail) use ($businessId) {
             unset($a);
             if ($value === null) return;
             $ok = staffs::where('id', $value)->where('business_id', $businessId)->exists();
-            if (!$ok) $fail('Assignee must be a staff member of this business.');
+            if (!$ok) $fail(__('Assignee must be a staff member of this business.'));
         };
 
         $data = $this->validate([
@@ -184,14 +185,14 @@ class MaintenanceRequests extends Component
                 $r = $this->scopedQuery()->find($this->requestId);
                 if (!$r) return;
                 $r->update($data);
-                session()->flash('message', 'Maintenance request updated.');
+                session()->flash('message', __('Maintenance request updated.'));
             } else {
                 RentalMaintenanceRequest::create($data);
-                session()->flash('message', 'Maintenance request logged.');
+                session()->flash('message', __('Maintenance request logged.'));
             }
             $this->closeModal();
         } catch (\Throwable $e) {
-            session()->flash('error', 'Error saving request: ' . $e->getMessage());
+            session()->flash('error', __('Error saving request: ') . $e->getMessage());
         }
     }
 
@@ -207,7 +208,7 @@ class MaintenanceRequests extends Component
             $payload['end_date'] = now()->toDateString();
         }
         $r->update($payload);
-        session()->flash('message', "Status set to {$newStatus}.");
+        session()->flash('message', __('Status set to :status.', ['status' => __(ucwords(str_replace('_', ' ', $newStatus)))]));
     }
 
     public function resolveRequest(): void
@@ -228,10 +229,10 @@ class MaintenanceRequests extends Component
                 'end_date' => $data['resolve_end_date'],
                 'cost' => $data['resolve_cost'],
             ]);
-            session()->flash('message', 'Maintenance request resolved.');
+            session()->flash('message', __('Maintenance request resolved.'));
             $this->closeResolveModal();
         } catch (\Throwable $e) {
-            session()->flash('error', 'Error resolving request: ' . $e->getMessage());
+            session()->flash('error', __('Error resolving request: ') . $e->getMessage());
         }
     }
 
@@ -243,9 +244,9 @@ class MaintenanceRequests extends Component
 
         try {
             $r->delete();
-            session()->flash('message', 'Maintenance request deleted.');
+            session()->flash('message', __('Maintenance request deleted.'));
         } catch (\Throwable) {
-            session()->flash('error', 'Error deleting request.');
+            session()->flash('error', __('Error deleting request.'));
         }
     }
 
@@ -254,7 +255,7 @@ class MaintenanceRequests extends Component
     protected function ensureBusinessSelected(): bool
     {
         if (!$this->selectedBusiness) {
-            session()->flash('error', 'Please select a rental business first.');
+            session()->flash('error', __('Please select a rental business first.'));
             return false;
         }
         return true;

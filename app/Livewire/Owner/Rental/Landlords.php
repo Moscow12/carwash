@@ -10,6 +10,7 @@ use App\Models\regions;
 use App\Models\street;
 use App\Models\User;
 use App\Models\wards;
+use App\Traits\RentalPage;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -18,7 +19,7 @@ use Livewire\WithPagination;
 #[Layout('components.layouts.app-owner')]
 class Landlords extends Component
 {
-    use WithPagination;
+    use RentalPage, WithPagination;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -269,7 +270,7 @@ class Landlords extends Component
                 ->when($landlordId, fn ($q) => $q->where('id', '!=', $landlordId))
                 ->exists();
             if ($exists) {
-                $fail('This user is already registered as a landlord for this business.');
+                $fail(__('This user is already registered as a landlord for this business.'));
             }
         };
 
@@ -292,14 +293,14 @@ class Landlords extends Component
                 $landlord = $this->scopedQuery()->find($this->landlordId);
                 if (!$landlord) return;
                 $landlord->update($data);
-                session()->flash('message', 'Landlord updated successfully.');
+                session()->flash('message', __('Landlord updated successfully.'));
             } else {
                 Landlord::create($data + ['business_id' => $businessId]);
-                session()->flash('message', 'Landlord created successfully.');
+                session()->flash('message', __('Landlord created successfully.'));
             }
             $this->closeModal();
         } catch (\Throwable $e) {
-            session()->flash('error', 'Error saving landlord: ' . $e->getMessage());
+            session()->flash('error', __('Error saving landlord: ') . $e->getMessage());
         }
     }
 
@@ -311,20 +312,20 @@ class Landlords extends Component
         if (!$landlord) return;
 
         if ($landlord->properties()->count() > 0) {
-            session()->flash('error', 'Cannot delete a landlord that owns properties. Deactivate instead.');
+            session()->flash('error', __('Cannot delete a landlord that owns properties. Deactivate instead.'));
             return;
         }
 
         if ($landlord->tenancyAgreements()->count() > 0) {
-            session()->flash('error', 'Cannot delete a landlord with tenancy agreements on record.');
+            session()->flash('error', __('Cannot delete a landlord with tenancy agreements on record.'));
             return;
         }
 
         try {
             $landlord->delete();
-            session()->flash('message', 'Landlord deleted.');
+            session()->flash('message', __('Landlord deleted.'));
         } catch (\Throwable) {
-            session()->flash('error', 'Error deleting landlord.');
+            session()->flash('error', __('Error deleting landlord.'));
         }
     }
 
@@ -337,7 +338,7 @@ class Landlords extends Component
         $landlord->update([
             'status' => $landlord->status === 'active' ? 'inactive' : 'active',
         ]);
-        session()->flash('message', 'Landlord status updated.');
+        session()->flash('message', __('Landlord status updated.'));
     }
 
     /**
@@ -353,13 +354,13 @@ class Landlords extends Component
             ->exists();
 
         if ($exists) {
-            session()->flash('error', 'You are already a landlord on this business.');
+            session()->flash('error', __('You are already a landlord on this business.'));
             return;
         }
 
         Landlord::ensureForUser(\App\Models\Business::findOrFail($this->selectedBusiness), $me);
 
-        session()->flash('message', 'You were added as a landlord on this business.');
+        session()->flash('message', __('You were added as a landlord on this business.'));
     }
 
     // ─── Helpers ────────────────────────────────────────────────
@@ -367,7 +368,7 @@ class Landlords extends Component
     protected function ensureBusinessSelected(): bool
     {
         if (!$this->selectedBusiness) {
-            session()->flash('error', 'Please select a rental business first.');
+            session()->flash('error', __('Please select a rental business first.'));
             return false;
         }
         return true;

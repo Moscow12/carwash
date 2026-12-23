@@ -62,8 +62,8 @@ class RentalDashboard extends Component
 
             return [
                 'key' => $month->format('Y-m'),
-                'label' => $month->format('M'),
-                'long' => $month->format('F Y'),
+                'label' => $month->translatedFormat('M'),
+                'long' => $month->translatedFormat('F Y'),
                 'due' => (float) $rows->sum('due'),
                 'collected' => (float) $rows->sum('collected'),
                 'owed' => (float) $rows->sum(fn ($row) => $row['due'] - $row['collected']),

@@ -7,6 +7,7 @@ use App\Models\Property;
 use App\Models\RentalUnit;
 use App\Models\UnitFeature;
 use App\Models\UnitImage;
+use App\Traits\RentalPage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
@@ -18,7 +19,7 @@ use Livewire\WithPagination;
 class RentalUnits extends Component
 {
     use WithFileUploads;
-    use WithPagination;
+    use RentalPage, WithPagination;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -171,7 +172,7 @@ class RentalUnits extends Component
                 ->whereHas('landlord', fn ($q) => $q->where('business_id', $businessId))
                 ->exists();
             if (!$belongs) {
-                $fail('The selected property does not belong to this business.');
+                $fail(__('The selected property does not belong to this business.'));
             }
         };
 
@@ -184,7 +185,7 @@ class RentalUnits extends Component
                 ->when($unitId, fn ($q) => $q->where('id', '!=', $unitId))
                 ->exists();
             if ($exists) {
-                $fail('This unit number already exists on that property.');
+                $fail(__('This unit number already exists on that property.'));
             }
         };
 
@@ -244,10 +245,10 @@ class RentalUnits extends Component
                 }
             }
 
-            session()->flash('message', $this->editMode ? 'Unit updated successfully.' : 'Unit created successfully.');
+            session()->flash('message', $this->editMode ? __('Unit updated successfully.') : __('Unit created successfully.'));
             $this->closeModal();
         } catch (\Throwable $e) {
-            session()->flash('error', 'Error saving unit: ' . $e->getMessage());
+            session()->flash('error', __('Error saving unit: ') . $e->getMessage());
         }
     }
 
@@ -258,7 +259,7 @@ class RentalUnits extends Component
         if (!$unit) return;
 
         if ($unit->status === 'occupied' || $unit->tenancyAgreements()->whereIn('agreement_status', ['active', 'draft'])->exists()) {
-            session()->flash('error', 'Cannot delete a unit with active or draft tenancy agreements.');
+            session()->flash('error', __('Cannot delete a unit with active or draft tenancy agreements.'));
             return;
         }
 
@@ -268,9 +269,9 @@ class RentalUnits extends Component
                 Storage::disk('public')->delete($img->image_url);
             }
             $unit->delete();
-            session()->flash('message', 'Unit deleted.');
+            session()->flash('message', __('Unit deleted.'));
         } catch (\Throwable) {
-            session()->flash('error', 'Error deleting unit.');
+            session()->flash('error', __('Error deleting unit.'));
         }
     }
 
@@ -283,12 +284,12 @@ class RentalUnits extends Component
         if (!$unit) return;
 
         if ($unit->status === 'occupied') {
-            session()->flash('error', 'Unit is occupied — terminate the tenancy agreement first.');
+            session()->flash('error', __('Unit is occupied — terminate the tenancy agreement first.'));
             return;
         }
 
         $unit->update(['status' => $status]);
-        session()->flash('message', "Unit marked as {$status}.");
+        session()->flash('message', __('Unit marked as :status.', ['status' => __(ucfirst($status))]));
     }
 
     public function togglePublish(string $id): void
@@ -300,8 +301,8 @@ class RentalUnits extends Component
 
         $unit->update(['is_published' => ! $unit->is_published]);
         session()->flash('message', $unit->is_published
-            ? 'Unit published to the marketplace.'
-            : 'Unit unpublished from the marketplace.');
+            ? __('Unit published to the marketplace.')
+            : __('Unit unpublished from the marketplace.'));
     }
 
     public function deleteImage(string $imageId): void
@@ -313,7 +314,7 @@ class RentalUnits extends Component
 
         Storage::disk('public')->delete($img->image_url);
         $img->delete();
-        session()->flash('message', 'Image removed.');
+        session()->flash('message', __('Image removed.'));
     }
 
     // ─── Helpers ─────────────────────────────────────────────────
@@ -321,7 +322,7 @@ class RentalUnits extends Component
     protected function ensureBusinessSelected(): bool
     {
         if (!$this->selectedBusiness) {
-            session()->flash('error', 'Please select a rental business first.');
+            session()->flash('error', __('Please select a rental business first.'));
             return false;
         }
         return true;

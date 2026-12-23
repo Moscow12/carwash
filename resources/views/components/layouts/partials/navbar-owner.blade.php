@@ -9,6 +9,9 @@
     // A link: label, route name, icon, and the routeIs() pattern that marks it active (defaults to the route itself)
     $link = fn (string $label, string $route, string $icon, ?string $active = null) => compact('label', 'route', 'icon') + ['active' => $active ?? $route];
 
+    // The rental menu follows the user's language on every page
+    $rental = fn (string $text) => __($text, [], auth()->user()?->preferredLanguage());
+
     /*
      * The sidebar, top to bottom, grouped by what people do:
      * sell → run the business (industry modules) → products & stock → people → money → settings.
@@ -129,21 +132,23 @@
                     ],
                 ],
                 [
-                    'label' => 'Rentals', 'icon' => 'ti-building-community', 'module' => 'rental', 'active' => 'owner.rental*',
+                    'label' => $rental('Rentals'), 'icon' => 'ti-building-community', 'module' => 'rental', 'active' => 'owner.rental*',
                     'sections' => [
                         null => [
-                            $link('Dashboard', 'owner.rental.dashboard', 'ti-dashboard'),
+                            $link($rental('Step-by-Step Guide'), 'owner.rental.guide', 'ti-list-numbers'),
+                            $link($rental('Dashboard'), 'owner.rental.dashboard', 'ti-dashboard'),
                         ],
-                        'Operations' => [
-                            $link('Tenancy Agreements', 'owner.rental.agreements', 'ti-file-text'),
-                            $link('Rent Payments', 'owner.rental.rent-payments', 'ti-receipt'),
-                            $link('Utility Bills', 'owner.rental.utility-bills', 'ti-bolt'),
-                            $link('Maintenance', 'owner.rental.maintenance', 'ti-tool'),
+                        // Same numbers as the guide (App\Support\RentalSetup)
+                        $rental('Steps in order') => [
+                            $link('1. '.$rental('Landlords'), 'owner.rental.landlords', 'ti-users'),
+                            $link('2. '.$rental('Properties'), 'owner.rental.properties', 'ti-building'),
+                            $link('3. '.$rental('Rental Units'), 'owner.rental.units', 'ti-home-2'),
+                            $link('4. '.$rental('Tenancy Agreements'), 'owner.rental.agreements', 'ti-file-text'),
+                            $link('5. '.$rental('Rent Payments'), 'owner.rental.rent-payments', 'ti-receipt'),
                         ],
-                        'Catalog' => [
-                            $link('Properties', 'owner.rental.properties', 'ti-building'),
-                            $link('Rental Units', 'owner.rental.units', 'ti-home-2'),
-                            $link('Landlords', 'owner.rental.landlords', 'ti-users'),
+                        $rental('When needed') => [
+                            $link($rental('Utility Bills'), 'owner.rental.utility-bills', 'ti-bolt'),
+                            $link($rental('Maintenance'), 'owner.rental.maintenance', 'ti-tool'),
                         ],
                     ],
                 ],

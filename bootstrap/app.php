@@ -22,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'business.access' => \App\Http\Middleware\BusinessAccessMiddleware::class,
             'module' => \App\Http\Middleware\EnsureModuleAccess::class,
             'not-rental-only' => \App\Http\Middleware\EnsureNotRentalOnly::class,
+            'user-locale' => \App\Http\Middleware\SetUserLocale::class,
             'subscription.active' => \App\Http\Middleware\EnsureActiveSubscription::class,
         ]);
 

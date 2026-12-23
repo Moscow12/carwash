@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="auto" class="collapsed">
+<html lang="{{ app()->getLocale() }}" data-bs-theme="auto" class="collapsed">
   @include('components.layouts.partials.header')
   <body>
     <!-- Vertical Sidebar -->
