@@ -41,7 +41,7 @@ class NightAudit extends Component
     public function runNightAudit()
     {
         if (!$this->selectedHotel || !$this->selectedDate) {
-            session()->flash('error', 'Please select a hotel and date.');
+            session()->flash('error', __('Please select a hotel and date.'));
             return;
         }
 
@@ -56,7 +56,7 @@ class NightAudit extends Component
                 ->first();
 
             if ($existingAudit) {
-                session()->flash('error', 'Night audit already exists for this date.');
+                session()->flash('error', __('Night audit already exists for this date.'));
                 return;
             }
 
@@ -140,10 +140,10 @@ class NightAudit extends Component
             ]);
 
             DB::commit();
-            session()->flash('message', 'Night audit completed successfully.');
+            session()->flash('message', __('Night audit completed successfully.'));
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Night audit failed: ' . $e->getMessage());
+            session()->flash('error', __('Night audit failed: :error', ['error' => $e->getMessage()]));
         }
     }
 

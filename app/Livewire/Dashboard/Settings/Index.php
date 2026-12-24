@@ -84,7 +84,7 @@ class Index extends Component
         ]);
 
         // Here you would save to a settings table or config
-        session()->flash('success', 'General settings saved successfully.');
+        session()->flash('success', __('General settings saved successfully.'));
     }
 
     public function saveGatewaySettings()
@@ -109,7 +109,7 @@ class Index extends Component
 
         $this->hydrateGatewaySettings();
 
-        session()->flash('success', 'Payment gateway settings saved successfully.');
+        session()->flash('success', __('Payment gateway settings saved successfully.'));
     }
 
     public function registerIpn()
@@ -119,9 +119,9 @@ class Index extends Component
             $client->registerIpn(route('subscriptions.ipn'));
 
             $this->hydrateGatewaySettings();
-            session()->flash('success', 'IPN URL registered successfully with Pesapal.');
+            session()->flash('success', __('IPN URL registered successfully with Pesapal.'));
         } catch (PesapalException $e) {
-            session()->flash('error', 'Failed to register IPN URL: ' . $e->getMessage());
+            session()->flash('error', __('Failed to register IPN URL: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -138,7 +138,7 @@ class Index extends Component
                 'last_test_connection_message' => 'Connection successful — token retrieved.',
             ]);
 
-            session()->flash('success', 'Pesapal connection test succeeded.');
+            session()->flash('success', __('Pesapal connection test succeeded.'));
         } catch (PesapalException $e) {
             $settings->update([
                 'last_test_connection_at' => now(),
@@ -146,7 +146,7 @@ class Index extends Component
                 'last_test_connection_message' => $e->getMessage(),
             ]);
 
-            session()->flash('error', 'Pesapal connection test failed: ' . $e->getMessage());
+            session()->flash('error', __('Pesapal connection test failed: :error', ['error' => $e->getMessage()]));
         }
 
         $this->hydrateGatewaySettings();
@@ -164,7 +164,7 @@ class Index extends Component
             'email' => $this->email,
         ]);
 
-        session()->flash('success', 'Profile updated successfully.');
+        session()->flash('success', __('Profile updated successfully.'));
     }
 
     public function changePassword()
@@ -175,7 +175,7 @@ class Index extends Component
         ]);
 
         if (!Hash::check($this->current_password, Auth::user()->password)) {
-            $this->addError('current_password', 'Current password is incorrect.');
+            $this->addError('current_password', __('Current password is incorrect.'));
             return;
         }
 
@@ -184,7 +184,7 @@ class Index extends Component
         ]);
 
         $this->reset(['current_password', 'new_password', 'new_password_confirmation']);
-        session()->flash('success', 'Password changed successfully.');
+        session()->flash('success', __('Password changed successfully.'));
     }
 
     public function clearCache()
@@ -195,9 +195,9 @@ class Index extends Component
             Artisan::call('route:clear');
             Artisan::call('view:clear');
 
-            session()->flash('success', 'All caches cleared successfully!');
+            session()->flash('success', __('All caches cleared successfully!'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Failed to clear cache: ' . $e->getMessage());
+            session()->flash('error', __('Failed to clear cache: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -231,13 +231,13 @@ class Index extends Component
             exec($command, $output, $returnVar);
 
             if ($returnVar === 0 && File::exists($filepath)) {
-                session()->flash('success', 'Database backup created successfully: ' . $filename);
+                session()->flash('success', __('Database backup created successfully: :filename', ['filename' => $filename]));
                 return response()->download($filepath)->deleteFileAfterSend(false);
             } else {
-                session()->flash('error', 'Failed to create database backup.');
+                session()->flash('error', __('Failed to create database backup.'));
             }
         } catch (\Exception $e) {
-            session()->flash('error', 'Backup failed: ' . $e->getMessage());
+            session()->flash('error', __('Backup failed: :error', ['error' => $e->getMessage()]));
         }
     }
 

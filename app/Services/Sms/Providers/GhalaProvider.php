@@ -34,16 +34,16 @@ class GhalaProvider implements SmsProvider
                     'sender_id' => $this->senderId,
                 ]);
         } catch (ConnectionException) {
-            throw new SmsException('Could not get a response from Ghala. The message may still have been sent.');
+            throw new SmsException(__('Could not get a response from Ghala. The message may still have been sent.'));
         }
 
         if (! $response->successful()) {
-            throw new SmsException($response->json('message') ?? 'Ghala request failed (HTTP '.$response->status().').');
+            throw new SmsException($response->json('message') ?? __('Ghala request failed (HTTP :status).', ['status' => $response->status()]));
         }
 
         // Ghala can accept the request yet skip the number (invalid, suppressed or duplicate)
         if (empty($response->json('messages'))) {
-            throw new SmsException('Ghala did not send the message to this number.');
+            throw new SmsException(__('Ghala did not send the message to this number.'));
         }
     }
 }

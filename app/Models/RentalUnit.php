@@ -103,8 +103,8 @@ class RentalUnit extends Model
         $price = $this->monthly_rent !== null ? (float) $this->monthly_rent : null;
         $business = $this->resolveBusiness();
 
-        $title = trim(($this->unit_number ? 'Unit ' . $this->unit_number : 'Rental unit')
-            . ($this->unit_type ? ' · ' . ucwords(str_replace('_', ' ', $this->unit_type)) : ''));
+        $title = trim(($this->unit_number ? __('Unit') . ' ' . $this->unit_number : __('Rental unit'))
+            . ($this->unit_type ? ' · ' . __(ucwords(str_replace('_', ' ', $this->unit_type))) : ''));
 
         return [
             'id' => $this->id,
@@ -112,7 +112,7 @@ class RentalUnit extends Model
             'type_label' => 'Rental',
             'title' => $title,
             'price' => $price,
-            'price_label' => $price !== null ? 'TZS ' . number_format($price, 0) . '/mo' : null,
+            'price_label' => $price !== null ? 'TZS ' . number_format($price, 0) . __('/mo') : null,
             'image_url' => $img ? asset('storage/' . $img->image_url) : null,
             'description' => $this->description,
             'business' => $business,

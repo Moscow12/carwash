@@ -446,7 +446,7 @@ class RentalAgreements extends Component
             'district_id' => 'nullable|uuid|exists:districts,id',
             'ward_id' => 'nullable|uuid|exists:wards,id',
             'street_id' => 'nullable|uuid|exists:streets,id',
-        ]);
+        ], [], ['customer_id' => __('tenant')]);
 
         // Location is stored against the landlord, not the agreement.
         $location = array_filter(

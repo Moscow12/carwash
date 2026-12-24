@@ -127,7 +127,7 @@ class Rooms extends Component
 
                 $this->selectedBranch = $mainBranch->id;
 
-                session()->flash('message', 'Main branch automatically created for ' . $business->name);
+                session()->flash('message', __('Main branch automatically created for :business', ['business' => $business->name]));
             }
         }
     }
@@ -178,7 +178,7 @@ class Rooms extends Component
                     $this->selectedBranch = null;
                 } elseif (!$this->selectedBranch) {
                     $this->isProcessing = false;
-                    session()->flash('error', 'Please select a branch for this room.');
+                    session()->flash('error', __('Please select a branch for this room.'));
                     return;
                 }
             }
@@ -197,7 +197,7 @@ class Rooms extends Component
 
             if ($duplicateCheck->exists()) {
                 $this->isProcessing = false;
-                session()->flash('error', 'A room with number "' . $this->number . '" already exists in this branch.');
+                session()->flash('error', __('A room with number ":number" already exists in this branch.', ['number' => $this->number]));
                 return;
             }
 
@@ -216,10 +216,10 @@ class Rooms extends Component
             if ($this->editMode) {
                 $room = Room::findOrFail($this->roomId);
                 $room->update($data);
-                session()->flash('message', 'Room updated successfully!');
+                session()->flash('message', __('Room updated successfully!'));
             } else {
                 Room::create($data);
-                session()->flash('message', 'Room created successfully!');
+                session()->flash('message', __('Room created successfully!'));
             }
 
             $this->isProcessing = false;
@@ -228,23 +228,23 @@ class Rooms extends Component
         } catch (\Illuminate\Validation\ValidationException $e) {
             $this->isProcessing = false;
             $this->validationErrors = $e->validator->errors()->all();
-            session()->flash('error', 'Please check the form for errors.');
+            session()->flash('error', __('Please check the form for errors.'));
 
         } catch (\Illuminate\Database\QueryException $e) {
             $this->isProcessing = false;
 
             // User-friendly database error messages
             if (str_contains($e->getMessage(), 'Duplicate entry')) {
-                session()->flash('error', 'This room number already exists. Please use a different number.');
+                session()->flash('error', __('This room number already exists. Please use a different number.'));
             } elseif (str_contains($e->getMessage(), 'foreign key constraint')) {
-                session()->flash('error', 'Invalid room type or branch selected. Please refresh the page and try again.');
+                session()->flash('error', __('Invalid room type or branch selected. Please refresh the page and try again.'));
             } else {
-                session()->flash('error', 'Database error: Unable to save room. Please try again.');
+                session()->flash('error', __('Database error: Unable to save room. Please try again.'));
             }
 
         } catch (\Exception $e) {
             $this->isProcessing = false;
-            session()->flash('error', 'An unexpected error occurred: ' . $e->getMessage());
+            session()->flash('error', __('An unexpected error occurred: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -252,7 +252,7 @@ class Rooms extends Component
     {
         $room = Room::findOrFail($id);
         $room->update(['status' => $newStatus]);
-        session()->flash('message', 'Room status updated successfully.');
+        session()->flash('message', __('Room status updated successfully.'));
     }
 
     public function closeModal()

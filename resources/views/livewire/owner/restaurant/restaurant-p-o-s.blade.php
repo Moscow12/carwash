@@ -199,7 +199,7 @@
             <div>
                 <h5 class="mb-0">
                     <i class="ti ti-tool-kitchen me-2"></i>
-                    Restaurant POS
+                    {{ __('Restaurant POS') }}
                 </h5>
             </div>
             <div class="d-flex gap-2 align-items-center flex-wrap">
@@ -207,7 +207,7 @@
                 @if(!empty($ownerBusinesses))
                 <div class="d-flex align-items-center gap-2">
                     <label class="small text-muted mb-0" style="white-space: nowrap;">
-                        <i class="ti ti-building-store"></i> Business:
+                        <i class="ti ti-building-store"></i> {{ __('Business') }}:
                     </label>
                     @if(count($ownerBusinesses) > 1)
                         <select wire:model.live="selectedBusiness" class="form-select form-select-sm" style="min-width: 180px;">
@@ -225,7 +225,7 @@
                 @if(!empty($availableOutlets))
                 <div class="d-flex align-items-center gap-2">
                     <label class="small text-muted mb-0" style="white-space: nowrap;">
-                        <i class="ti ti-layout-grid"></i> Outlet:
+                        <i class="ti ti-layout-grid"></i> {{ __('Outlet') }}:
                     </label>
                     @if(count($availableOutlets) > 1)
                         <select wire:model.live="selectedOutlet" class="form-select form-select-sm" style="min-width: 160px;">
@@ -240,7 +240,7 @@
                 @endif
 
                 <a href="{{ route('owner.dashboard') }}" class="btn btn-sm btn-outline-secondary">
-                    <i class="ti ti-arrow-left me-1"></i> Back
+                    <i class="ti ti-arrow-left me-1"></i> {{ __('Back') }}
                 </a>
             </div>
         </div>
@@ -265,16 +265,16 @@
         <div class="container py-5">
             <div class="alert alert-warning text-center">
                 <i class="ti ti-alert-triangle fs-1 d-block mb-3"></i>
-                <h5>No Businesses Assigned</h5>
-                <p class="mb-0">You don't have access to any restaurant businesses. Please contact your administrator.</p>
+                <h5>{{ __('No Businesses Assigned') }}</h5>
+                <p class="mb-0">{{ __('You don\'t have access to any restaurant businesses. Please contact your administrator.') }}</p>
             </div>
         </div>
     @elseif(empty($availableOutlets))
         <div class="container py-5">
             <div class="alert alert-warning text-center">
                 <i class="ti ti-layout-grid fs-1 d-block mb-3"></i>
-                <h5>No Outlets Available</h5>
-                <p class="mb-0">No outlets found for the selected business. Please add outlets in settings or contact your administrator.</p>
+                <h5>{{ __('No Outlets Available') }}</h5>
+                <p class="mb-0">{{ __('No outlets found for the selected business. Please add outlets in settings or contact your administrator.') }}</p>
             </div>
         </div>
     @else
@@ -286,13 +286,13 @@
                 <input type="text"
                        wire:model.live.debounce.300ms="menuSearch"
                        class="form-control"
-                       placeholder="Search menu items...">
+                       placeholder="{{ __('Search menu items...') }}">
             </div>
 
             <div class="menu-categories">
                 <button wire:click="$set('selectedCategory', '')"
                         class="category-btn {{ !$selectedCategory ? 'active' : '' }}">
-                    All Items
+                    {{ __('All Items') }}
                 </button>
                 @foreach($menuCategories as $catId => $catName)
                 <button wire:click="$set('selectedCategory', '{{ $catId }}')"
@@ -320,19 +320,19 @@
 
                     @if($item['is_vegetarian'])
                         <span class="badge bg-success-subtle text-success mt-1" style="font-size: 9px;">
-                            <i class="ti ti-leaf"></i> Veg
+                            <i class="ti ti-leaf"></i> {{ __('Veg') }}
                         </span>
                     @endif
                     @if($item['is_vegan'])
                         <span class="badge bg-info-subtle text-info mt-1" style="font-size: 9px;">
-                            <i class="ti ti-plant"></i> Vegan
+                            <i class="ti ti-plant"></i> {{ __('Vegan') }}
                         </span>
                     @endif
                 </div>
                 @empty
                 <div class="text-center py-5 text-muted" style="grid-column: 1 / -1;">
                     <i class="ti ti-chef-hat fs-1 d-block mb-2"></i>
-                    No menu items found
+                    {{ __('No menu items found') }}
                 </div>
                 @endforelse
             </div>
@@ -340,29 +340,29 @@
 
         {{-- Cart Section --}}
         <div class="pos-cart">
-            <h6 class="mb-3">Order Details</h6>
+            <h6 class="mb-3">{{ __('Order Details') }}</h6>
 
             {{-- Order Type & Table Selection --}}
             <div class="mb-3">
-                <label class="form-label small">Order Type</label>
+                <label class="form-label small">{{ __('Order Type') }}</label>
                 <select wire:model.live="orderType" class="form-select form-select-sm">
-                    <option value="dine_in">Dine In</option>
-                    <option value="takeaway">Takeaway</option>
-                    <option value="delivery">Delivery</option>
+                    <option value="dine_in">{{ __('Dine In') }}</option>
+                    <option value="takeaway">{{ __('Takeaway') }}</option>
+                    <option value="delivery">{{ __('Delivery') }}</option>
                 </select>
             </div>
 
             @if($orderType === 'dine_in' && !empty($tables))
             <div class="mb-3">
-                <label class="form-label small">Table</label>
+                <label class="form-label small">{{ __('Table') }}</label>
                 <select wire:model.live="selectedTableId" class="form-select form-select-sm">
-                    <option value="">Select Table...</option>
+                    <option value="">{{ __('Select Table...') }}</option>
                     @foreach($tables as $table)
                         <option value="{{ $table['id'] }}" {{ $table['status'] !== 'available' && !$selectedTableId ? 'disabled' : '' }}>
-                            Table {{ $table['table_number'] }}
-                            @if($table['status'] === 'occupied') (Occupied) @endif
-                            @if($table['status'] === 'reserved') (Reserved) @endif
-                            - {{ $table['capacity'] }} seats
+                            {{ __('Table') }} {{ $table['table_number'] }}
+                            @if($table['status'] === 'occupied') ({{ __('Occupied') }}) @endif
+                            @if($table['status'] === 'reserved') ({{ __('Reserved') }}) @endif
+                            - {{ __(':capacity seats', ['capacity' => $table['capacity']]) }}
                         </option>
                     @endforeach
                 </select>
@@ -371,13 +371,13 @@
 
             <div class="row g-2 mb-3">
                 <div class="col-6">
-                    <label class="form-label small">Covers</label>
+                    <label class="form-label small">{{ __('Covers') }}</label>
                     <input type="number" wire:model="covers" class="form-control form-control-sm" min="1">
                 </div>
                 <div class="col-6">
-                    <label class="form-label small">{{ $orderType === 'dine_in' ? 'Waiter' : 'Customer' }}</label>
+                    <label class="form-label small">{{ $orderType === 'dine_in' ? __('Waiter') : __('Customer') }}</label>
                     <select wire:model="selectedStaff" class="form-select form-select-sm">
-                        <option value="">Select...</option>
+                        <option value="">{{ __('Select...') }}</option>
                         @if($orderType === 'dine_in')
                             @foreach($availableStaffs as $id => $name)
                                 <option value="{{ $id }}">{{ $name }}</option>
@@ -400,7 +400,7 @@
                         <div class="text-muted small">TZS {{ number_format($item['unit_price'], 0) }}</div>
                         @if($item['sent_to_kitchen'])
                             <span class="badge bg-info-subtle text-info" style="font-size: 9px;">
-                                <i class="ti ti-chef-hat"></i> In Kitchen
+                                <i class="ti ti-chef-hat"></i> {{ __('In Kitchen') }}
                             </span>
                         @endif
                     </div>
@@ -433,7 +433,7 @@
                     @if($item['sent_to_kitchen'])
                         <button wire:click="openVoidModal('{{ $item['id'] }}')"
                                 class="btn btn-sm btn-outline-danger ms-2"
-                                title="Void Item">
+                                title="{{ __('Void Item') }}">
                             <i class="ti ti-ban"></i>
                         </button>
                     @else
@@ -446,7 +446,7 @@
                 @empty
                 <div class="text-center py-5 text-muted">
                     <i class="ti ti-shopping-cart-off fs-1 d-block mb-2"></i>
-                    <small>No items in order</small>
+                    <small>{{ __('No items in order') }}</small>
                 </div>
                 @endforelse
             </div>
@@ -454,34 +454,34 @@
             {{-- Cart Summary --}}
             <div class="cart-summary">
                 <div class="d-flex justify-content-between mb-2">
-                    <span>Subtotal:</span>
+                    <span>{{ __('Subtotal') }}:</span>
                     <span class="fw-bold">TZS {{ number_format($this->total, 0) }}</span>
                 </div>
                 @if(count($unsentItems) > 0)
                 <div class="d-flex justify-content-between mb-2 text-warning">
-                    <span>Unsent Items:</span>
+                    <span>{{ __('Unsent Items') }}:</span>
                     <span class="fw-bold">TZS {{ number_format($this->unsentTotal, 0) }}</span>
                 </div>
                 @endif
                 <div class="d-flex justify-content-between pt-2 border-top">
-                    <span class="fw-bold">Total:</span>
+                    <span class="fw-bold">{{ __('Total') }}:</span>
                     <span class="fw-bold text-primary fs-5">TZS {{ number_format($this->total, 0) }}</span>
                 </div>
 
                 <div class="d-grid gap-2 mt-3">
                     @if(count($unsentItems) > 0)
                     <button wire:click="sendToKitchen" class="btn btn-primary">
-                        <i class="ti ti-chef-hat me-1"></i> Send to Kitchen
+                        <i class="ti ti-chef-hat me-1"></i> {{ __('Send to Kitchen') }}
                     </button>
                     @endif
 
                     @if($currentOrder && count($orderItems) > 0)
                     <div class="btn-group" role="group">
                         <button wire:click="openSplitBillModal" class="btn btn-info">
-                            <i class="ti ti-cut me-1"></i> Split
+                            <i class="ti ti-cut me-1"></i> {{ __('Split') }}
                         </button>
                         <button wire:click="openPaymentModal" class="btn btn-success">
-                            <i class="ti ti-cash me-1"></i> Pay
+                            <i class="ti ti-cash me-1"></i> {{ __('Pay') }}
                         </button>
                     </div>
                     @endif
@@ -498,29 +498,29 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">
-                        <i class="ti ti-ban me-2"></i> Void Item
+                        <i class="ti ti-ban me-2"></i> {{ __('Void Item') }}
                     </h5>
                     <button type="button" class="btn-close" wire:click="closeVoidModal"></button>
                 </div>
                 <div class="modal-body">
                     <div class="alert alert-warning">
                         <i class="ti ti-alert-triangle me-2"></i>
-                        This action will void the item and notify the kitchen to cancel preparation.
+                        {{ __('This action will void the item and notify the kitchen to cancel preparation.') }}
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Reason for voiding <span class="text-danger">*</span></label>
+                        <label class="form-label">{{ __('Reason for voiding') }} <span class="text-danger">*</span></label>
                         <textarea wire:model="voidReason"
                                   class="form-control"
                                   rows="3"
-                                  placeholder="Enter reason (e.g., customer changed mind, wrong order, etc.)"></textarea>
+                                  placeholder="{{ __('Enter reason (e.g., customer changed mind, wrong order, etc.)') }}"></textarea>
                         @error('voidReason') <small class="text-danger">{{ $message }}</small> @enderror
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button wire:click="closeVoidModal" class="btn btn-secondary">Cancel</button>
+                    <button wire:click="closeVoidModal" class="btn btn-secondary">{{ __('Cancel') }}</button>
                     <button wire:click="voidItem" class="btn btn-danger">
-                        <i class="ti ti-ban me-1"></i> Void Item
+                        <i class="ti ti-ban me-1"></i> {{ __('Void Item') }}
                     </button>
                 </div>
             </div>
@@ -535,13 +535,13 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">
-                        <i class="ti ti-cut me-2"></i> Split Bill
+                        <i class="ti ti-cut me-2"></i> {{ __('Split Bill') }}
                     </h5>
                     <button type="button" class="btn-close" wire:click="closeSplitBillModal"></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
-                        <label class="form-label">Number of Diners</label>
+                        <label class="form-label">{{ __('Number of Diners') }}</label>
                         <select wire:model.live="splitCount" class="form-select" style="width: 150px;">
                             @for($i = 2; $i <= 6; $i++)
                                 <option value="{{ $i }}">{{ $i }}</option>
@@ -558,7 +558,7 @@
                                         <div class="d-flex justify-content-between align-items-center">
                                             <div>
                                                 <div class="fw-medium">{{ $item['name'] }}</div>
-                                                <div class="text-muted small">{{ $item['quantity'] }}x @ TZS {{ number_format($item['unit_price'], 0) }}</div>
+                                                <div class="text-muted small">{{ __(':quantityx @ TZS :unit_price', ['quantity' => $item['quantity'], 'unit_price' => number_format($item['unit_price'], 0)]) }}</div>
                                             </div>
                                             <div class="fw-bold">TZS {{ number_format($item['subtotal'], 0) }}</div>
                                         </div>
@@ -566,7 +566,7 @@
                                             @foreach($splitItems as $splitIndex => $split)
                                             <button wire:click="assignItemToSplit({{ $index }}, {{ $splitIndex }})"
                                                     class="btn btn-sm btn-outline-primary me-1 mb-1">
-                                                Diner {{ $split['diner'] }}
+                                                {{ __('Diner') }} {{ $split['diner'] }}
                                             </button>
                                             @endforeach
                                         </div>
@@ -582,7 +582,7 @@
                         <div class="col-md-{{ 12 / count($splitItems) }}">
                             <div class="card border-primary">
                                 <div class="card-header bg-primary text-white">
-                                    <i class="ti ti-user me-2"></i> Diner {{ $split['diner'] }}
+                                    <i class="ti ti-user me-2"></i> {{ __('Diner') }} {{ $split['diner'] }}
                                 </div>
                                 <div class="card-body">
                                     @forelse($split['items'] as $item)
@@ -592,13 +592,13 @@
                                     </div>
                                     @empty
                                     <div class="text-center text-muted small py-3">
-                                        No items assigned
+                                        {{ __('No items assigned') }}
                                     </div>
                                     @endforelse
 
                                     <div class="border-top pt-2 mt-2">
                                         <div class="d-flex justify-content-between fw-bold">
-                                            <span>Total:</span>
+                                            <span>{{ __('Total') }}:</span>
                                             <span class="text-primary">TZS {{ number_format($split['total'], 0) }}</span>
                                         </div>
                                     </div>
@@ -609,9 +609,9 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button wire:click="closeSplitBillModal" class="btn btn-secondary">Close</button>
+                    <button wire:click="closeSplitBillModal" class="btn btn-secondary">{{ __('Close') }}</button>
                     <button class="btn btn-primary">
-                        <i class="ti ti-printer me-1"></i> Print Split Bills
+                        <i class="ti ti-printer me-1"></i> {{ __('Print Split Bills') }}
                     </button>
                 </div>
             </div>
@@ -626,19 +626,19 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">
-                        <i class="ti ti-cash me-2"></i> Process Payment
+                        <i class="ti ti-cash me-2"></i> {{ __('Process Payment') }}
                     </h5>
                     <button type="button" class="btn-close" wire:click="closePaymentModal"></button>
                 </div>
                 <div class="modal-body">
                     <div class="alert alert-info">
                         <div class="d-flex justify-content-between mb-2">
-                            <span>Order Total:</span>
+                            <span>{{ __('Order Total') }}:</span>
                             <span class="fw-bold fs-5">TZS {{ number_format($this->total, 0) }}</span>
                         </div>
                         @if($remainingAmount > 0)
                         <div class="d-flex justify-content-between text-warning">
-                            <span>Remaining:</span>
+                            <span>{{ __('Remaining') }}:</span>
                             <span class="fw-bold">TZS {{ number_format($remainingAmount, 0) }}</span>
                         </div>
                         @endif
@@ -647,10 +647,10 @@
                     {{-- Quick Payment Buttons --}}
                     <div class="d-flex gap-2 mb-3">
                         <button wire:click="quickPayCash" class="btn btn-success">
-                            <i class="ti ti-cash me-1"></i> Cash
+                            <i class="ti ti-cash me-1"></i> {{ __('Cash') }}
                         </button>
                         <button wire:click="addPaymentRow" class="btn btn-outline-primary">
-                            <i class="ti ti-plus me-1"></i> Split Payment
+                            <i class="ti ti-plus me-1"></i> {{ __('Split Payment') }}
                         </button>
                     </div>
 
@@ -660,7 +660,7 @@
                         <div class="card-body py-2">
                             <div class="row g-2 align-items-center">
                                 <div class="col-md-5">
-                                    <label class="form-label small mb-1">Amount</label>
+                                    <label class="form-label small mb-1">{{ __('Amount') }}</label>
                                     <input type="number"
                                            wire:model.live="paymentRows.{{ $index }}.amount"
                                            class="form-control form-control-sm"
@@ -668,9 +668,9 @@
                                            min="0">
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label small mb-1">Payment Method</label>
+                                    <label class="form-label small mb-1">{{ __('Payment Method') }}</label>
                                     <select wire:model="paymentRows.{{ $index }}.method_id" class="form-select form-select-sm">
-                                        <option value="">Select...</option>
+                                        <option value="">{{ __('Select...') }}</option>
                                         @foreach($availablePaymentMethods as $id => $name)
                                             <option value="{{ $id }}">{{ $name }}</option>
                                         @endforeach
@@ -680,7 +680,7 @@
                                     @if(count($paymentRows) > 1)
                                     <button wire:click="removePaymentRow({{ $index }})"
                                             class="btn btn-sm btn-outline-danger mt-3"
-                                            title="Remove">
+                                            title="{{ __('Remove') }}">
                                         <i class="ti ti-x"></i>
                                     </button>
                                     @endif
@@ -698,7 +698,7 @@
                     @if($change > 0)
                     <div class="alert alert-success">
                         <div class="d-flex justify-content-between">
-                            <span>Change:</span>
+                            <span>{{ __('Change') }}:</span>
                             <span class="fw-bold">TZS {{ number_format($change, 0) }}</span>
                         </div>
                     </div>
@@ -706,14 +706,14 @@
 
                     @if($totalPayment < $this->total)
                     <div class="alert alert-warning">
-                        <small><i class="ti ti-alert-triangle me-1"></i> Payment amount is less than order total</small>
+                        <small><i class="ti ti-alert-triangle me-1"></i> {{ __('Payment amount is less than order total') }}</small>
                     </div>
                     @endif
                 </div>
                 <div class="modal-footer">
-                    <button wire:click="closePaymentModal" class="btn btn-secondary">Cancel</button>
+                    <button wire:click="closePaymentModal" class="btn btn-secondary">{{ __('Cancel') }}</button>
                     <button wire:click="processPayment" class="btn btn-success btn-lg" {{ $totalPayment < $this->total ? 'disabled' : '' }}>
-                        <i class="ti ti-check me-1"></i> Complete Payment
+                        <i class="ti ti-check me-1"></i> {{ __('Complete Payment') }}
                     </button>
                 </div>
             </div>

@@ -2,15 +2,15 @@
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h4 class="mb-1">Edit Role</h4>
-            <p class="text-muted mb-0">Update role details and permissions</p>
+            <h4 class="mb-1">{{ __('Edit Role') }}</h4>
+            <p class="text-muted mb-0">{{ __('Update role details and permissions') }}</p>
         </div>
         <div>
             <button wire:click="cancel" class="btn btn-secondary me-2">
-                <i class="ti ti-arrow-left me-1"></i> Back
+                <i class="ti ti-arrow-left me-1"></i> {{ __('Back') }}
             </button>
             <button wire:click="save" class="btn btn-primary">
-                <i class="ti ti-device-floppy me-1"></i> Update Role
+                <i class="ti ti-device-floppy me-1"></i> {{ __('Update Role') }}
             </button>
         </div>
     </div>
@@ -35,46 +35,46 @@
         <div class="card-body">
             <div class="row g-3 mb-4">
                 <div class="col-md-6">
-                    <label class="form-label fw-bold">Role Name: <span class="text-danger">*</span></label>
-                    <input type="text" wire:model="name" class="form-control @error('name') is-invalid @enderror" placeholder="e.g., store_manager">
-                    <small class="text-muted">Use lowercase with underscores (e.g., store_manager)</small>
+                    <label class="form-label fw-bold">{{ __('Role Name') }}: <span class="text-danger">*</span></label>
+                    <input type="text" wire:model="name" class="form-control @error('name') is-invalid @enderror" placeholder="{{ __('e.g., store_manager') }}">
+                    <small class="text-muted">{{ __('Use lowercase with underscores (e.g., store_manager)') }}</small>
                     @error('name')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label fw-bold">Display Name: <span class="text-danger">*</span></label>
-                    <input type="text" wire:model="display_name" class="form-control @error('display_name') is-invalid @enderror" placeholder="e.g., Store Manager">
+                    <label class="form-label fw-bold">{{ __('Display Name') }}: <span class="text-danger">*</span></label>
+                    <input type="text" wire:model="display_name" class="form-control @error('display_name') is-invalid @enderror" placeholder="{{ __('e.g., Store Manager') }}">
                     @error('display_name')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="col-12">
-                    <label class="form-label fw-bold">Description:</label>
-                    <textarea wire:model="description" class="form-control" rows="2" placeholder="Brief description of this role's responsibilities"></textarea>
+                    <label class="form-label fw-bold">{{ __('Description') }}:</label>
+                    <textarea wire:model="description" class="form-control" rows="2" placeholder="{{ __('Brief description of this role\'s responsibilities') }}"></textarea>
                 </div>
                 @if(!empty($ownerBusinesses))
                 <div class="col-md-6">
-                    <label class="form-label fw-bold">Business:</label>
+                    <label class="form-label fw-bold">{{ __('Business') }}:</label>
                     <select wire:model="business_id" class="form-select">
-                        <option value="">System-wide (All Businesses)</option>
+                        <option value="">{{ __('System-wide (All Businesses)') }}</option>
                         @foreach($ownerBusinesses as $id => $name)
                             <option value="{{ $id }}">{{ $name }}</option>
                         @endforeach
                     </select>
-                    <small class="text-muted">Leave as system-wide to use across all businesses</small>
+                    <small class="text-muted">{{ __('Leave as system-wide to use across all businesses') }}</small>
                 </div>
                 @endif
             </div>
 
             <hr class="my-4">
 
-            <h5 class="mb-3">Permissions:</h5>
+            <h5 class="mb-3">{{ __('Permissions') }}:</h5>
 
             @foreach($permissionsByCategory as $category => $permissions)
                 <div class="permission-section mb-4">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h6 class="mb-0">{{ $category }}</h6>
+                        <h6 class="mb-0">{{ __($category) }}</h6>
                         <div class="form-check">
                             <input
                                 type="checkbox"
@@ -86,7 +86,7 @@
                                 @endif
                             >
                             <label class="form-check-label text-primary fw-bold" for="select-all-{{ Str::slug($category) }}">
-                                Select all
+                                {{ __('Select all') }}
                             </label>
                         </div>
                     </div>
@@ -102,7 +102,7 @@
                                         wire:model="selectedPermissions"
                                     >
                                     <label class="form-check-label" for="perm-{{ $permission['id'] }}">
-                                        {{ $permission['display_name'] }}
+                                        {{ __($permission['display_name']) }}
                                     </label>
                                 </div>
                             </div>

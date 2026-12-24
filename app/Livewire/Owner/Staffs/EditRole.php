@@ -29,7 +29,7 @@ class EditRole extends Component
         $this->role = Role::with('permissions')->findOrFail($roleId);
 
         if ($this->role->is_system) {
-            session()->flash('error', 'System roles cannot be edited.');
+            session()->flash('error', __('System roles cannot be edited.'));
             return redirect()->route('owner.people.roles');
         }
 
@@ -103,11 +103,11 @@ class EditRole extends Component
 
             DB::commit();
 
-            session()->flash('message', 'Role updated successfully.');
+            session()->flash('message', __('Role updated successfully.'));
             return redirect()->route('owner.people.roles');
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Error updating role: ' . $e->getMessage());
+            session()->flash('error', __('Error updating role: :error', ['error' => $e->getMessage()]));
         }
     }
 

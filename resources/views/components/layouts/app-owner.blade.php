@@ -26,7 +26,7 @@
               <img src="{{ $logoUrl }}" alt="{{ $businessName }}" style="max-height: 40px; max-width: 40px; object-fit: contain;" />
               <span class="fw-bold fs-4 site-logo-text">{{ $businessName }}</span>
             </a>
-          <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ __('Close') }}"></button>
         </div>
         <div class="offcanvas-body p-0">
           @include('components.layouts.partials.navbar-owner')
@@ -43,7 +43,7 @@
           @if (session()->has('subscription_warning'))
             <div class="alert alert-warning alert-dismissible fade show" role="alert">
               <i class="ti ti-alert-triangle me-2"></i>{{ session('subscription_warning') }}
-              <a href="{{ route('owner.subscription') }}" class="alert-link ms-1">Renew now</a>
+              <a href="{{ route('owner.subscription') }}" class="alert-link ms-1">{{ __('Renew now') }}</a>
               <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
           @endif

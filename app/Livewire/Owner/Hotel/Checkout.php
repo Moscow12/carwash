@@ -76,7 +76,7 @@ class Checkout extends Component
             ->findOrFail($reservationId);
 
         if ($reservation->status !== 'checked_in') {
-            session()->flash('error', 'Only checked-in guests can be checked out.');
+            session()->flash('error', __('Only checked-in guests can be checked out.'));
             return;
         }
 
@@ -126,7 +126,7 @@ class Checkout extends Component
             $this->folioData = $folio->fresh(['charges', 'payments'])->toArray();
             $this->paymentAmount = max(0, $folio->balance);
 
-            session()->flash('message', 'Additional charge added successfully.');
+            session()->flash('message', __('Additional charge added successfully.'));
             $this->reset(['additionalCharges', 'chargeDescription']);
         }
     }
@@ -218,11 +218,11 @@ class Checkout extends Component
 
             DB::commit();
 
-            session()->flash('message', "Guest successfully checked out from Room {$room->number}.");
+            session()->flash('message', __('Guest successfully checked out from Room :number.', ['number' => $room->number]));
             $this->closeModal();
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Check-out failed: ' . $e->getMessage());
+            session()->flash('error', __('Check-out failed: :error', ['error' => $e->getMessage()]));
         }
     }
 

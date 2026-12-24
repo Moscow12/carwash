@@ -21,7 +21,7 @@ class EnsureUserIsActive
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            $message = 'Your account has been deactivated. Please contact the administrator.';
+            $message = __('Your account has been deactivated. Please contact the administrator.');
 
             if ($request->expectsJson() || $request->hasHeader('X-Livewire')) {
                 abort(403, $message);

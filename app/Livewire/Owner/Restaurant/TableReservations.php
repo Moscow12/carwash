@@ -162,16 +162,16 @@ class TableReservations extends Component
 
             if ($this->editMode && $this->reservationId) {
                 TableReservation::findOrFail($this->reservationId)->update($data);
-                session()->flash('message', 'Reservation updated successfully.');
+                session()->flash('message', __('Reservation updated successfully.'));
             } else {
                 $data['reservation_no'] = $this->generateReservationNumber();
                 TableReservation::create($data);
-                session()->flash('message', 'Reservation created successfully.');
+                session()->flash('message', __('Reservation created successfully.'));
             }
 
             $this->closeModal();
         } catch (\Exception $e) {
-            session()->flash('error', 'Operation failed: ' . $e->getMessage());
+            session()->flash('error', __('Operation failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -222,9 +222,9 @@ class TableReservations extends Component
         try {
             $reservation = TableReservation::findOrFail($id);
             $reservation->update(['status' => 'confirmed']);
-            session()->flash('message', 'Reservation confirmed successfully.');
+            session()->flash('message', __('Reservation confirmed successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Confirm failed: ' . $e->getMessage());
+            session()->flash('error', __('Confirm failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -233,9 +233,9 @@ class TableReservations extends Component
         try {
             $reservation = TableReservation::findOrFail($id);
             $reservation->update(['status' => 'seated']);
-            session()->flash('message', 'Guests seated successfully.');
+            session()->flash('message', __('Guests seated successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Seat failed: ' . $e->getMessage());
+            session()->flash('error', __('Seat failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -244,9 +244,9 @@ class TableReservations extends Component
         try {
             $reservation = TableReservation::findOrFail($id);
             $reservation->update(['status' => 'cancelled']);
-            session()->flash('message', 'Reservation cancelled.');
+            session()->flash('message', __('Reservation cancelled.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Cancel failed: ' . $e->getMessage());
+            session()->flash('error', __('Cancel failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -255,9 +255,9 @@ class TableReservations extends Component
         try {
             $reservation = TableReservation::findOrFail($id);
             $reservation->update(['status' => 'no_show']);
-            session()->flash('message', 'Marked as no-show.');
+            session()->flash('message', __('Marked as no-show.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Update failed: ' . $e->getMessage());
+            session()->flash('error', __('Update failed: :error', ['error' => $e->getMessage()]));
         }
     }
 

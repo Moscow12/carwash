@@ -118,7 +118,7 @@ class BarMenuItems extends Component
     public function openCreateModal()
     {
         if (!$this->selectedOutlet) {
-            session()->flash('error', 'Please select an outlet first.');
+            session()->flash('error', __('Please select an outlet first.'));
             return;
         }
 
@@ -151,7 +151,7 @@ class BarMenuItems extends Component
     public function createMenuItem()
     {
         if (!$this->selectedOutlet) {
-            session()->flash('error', 'Please select an outlet.');
+            session()->flash('error', __('Please select an outlet.'));
             return;
         }
 
@@ -164,10 +164,10 @@ class BarMenuItems extends Component
             'createPrepTimeMins' => 'nullable|integer|min:1|max:999',
             'createImage' => 'nullable|image|max:4096',
         ], [
-            'createName.required' => 'Menu item name is required.',
-            'createCategoryId.required' => 'Category is required.',
-            'createPrice.required' => 'Price is required.',
-            'createPrice.min' => 'Price must be greater than or equal to 0.',
+            'createName.required' => __('Menu item name is required.'),
+            'createCategoryId.required' => __('Category is required.'),
+            'createPrice.required' => __('Price is required.'),
+            'createPrice.min' => __('Price must be greater than or equal to 0.'),
         ]);
 
         try {
@@ -188,11 +188,11 @@ class BarMenuItems extends Component
                 'status' => 'active', // New items are active by default
             ]);
 
-            session()->flash('message', 'Menu item created successfully.');
+            session()->flash('message', __('Menu item created successfully.'));
             $this->closeCreateModal();
             $this->resetPage(); // Refresh the list
         } catch (\Exception $e) {
-            session()->flash('error', 'Error creating menu item: ' . $e->getMessage());
+            session()->flash('error', __('Error creating menu item: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -202,7 +202,7 @@ class BarMenuItems extends Component
         $item = MenuItem::with(['category', 'item'])->find($itemId);
 
         if (!$item) {
-            session()->flash('error', 'Menu item not found.');
+            session()->flash('error', __('Menu item not found.'));
             return;
         }
 
@@ -256,10 +256,10 @@ class BarMenuItems extends Component
             'editPrepTimeMins' => 'nullable|integer|min:1|max:999',
             'editImage' => 'nullable|image|max:4096',
         ], [
-            'editName.required' => 'Menu item name is required.',
-            'editCategoryId.required' => 'Category is required.',
-            'editPrice.required' => 'Price is required.',
-            'editPrice.min' => 'Price must be greater than or equal to 0.',
+            'editName.required' => __('Menu item name is required.'),
+            'editCategoryId.required' => __('Category is required.'),
+            'editPrice.required' => __('Price is required.'),
+            'editPrice.min' => __('Price must be greater than or equal to 0.'),
         ]);
 
         try {
@@ -287,10 +287,10 @@ class BarMenuItems extends Component
 
             $this->editingItem->update($payload);
 
-            session()->flash('message', 'Menu item updated successfully.');
+            session()->flash('message', __('Menu item updated successfully.'));
             $this->closeEditModal();
         } catch (\Exception $e) {
-            session()->flash('error', 'Error updating menu item: ' . $e->getMessage());
+            session()->flash('error', __('Error updating menu item: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -300,16 +300,16 @@ class BarMenuItems extends Component
             $item = MenuItem::find($itemId);
 
             if (!$item) {
-                session()->flash('error', 'Menu item not found.');
+                session()->flash('error', __('Menu item not found.'));
                 return;
             }
 
             $newStatus = $item->status === 'active' ? 'inactive' : 'active';
             $item->update(['status' => $newStatus]);
 
-            session()->flash('message', 'Menu item status updated to ' . $newStatus . '.');
+            session()->flash('message', __('Menu item status updated to :new_status.', ['new_status' => $newStatus]));
         } catch (\Exception $e) {
-            session()->flash('error', 'Error updating status: ' . $e->getMessage());
+            session()->flash('error', __('Error updating status: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -318,14 +318,14 @@ class BarMenuItems extends Component
         $item = MenuItem::find($itemId);
 
         if (!$item) {
-            session()->flash('error', 'Menu item not found.');
+            session()->flash('error', __('Menu item not found.'));
             return;
         }
 
         $item->update(['is_published' => ! $item->is_published]);
         session()->flash('message', $item->is_published
-            ? 'Menu item published to the marketplace.'
-            : 'Menu item unpublished from the marketplace.');
+            ? __('Menu item published to the marketplace.')
+            : __('Menu item unpublished from the marketplace.'));
     }
 
     public function openDeleteModal($itemId)
@@ -333,7 +333,7 @@ class BarMenuItems extends Component
         $item = MenuItem::find($itemId);
 
         if (!$item) {
-            session()->flash('error', 'Menu item not found.');
+            session()->flash('error', __('Menu item not found.'));
             return;
         }
 
@@ -353,13 +353,13 @@ class BarMenuItems extends Component
     public function deleteMenuItem()
     {
         if (!$this->deletingItem) {
-            session()->flash('error', 'No item selected for deletion.');
+            session()->flash('error', __('No item selected for deletion.'));
             return;
         }
 
         // Double-check transactions
         if ($this->transactionCount > 0) {
-            session()->flash('error', 'Cannot delete menu item with transaction history. Please deactivate it instead.');
+            session()->flash('error', __('Cannot delete menu item with transaction history. Please deactivate it instead.'));
             $this->closeDeleteModal();
             return;
         }
@@ -368,10 +368,10 @@ class BarMenuItems extends Component
             $itemName = $this->deletingItem->name;
             $this->deletingItem->delete();
 
-            session()->flash('message', "Menu item '{$itemName}' deleted successfully.");
+            session()->flash('message', __('Menu item \':item_name\' deleted successfully.', ['item_name' => $itemName]));
             $this->closeDeleteModal();
         } catch (\Exception $e) {
-            session()->flash('error', 'Error deleting menu item: ' . $e->getMessage());
+            session()->flash('error', __('Error deleting menu item: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -381,7 +381,7 @@ class BarMenuItems extends Component
         $item = MenuItem::with('item')->find($itemId);
 
         if (!$item) {
-            session()->flash('error', 'Menu item not found.');
+            session()->flash('error', __('Menu item not found.'));
             return;
         }
 
@@ -400,7 +400,7 @@ class BarMenuItems extends Component
     public function updateStockLink()
     {
         if (!$this->linkingItem) {
-            session()->flash('error', 'No menu item selected.');
+            session()->flash('error', __('No menu item selected.'));
             return;
         }
 
@@ -415,14 +415,14 @@ class BarMenuItems extends Component
 
             if ($this->linkStockItemId) {
                 $stockItem = items::find($this->linkStockItemId);
-                session()->flash('message', "Menu item linked to '{$stockItem->name}' successfully.");
+                session()->flash('message', __('Menu item linked to \':stock_item\' successfully.', ['stock_item' => $stockItem->name]));
             } else {
-                session()->flash('message', 'Stock link removed successfully.');
+                session()->flash('message', __('Stock link removed successfully.'));
             }
 
             $this->closeLinkStockModal();
         } catch (\Exception $e) {
-            session()->flash('error', 'Error updating stock link: ' . $e->getMessage());
+            session()->flash('error', __('Error updating stock link: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -432,14 +432,14 @@ class BarMenuItems extends Component
             $item = MenuItem::find($itemId);
 
             if (!$item) {
-                session()->flash('error', 'Menu item not found.');
+                session()->flash('error', __('Menu item not found.'));
                 return;
             }
 
             $item->update(['item_id' => null]);
-            session()->flash('message', 'Stock link removed successfully.');
+            session()->flash('message', __('Stock link removed successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Error removing stock link: ' . $e->getMessage());
+            session()->flash('error', __('Error removing stock link: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -447,7 +447,7 @@ class BarMenuItems extends Component
     public function openCreateStockModal()
     {
         if (!$this->selectedBusiness) {
-            session()->flash('error', 'Please select a business first.');
+            session()->flash('error', __('Please select a business first.'));
             return;
         }
 
@@ -473,7 +473,7 @@ class BarMenuItems extends Component
     public function createStockItem()
     {
         if (!$this->selectedBusiness) {
-            session()->flash('error', 'Please select a business.');
+            session()->flash('error', __('Please select a business.'));
             return;
         }
 
@@ -484,9 +484,9 @@ class BarMenuItems extends Component
             'newStockCostPrice' => 'nullable|numeric|min:0',
             'newStockReorderLevel' => 'nullable|integer|min:0',
         ], [
-            'newStockName.required' => 'Stock item name is required.',
-            'newStockQty.required' => 'Quantity is required.',
-            'newStockQty.min' => 'Quantity must be greater than or equal to 0.',
+            'newStockName.required' => __('Stock item name is required.'),
+            'newStockQty.required' => __('Quantity is required.'),
+            'newStockQty.min' => __('Quantity must be greater than or equal to 0.'),
         ]);
 
         DB::beginTransaction();
@@ -497,7 +497,7 @@ class BarMenuItems extends Component
                 ->value('id');
 
             if (!$categoryId) {
-                session()->flash('error', 'No category found for this business. Please create a category first.');
+                session()->flash('error', __('No category found for this business. Please create a category first.'));
                 return;
             }
 
@@ -505,7 +505,7 @@ class BarMenuItems extends Component
             if (!$this->newStockUnitId) {
                 $this->newStockUnitId = DB::table('units')->value('id');
                 if (!$this->newStockUnitId) {
-                    session()->flash('error', 'No units found. Please create a unit first.');
+                    session()->flash('error', __('No units found. Please create a unit first.'));
                     return;
                 }
             }
@@ -548,11 +548,11 @@ class BarMenuItems extends Component
             // Auto-select the newly created item
             $this->linkStockItemId = $newItem->id;
 
-            session()->flash('message', "Stock item '{$this->newStockName}' created successfully with initial stock of {$this->newStockQty}.");
+            session()->flash('message', __('Stock item \':new_stock_name\' created successfully with initial stock of :new_stock_qty.', ['new_stock_name' => $this->newStockName, 'new_stock_qty' => $this->newStockQty]));
             $this->closeCreateStockModal();
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Error creating stock item: ' . $e->getMessage());
+            session()->flash('error', __('Error creating stock item: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -562,12 +562,12 @@ class BarMenuItems extends Component
         $item = MenuItem::with('item')->find($itemId);
 
         if (!$item) {
-            session()->flash('error', 'Menu item not found.');
+            session()->flash('error', __('Menu item not found.'));
             return;
         }
 
         if (!$item->item_id) {
-            session()->flash('error', 'This menu item is not linked to any stock item.');
+            session()->flash('error', __('This menu item is not linked to any stock item.'));
             return;
         }
 
@@ -588,7 +588,7 @@ class BarMenuItems extends Component
     public function updateStock()
     {
         if (!$this->updatingStockItem || !$this->updatingStockItem->item) {
-            session()->flash('error', 'No stock item selected.');
+            session()->flash('error', __('No stock item selected.'));
             return;
         }
 
@@ -596,8 +596,8 @@ class BarMenuItems extends Component
             'updateStockQty' => 'required|numeric|min:0.01',
             'updateStockAction' => 'required|in:add,subtract',
         ], [
-            'updateStockQty.required' => 'Quantity is required.',
-            'updateStockQty.min' => 'Quantity must be greater than 0.',
+            'updateStockQty.required' => __('Quantity is required.'),
+            'updateStockQty.min' => __('Quantity must be greater than 0.'),
         ]);
 
         DB::beginTransaction();
@@ -612,7 +612,7 @@ class BarMenuItems extends Component
             } else {
                 $newQty = $currentQty - $this->updateStockQty;
                 if ($newQty < 0) {
-                    session()->flash('error', 'Cannot subtract more than current stock quantity.');
+                    session()->flash('error', __('Cannot subtract more than current stock quantity.'));
                     DB::rollBack();
                     return;
                 }
@@ -638,14 +638,14 @@ class BarMenuItems extends Component
             DB::commit();
 
             $unitName = $stockItem->unit ? $stockItem->unit->name : 'pcs';
-            session()->flash('message', "Stock updated successfully. New quantity: " . number_format($newQty, 2) . " {$unitName}");
+            session()->flash('message', __('Stock updated successfully. New quantity: :new_qty :unit_name', ['new_qty' => number_format($newQty, 2), 'unit_name' => $unitName]));
             $this->closeUpdateStockModal();
 
             // Reset the page to refresh the data
             $this->resetPage();
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Error updating stock: ' . $e->getMessage());
+            session()->flash('error', __('Error updating stock: :error', ['error' => $e->getMessage()]));
         }
     }
 

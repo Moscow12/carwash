@@ -42,7 +42,7 @@ class LoginController extends Controller
         Log::warning('Login failed for: ' . $request->email);
 
         return back()->withErrors([
-            'email' => 'The provided credentials do not match our records.',
+            'email' => __('The provided credentials do not match our records.'),
         ])->onlyInput('email');
     }
 

@@ -176,17 +176,17 @@ class BarManagement extends Component
 
             if ($this->editMode && $this->tabId) {
                 BarTab::findOrFail($this->tabId)->update($data);
-                session()->flash('message', 'Tab updated successfully.');
+                session()->flash('message', __('Tab updated successfully.'));
             } else {
                 // Generate unique tab number
                 $data['tab_no'] = $this->generateTabNumber();
                 BarTab::create($data);
-                session()->flash('message', 'Tab opened successfully.');
+                session()->flash('message', __('Tab opened successfully.'));
             }
 
             $this->closeModal();
         } catch (\Exception $e) {
-            session()->flash('error', 'Operation failed: ' . $e->getMessage());
+            session()->flash('error', __('Operation failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -239,9 +239,9 @@ class BarManagement extends Component
                 'closed_by' => Auth::id(),
             ]);
 
-            session()->flash('message', 'Tab closed successfully. Total: TZS ' . number_format($total, 2));
+            session()->flash('message', __('Tab closed successfully. Total: TZS :total', ['total' => number_format($total, 2)]));
         } catch (\Exception $e) {
-            session()->flash('error', 'Close failed: ' . $e->getMessage());
+            session()->flash('error', __('Close failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -255,9 +255,9 @@ class BarManagement extends Component
                 'voided_by' => Auth::id(),
             ]);
 
-            session()->flash('message', 'Tab voided successfully.');
+            session()->flash('message', __('Tab voided successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Void failed: ' . $e->getMessage());
+            session()->flash('error', __('Void failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -288,15 +288,15 @@ class BarManagement extends Component
 
             if ($this->editMode && $this->happyHourId) {
                 BarHappyHourPrice::findOrFail($this->happyHourId)->update($data);
-                session()->flash('message', 'Happy hour price updated successfully.');
+                session()->flash('message', __('Happy hour price updated successfully.'));
             } else {
                 BarHappyHourPrice::create($data);
-                session()->flash('message', 'Happy hour price created successfully.');
+                session()->flash('message', __('Happy hour price created successfully.'));
             }
 
             $this->closeModal();
         } catch (\Exception $e) {
-            session()->flash('error', 'Operation failed: ' . $e->getMessage());
+            session()->flash('error', __('Operation failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -321,9 +321,9 @@ class BarManagement extends Component
     {
         try {
             BarHappyHourPrice::findOrFail($id)->delete();
-            session()->flash('message', 'Happy hour price deleted successfully.');
+            session()->flash('message', __('Happy hour price deleted successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Delete failed: ' . $e->getMessage());
+            session()->flash('error', __('Delete failed: :error', ['error' => $e->getMessage()]));
         }
     }
 

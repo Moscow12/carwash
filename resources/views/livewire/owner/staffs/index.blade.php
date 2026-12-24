@@ -2,11 +2,11 @@
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h4 class="mb-1">Staff Management</h4>
-            <p class="text-muted mb-0">Manage your business staff members</p>
+            <h4 class="mb-1">{{ __('Staff Management') }}</h4>
+            <p class="text-muted mb-0">{{ __('Manage your business staff members') }}</p>
         </div>
         <button wire:click="openModal" class="btn btn-primary">
-            <i class="ti ti-plus me-1"></i> Add Staff
+            <i class="ti ti-plus me-1"></i> {{ __('Add Staff') }}
         </button>
     </div>
 
@@ -32,7 +32,7 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <p class="mb-1 opacity-75">Total Staff</p>
+                            <p class="mb-1 opacity-75">{{ __('Total Staff') }}</p>
                             <h3 class="mb-0">{{ number_format($totalStaff) }}</h3>
                         </div>
                         <div class="bg-white bg-opacity-25 rounded-circle p-3">
@@ -47,7 +47,7 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <p class="mb-1 opacity-75">Active Staff</p>
+                            <p class="mb-1 opacity-75">{{ __('Active Staff') }}</p>
                             <h3 class="mb-0">{{ number_format($activeStaff) }}</h3>
                         </div>
                         <div class="bg-white bg-opacity-25 rounded-circle p-3">
@@ -62,7 +62,7 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <p class="mb-1 opacity-75">Inactive Staff</p>
+                            <p class="mb-1 opacity-75">{{ __('Inactive Staff') }}</p>
                             <h3 class="mb-0">{{ number_format($inactiveStaff) }}</h3>
                         </div>
                         <div class="bg-white bg-opacity-25 rounded-circle p-3">
@@ -79,28 +79,28 @@
         <div class="card-body">
             <div class="row g-3 align-items-end">
                 <div class="col-md-4">
-                    <label class="form-label small">Business</label>
+                    <label class="form-label small">{{ __('Business') }}</label>
                     <x-forms.select2
                         name="selectedBusiness"
                         :options="$businesses"
                         wire:model.live="selectedBusiness"
-                        placeholder="All Businesses"
+                        :placeholder="__('All Businesses')"
                         wrapper="false"
                     />
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label small">Status</label>
+                    <label class="form-label small">{{ __('Status') }}</label>
                     <x-forms.select2
                         name="statusFilter"
-                        :options="collect(['' => 'All Status', 'active' => 'Active', 'inactive' => 'Inactive'])"
+                        :options="collect(['' => __('All Status'), 'active' => __('Active'), 'inactive' => __('Inactive')])"
                         wire:model.live="statusFilter"
-                        placeholder="All Status"
+                        :placeholder="__('All Status')"
                         wrapper="false"
                     />
                 </div>
                 <div class="col-md-5">
-                    <label class="form-label small">Search</label>
-                    <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="Search by name, phone, email, position...">
+                    <label class="form-label small">{{ __('Search') }}</label>
+                    <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="{{ __('Search by name, phone, email, position...') }}">
                 </div>
             </div>
         </div>
@@ -113,12 +113,12 @@
                 <table class="table table-hover mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th>Staff Member</th>
-                            <th>Position</th>
-                            <th>Contact</th>
-                            <th>Payment</th>
-                            <th class="text-center">Status</th>
-                            <th class="text-center">Actions</th>
+                            <th>{{ __('Staff Member') }}</th>
+                            <th>{{ __('Position') }}</th>
+                            <th>{{ __('Contact') }}</th>
+                            <th>{{ __('Payment') }}</th>
+                            <th class="text-center">{{ __('Status') }}</th>
+                            <th class="text-center">{{ __('Actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -132,7 +132,7 @@
                                         <div>
                                             <span class="fw-medium">{{ $staff->name }}</span>
                                             @if($staff->user)
-                                                <span class="badge bg-info bg-opacity-10 text-info ms-2" title="Has system login access">
+                                                <span class="badge bg-info bg-opacity-10 text-info ms-2" title="{{ __('Has system login access') }}">
                                                     <i class="ti ti-key fs-6"></i>
                                                 </span>
                                             @endif
@@ -161,7 +161,7 @@
                                     @endif
                                 </td>
                                 <td>
-                                    <span class="badge bg-info bg-opacity-10 text-info">{{ $staff->payment_mode_display }}</span>
+                                    <span class="badge bg-info bg-opacity-10 text-info">{{ __($staff->payment_mode_display) }}</span>
                                     @if($staff->amount)
                                         <br>
                                         <small class="text-muted">{{ $staff->commission_display }}</small>
@@ -169,18 +169,18 @@
                                 </td>
                                 <td class="text-center">
                                     <span class="badge bg-{{ $staff->status_badge_class }}">
-                                        {{ ucfirst($staff->status) }}
+                                        {{ __(ucfirst($staff->status)) }}
                                     </span>
                                 </td>
                                 <td class="text-center">
                                     <div class="btn-group btn-group-sm">
-                                        <button wire:click="edit('{{ $staff->id }}')" class="btn btn-outline-primary" title="Edit">
+                                        <button wire:click="edit('{{ $staff->id }}')" class="btn btn-outline-primary" title="{{ __('Edit') }}">
                                             <i class="ti ti-edit"></i>
                                         </button>
-                                        <button wire:click="toggleStatus('{{ $staff->id }}')" class="btn btn-outline-{{ $staff->status === 'active' ? 'warning' : 'success' }}" title="{{ $staff->status === 'active' ? 'Deactivate' : 'Activate' }}">
+                                        <button wire:click="toggleStatus('{{ $staff->id }}')" class="btn btn-outline-{{ $staff->status === 'active' ? 'warning' : 'success' }}" title="{{ $staff->status === 'active' ? __('Deactivate') : __('Activate') }}">
                                             <i class="ti ti-{{ $staff->status === 'active' ? 'user-off' : 'user-check' }}"></i>
                                         </button>
-                                        <button wire:click="delete('{{ $staff->id }}')" wire:confirm="Are you sure you want to delete this staff member?" class="btn btn-outline-danger" title="Delete">
+                                        <button wire:click="delete('{{ $staff->id }}')" wire:confirm="{{ __('Are you sure you want to delete this staff member?') }}" class="btn btn-outline-danger" title="{{ __('Delete') }}">
                                             <i class="ti ti-trash"></i>
                                         </button>
                                     </div>
@@ -191,10 +191,10 @@
                                 <td colspan="6" class="text-center py-5">
                                     <div class="text-muted">
                                         <i class="ti ti-users-group fs-1 d-block mb-2"></i>
-                                        No staff members found
+                                        {{ __('No staff members found') }}
                                         <br>
                                         <button wire:click="openModal" class="btn btn-primary btn-sm mt-2">
-                                            <i class="ti ti-plus me-1"></i> Add Staff
+                                            <i class="ti ti-plus me-1"></i> {{ __('Add Staff') }}
                                         </button>
                                     </div>
                                 </td>
@@ -219,7 +219,7 @@
                     <div class="modal-header">
                         <h5 class="modal-title">
                             <i class="ti ti-user me-2"></i>
-                            {{ $editingId ? 'Edit Staff' : 'Add Staff' }}
+                            {{ $editingId ? __('Edit Staff') : __('Add Staff') }}
                         </h5>
                         <button type="button" class="btn-close" wire:click="closeModal"></button>
                     </div>
@@ -227,25 +227,25 @@
                         <div class="row g-3">
                             <!-- Basic Info -->
                             <div class="col-md-6">
-                                <label class="form-label">Name <span class="text-danger">*</span></label>
-                                <input type="text" wire:model="name" class="form-control @error('name') is-invalid @enderror" placeholder="Enter full name">
+                                <label class="form-label">{{ __('Name') }} <span class="text-danger">*</span></label>
+                                <input type="text" wire:model="name" class="form-control @error('name') is-invalid @enderror" placeholder="{{ __('Enter full name') }}">
                                 @error('name')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Position</label>
-                                <input type="text" wire:model="position" class="form-control" placeholder="e.g., Car Washer, Cashier">
+                                <label class="form-label">{{ __('Position') }}</label>
+                                <input type="text" wire:model="position" class="form-control" placeholder="{{ __('e.g., Car Washer, Cashier') }}">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Phone <span class="text-danger">*</span></label>
-                                <input type="text" wire:model="phone" class="form-control @error('phone') is-invalid @enderror" placeholder="+255 xxx xxx xxx">
+                                <label class="form-label">{{ __('Phone') }} <span class="text-danger">*</span></label>
+                                <input type="text" wire:model="phone" class="form-control @error('phone') is-invalid @enderror" placeholder="+{{ __('255 xxx xxx xxx') }}">
                                 @error('phone')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Email</label>
+                                <label class="form-label">{{ __('Email') }}</label>
                                 <input type="email" wire:model="email" class="form-control @error('email') is-invalid @enderror" placeholder="email@example.com">
                                 @error('email')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -255,28 +255,28 @@
                             <!-- Payment Settings -->
                             <div class="col-12">
                                 <hr class="my-2">
-                                <h6 class="mb-3">Payment Settings</h6>
+                                <h6 class="mb-3">{{ __('Payment Settings') }}</h6>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label">Payment Mode <span class="text-danger">*</span></label>
+                                <label class="form-label">{{ __('Payment Mode') }} <span class="text-danger">*</span></label>
                                 <x-forms.select2
                                     name="payment_mode"
-                                    :options="collect(['commission' => 'Commission Based', 'salary' => 'Monthly Salary', 'hourly' => 'Hourly Rate'])"
+                                    :options="collect(['commission' => __('Commission Based'), 'salary' => __('Monthly Salary'), 'hourly' => __('Hourly Rate')])"
                                     wire:model="payment_mode"
                                     wrapper="false"
                                 />
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label">Commission Type</label>
+                                <label class="form-label">{{ __('Commission Type') }}</label>
                                 <x-forms.select2
                                     name="commission_type"
-                                    :options="collect(['fixed' => 'Fixed Amount', 'percentage' => 'Percentage'])"
+                                    :options="collect(['fixed' => __('Fixed Amount'), 'percentage' => __('Percentage')])"
                                     wire:model="commission_type"
                                     wrapper="false"
                                 />
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label">Amount</label>
+                                <label class="form-label">{{ __('Amount') }}</label>
                                 <div class="input-group">
                                     <span class="input-group-text">{{ $commission_type === 'percentage' ? '%' : 'TZS' }}</span>
                                     <input type="number" wire:model="amount" class="form-control" placeholder="0" step="0.01">
@@ -286,15 +286,15 @@
                             <!-- Assignment -->
                             <div class="col-12">
                                 <hr class="my-2">
-                                <h6 class="mb-3">Assignment</h6>
+                                <h6 class="mb-3">{{ __('Assignment') }}</h6>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Business <span class="text-danger">*</span></label>
+                                <label class="form-label">{{ __('Business') }} <span class="text-danger">*</span></label>
                                 <x-forms.select2
                                     name="business_id"
                                     :options="collect($businesses)"
                                     wire:model="business_id"
-                                    placeholder="Select Business"
+                                    :placeholder="__('Select Business')"
                                     wrapper="false"
                                 />
                                 @error('business_id')
@@ -302,10 +302,10 @@
                                 @enderror
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Status</label>
+                                <label class="form-label">{{ __('Status') }}</label>
                                 <x-forms.select2
                                     name="status"
-                                    :options="collect(['active' => 'Active', 'inactive' => 'Inactive'])"
+                                    :options="collect(['active' => __('Active'), 'inactive' => __('Inactive')])"
                                     wire:model="status"
                                     wrapper="false"
                                 />
@@ -314,15 +314,15 @@
                             <!-- System Login Access -->
                             <div class="col-12">
                                 <hr class="my-2">
-                                <h6 class="mb-3">System Login Access</h6>
+                                <h6 class="mb-3">{{ __('System Login Access') }}</h6>
                             </div>
                             <div class="col-12">
                                 <div class="form-check form-switch">
                                     <input class="form-check-input" type="checkbox" wire:model.live="canLogin" id="canLoginSwitch">
                                     <label class="form-check-label" for="canLoginSwitch">
-                                        <strong>Allow this staff member to login to the system</strong>
+                                        <strong>{{ __('Allow this staff member to login to the system') }}</strong>
                                         <br>
-                                        <small class="text-muted">Enable this to create a user account for system access</small>
+                                        <small class="text-muted">{{ __('Enable this to create a user account for system access') }}</small>
                                     </label>
                                 </div>
                             </div>
@@ -331,41 +331,41 @@
                                 <div class="col-12">
                                     <div class="alert alert-info mb-3">
                                         <i class="ti ti-info-circle me-2"></i>
-                                        <small>This staff member will be able to login using their <strong>email address ({{ $email ?: 'enter email above' }})</strong> and the password you set below.</small>
+                                        <small>{{ __('This staff member will be able to login using their') }} <strong>{{ __('email address') }} ({{ $email ?: __('enter email above') }})</strong> {{ __('and the password you set below.') }}</small>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label">User Role <span class="text-danger">*</span></label>
+                                    <label class="form-label">{{ __('User Role') }} <span class="text-danger">*</span></label>
                                     <x-forms.select2
                                         name="selectedRoleId"
                                         :options="collect($availableRoles)"
                                         wire:model="selectedRoleId"
-                                        placeholder="Select Role"
+                                        :placeholder="__('Select Role')"
                                         wrapper="false"
                                     />
                                     @error('selectedRoleId')
                                         <div class="invalid-feedback d-block">{{ $message }}</div>
                                     @enderror
-                                    <small class="text-muted">Assign permissions by selecting a role</small>
+                                    <small class="text-muted">{{ __('Assign permissions by selecting a role') }}</small>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label">Password <span class="text-danger">{{ $editingId && $this->canLogin ? '' : '*' }}</span></label>
-                                    <input type="password" wire:model="password" class="form-control @error('password') is-invalid @enderror" placeholder="{{ $editingId ? 'Leave blank to keep current' : 'Min 8 characters' }}">
+                                    <label class="form-label">{{ __('Password') }} <span class="text-danger">{{ $editingId && $this->canLogin ? '' : '*' }}</span></label>
+                                    <input type="password" wire:model="password" class="form-control @error('password') is-invalid @enderror" placeholder="{{ $editingId ? __('Leave blank to keep current') : __('Min 8 characters') }}">
                                     @error('password')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                     @if($editingId)
-                                        <small class="text-muted d-block">Leave blank to keep the current password</small>
+                                        <small class="text-muted d-block">{{ __('Leave blank to keep the current password') }}</small>
                                     @endif
                                 </div>
                             @endif
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" wire:click="closeModal">Cancel</button>
+                        <button type="button" class="btn btn-secondary" wire:click="closeModal">{{ __('Cancel') }}</button>
                         <button type="button" class="btn btn-primary" wire:click="save">
                             <i class="ti ti-device-floppy me-1"></i>
-                            {{ $editingId ? 'Update' : 'Save' }}
+                            {{ $editingId ? __('Update') : __('Save') }}
                         </button>
                     </div>
                 </div>

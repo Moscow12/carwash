@@ -177,11 +177,11 @@ class Addhotel extends Component
         if ($this->editMode) {
             $hotel = Business::findOrFail($this->hotelId);
             $hotel->update($data);
-            session()->flash('message', 'Hotel updated successfully.');
+            session()->flash('message', __('Hotel updated successfully.'));
         } else {
             $data['owner_id'] = Auth::id();
             Business::create($data);
-            session()->flash('message', 'Hotel created successfully.');
+            session()->flash('message', __('Hotel created successfully.'));
         }
 
         $this->closeModal();
@@ -210,14 +210,14 @@ class Addhotel extends Component
                 if ($hasInvoices) $relatedData[] = 'invoices';
                 if ($hasPosOutlets) $relatedData[] = 'POS outlets';
 
-                session()->flash('error', 'Cannot delete hotel with existing ' . implode(', ', $relatedData) . '. Please deactivate instead.');
+                session()->flash('error', __('Cannot delete hotel with existing :related_data. Please deactivate instead.', ['related_data' => implode(', ', $relatedData)]));
                 return;
             }
 
             $hotel->delete();
-            session()->flash('message', 'Hotel deleted successfully.');
+            session()->flash('message', __('Hotel deleted successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Error deleting hotel: ' . $e->getMessage());
+            session()->flash('error', __('Error deleting hotel: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -227,7 +227,7 @@ class Addhotel extends Component
         $hotel->update([
             'status' => $hotel->status === 'active' ? 'inactive' : 'active',
         ]);
-        session()->flash('message', 'Hotel status updated successfully.');
+        session()->flash('message', __('Hotel status updated successfully.'));
     }
 
     public function closeModal()

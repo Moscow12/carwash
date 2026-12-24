@@ -256,7 +256,7 @@ class Index extends Component
                     }
 
                     $staff->update($data);
-                    session()->flash('message', 'Staff updated successfully.');
+                    session()->flash('message', __('Staff updated successfully.'));
                 }
             } else {
                 // Creating new staff
@@ -281,7 +281,7 @@ class Index extends Component
 
                 $data['user_id'] = $userId;
                 staffs::create($data);
-                session()->flash('message', 'Staff added successfully.');
+                session()->flash('message', __('Staff added successfully.'));
             }
 
             DB::commit();
@@ -291,13 +291,13 @@ class Index extends Component
             DB::rollBack();
             // Check if it's a unique constraint violation for email
             if ($e->errorInfo[1] == 1062 && str_contains($e->getMessage(), 'users_email_unique')) {
-                session()->flash('error', 'This email is already registered to another user account. Please use a different email.');
+                session()->flash('error', __('This email is already registered to another user account. Please use a different email.'));
             } else {
-                session()->flash('error', 'Database error: ' . $e->getMessage());
+                session()->flash('error', __('Database error: :error', ['error' => $e->getMessage()]));
             }
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Error saving staff: ' . $e->getMessage());
+            session()->flash('error', __('Error saving staff: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -329,7 +329,7 @@ class Index extends Component
                 'status' => $staff->status === 'active' ? 'inactive' : 'active',
             ]);
             $this->loadStats();
-            session()->flash('message', 'Staff status updated.');
+            session()->flash('message', __('Staff status updated.'));
         }
     }
 
@@ -340,15 +340,15 @@ class Index extends Component
             if ($staff) {
                 // Check if staff has sales
                 if ($staff->salesItems()->count() > 0) {
-                    session()->flash('error', 'Cannot delete staff with sales history. Deactivate instead.');
+                    session()->flash('error', __('Cannot delete staff with sales history. Deactivate instead.'));
                     return;
                 }
                 $staff->delete();
                 $this->loadStats();
-                session()->flash('message', 'Staff deleted successfully.');
+                session()->flash('message', __('Staff deleted successfully.'));
             }
         } catch (\Exception $e) {
-            session()->flash('error', 'Cannot delete staff. They may have associated records.');
+            session()->flash('error', __('Cannot delete staff. They may have associated records.'));
         }
     }
 

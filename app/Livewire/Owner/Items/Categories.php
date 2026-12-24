@@ -104,12 +104,12 @@ class Categories extends Component
         $category = $this->findOwnedCategory($id);
 
         if (! $category) {
-            session()->flash('error', 'Category not found.');
+            session()->flash('error', __('Category not found.'));
             return;
         }
 
         $category->update(['status' => $category->status === 'active' ? 'inactive' : 'active']);
-        session()->flash('message', "Category \"{$category->name}\" is now {$category->status}.");
+        session()->flash('message', __('Category ":category" is now :status.', ['category' => $category->name, 'status' => __($category->status)]));
     }
 
     public function openModal()
@@ -124,7 +124,7 @@ class Categories extends Component
         $category = $this->findOwnedCategory($id);
 
         if (! $category) {
-            session()->flash('error', 'Category not found.');
+            session()->flash('error', __('Category not found.'));
             return;
         }
 
@@ -144,7 +144,7 @@ class Categories extends Component
         $category = $this->findOwnedCategory($id);
 
         if (! $category) {
-            session()->flash('error', 'Category not found.');
+            session()->flash('error', __('Category not found.'));
             return;
         }
 
@@ -158,7 +158,7 @@ class Categories extends Component
         $category = $this->findOwnedCategory($this->categoryId);
 
         if (! $category) {
-            session()->flash('error', 'Unauthorized action.');
+            session()->flash('error', __('Unauthorized action.'));
             $this->closeDeleteModal();
             return;
         }
@@ -166,13 +166,13 @@ class Categories extends Component
         // items.category_id cascades on delete, so removing a category in use would silently delete its items
         $itemsCount = $category->items()->count();
         if ($itemsCount > 0) {
-            session()->flash('error', "\"{$category->name}\" still has {$itemsCount} ".Str::plural('item', $itemsCount).'. Move them to another category or delete them first.');
+            session()->flash('error', __('":category" still has :items_count :items_count2. Move them to another category or delete them first.', ['category' => $category->name, 'items_count' => $itemsCount, 'items_count2' => Str::plural('item', $itemsCount)]));
             $this->closeDeleteModal();
             return;
         }
 
         $category->delete();
-        session()->flash('message', 'Category deleted successfully.');
+        session()->flash('message', __('Category deleted successfully.'));
         $this->showDeleteModal = false;
         $this->categoryId = null;
         $this->deletingCategory = null;
@@ -188,14 +188,14 @@ class Categories extends Component
             ->exists();
 
         if ($duplicate) {
-            $this->addError('name', 'A category with this name already exists in this business.');
+            $this->addError('name', __('A category with this name already exists in this business.'));
             return;
         }
 
         // Verify business ownership
         $businessIds = Auth::user()->assignedBusinesses()->pluck('id');
         if (!$businessIds->contains($this->business_id)) {
-            session()->flash('error', 'Invalid business selected.');
+            session()->flash('error', __('Invalid business selected.'));
             return;
         }
 
@@ -211,16 +211,16 @@ class Categories extends Component
             $category = $this->findOwnedCategory($this->categoryId);
 
             if (! $category) {
-                session()->flash('error', 'Category not found.');
+                session()->flash('error', __('Category not found.'));
                 $this->closeModal();
                 return;
             }
 
             $category->update($data);
-            session()->flash('message', 'Category updated successfully.');
+            session()->flash('message', __('Category updated successfully.'));
         } else {
             category::create($data);
-            session()->flash('message', "Category \"{$data['name']}\" created.");
+            session()->flash('message', __('Category ":data" created.', ['data' => $data['name']]));
 
             if ($this->addAnother) {
                 $this->reset(['name', 'description']);

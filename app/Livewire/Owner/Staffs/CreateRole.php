@@ -95,11 +95,11 @@ class CreateRole extends Component
 
             DB::commit();
 
-            session()->flash('message', 'Role created successfully.');
+            session()->flash('message', __('Role created successfully.'));
             return redirect()->route('owner.people.roles');
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Error creating role: ' . $e->getMessage());
+            session()->flash('error', __('Error creating role: :error', ['error' => $e->getMessage()]));
         }
     }
 

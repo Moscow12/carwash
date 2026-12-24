@@ -34,9 +34,9 @@ class RoomStatus extends Component
         try {
             $room = Room::findOrFail($roomId);
             $room->update(['status' => $newStatus]);
-            session()->flash('message', "Room {$room->number} status updated to " . ucfirst($newStatus));
+            session()->flash('message', __('Room :number status updated to :new_status', ['number' => $room->number, 'new_status' => __(ucfirst($newStatus))]));
         } catch (\Exception $e) {
-            session()->flash('error', 'Status update failed: ' . $e->getMessage());
+            session()->flash('error', __('Status update failed: :error', ['error' => $e->getMessage()]));
         }
     }
 

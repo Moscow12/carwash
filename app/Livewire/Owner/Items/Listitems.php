@@ -225,7 +225,7 @@ class Listitems extends Component
         ]);
 
         if (!$this->stockItem) {
-            session()->flash('error', 'Item not found.');
+            session()->flash('error', __('Item not found.'));
             return;
         }
 
@@ -243,7 +243,7 @@ class Listitems extends Component
             } else {
                 $newBalance = $previousBalance - $this->stockQuantity;
                 if ($newBalance < 0) {
-                    session()->flash('error', 'Insufficient stock. Current balance: ' . $previousBalance);
+                    session()->flash('error', __('Insufficient stock. Current balance: :previous_balance', ['previous_balance' => $previousBalance]));
                     return;
                 }
             }
@@ -263,10 +263,10 @@ class Listitems extends Component
                 'invoice_number' => item_balance::generateInvoiceNumber(),
             ]);
 
-            session()->flash('message', 'Stock updated successfully.');
+            session()->flash('message', __('Stock updated successfully.'));
             $this->closeStockModal();
         } catch (\Exception $e) {
-            session()->flash('error', 'Error updating stock: ' . $e->getMessage());
+            session()->flash('error', __('Error updating stock: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -277,15 +277,15 @@ class Listitems extends Component
             if ($item) {
                 // Check if item has sales
                 if ($item->salesItems && $item->salesItems()->count() > 0) {
-                    session()->flash('error', 'Cannot delete item with sales history.');
+                    session()->flash('error', __('Cannot delete item with sales history.'));
                     return;
                 }
                 $item->delete();
                 $this->loadStats();
-                session()->flash('message', 'Item deleted successfully.');
+                session()->flash('message', __('Item deleted successfully.'));
             }
         } catch (\Exception $e) {
-            session()->flash('error', 'Error deleting item: ' . $e->getMessage());
+            session()->flash('error', __('Error deleting item: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -296,7 +296,7 @@ class Listitems extends Component
             $item->update([
                 'status' => $item->status === 'active' ? 'inactive' : 'active',
             ]);
-            session()->flash('message', 'Item status updated.');
+            session()->flash('message', __('Item status updated.'));
         }
     }
 

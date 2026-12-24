@@ -37,7 +37,7 @@ class Index extends Component
             && Auth::user()->assignedBusinesses()->where('businesses.id', $this->business->id)->exists();
 
         if (!$ownsBusiness) {
-            session()->flash('error', 'You do not have access to this business.');
+            session()->flash('error', __('You do not have access to this business.'));
             return;
         }
 
@@ -83,7 +83,7 @@ class Index extends Component
             return $this->redirect($response['redirect_url'], navigate: false);
         } catch (PesapalException $e) {
             $transaction->update(['status' => 'failed']);
-            session()->flash('error', 'Could not start payment: ' . $e->getMessage());
+            session()->flash('error', __('Could not start payment: :error', ['error' => $e->getMessage()]));
         }
     }
 

@@ -62,7 +62,7 @@ class Details extends Component
         ]);
 
         $this->closeBookingModal();
-        session()->flash('success', 'Booking created successfully!');
+        session()->flash('success', __('Booking created successfully!'));
     }
 
     public function render()

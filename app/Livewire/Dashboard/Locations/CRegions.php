@@ -73,10 +73,10 @@ class CRegions extends Component
 
         if ($this->editMode) {
             regions::find($this->regionId)->update($data);
-            session()->flash('success', 'Region updated successfully.');
+            session()->flash('success', __('Region updated successfully.'));
         } else {
             regions::create($data);
-            session()->flash('success', 'Region created successfully.');
+            session()->flash('success', __('Region created successfully.'));
         }
 
         $this->closeModal();
@@ -85,7 +85,7 @@ class CRegions extends Component
     public function delete($id)
     {
         regions::find($id)->delete();
-        session()->flash('success', 'Region deleted successfully.');
+        session()->flash('success', __('Region deleted successfully.'));
     }
 
     public function render()

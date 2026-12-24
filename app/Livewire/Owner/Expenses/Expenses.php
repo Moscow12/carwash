@@ -277,8 +277,8 @@ class Expenses extends Component
             'expense_for_id' => $inLocation('staffs'),
             'contact_id' => $inLocation('supliers'),
         ], [
-            'business_id.required' => 'Choose a business location.',
-            'business_id.in' => 'Choose a business location from the list.',
+            'business_id.required' => __('Choose a business location.'),
+            'business_id.in' => __('Choose a business location from the list.'),
         ]);
 
         try {
@@ -311,18 +311,18 @@ class Expenses extends Component
                 $expense = $this->accessibleExpenses()->find($this->editingId);
                 if ($expense) {
                     $expense->update($data);
-                    session()->flash('message', 'Expense updated successfully.');
+                    session()->flash('message', __('Expense updated successfully.'));
                 }
             } else {
                 $data['added_by'] = Auth::id();
                 ExpenseModel::create($data);
-                session()->flash('message', 'Expense added successfully.');
+                session()->flash('message', __('Expense added successfully.'));
             }
 
             $this->closeModal();
             $this->loadStats();
         } catch (\Exception $e) {
-            session()->flash('error', 'Error saving expense: ' . $e->getMessage());
+            session()->flash('error', __('Error saving expense: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -333,10 +333,10 @@ class Expenses extends Component
             if ($expense) {
                 $expense->delete();
                 $this->loadStats();
-                session()->flash('message', 'Expense deleted successfully.');
+                session()->flash('message', __('Expense deleted successfully.'));
             }
         } catch (\Exception $e) {
-            session()->flash('error', 'Error deleting expense: ' . $e->getMessage());
+            session()->flash('error', __('Error deleting expense: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -349,7 +349,7 @@ class Expenses extends Component
                 'payment_due' => 0,
             ]);
             $this->loadStats();
-            session()->flash('message', 'Expense marked as paid.');
+            session()->flash('message', __('Expense marked as paid.'));
         }
     }
 

@@ -509,9 +509,9 @@
                         <div class="list-group-item px-0">
                             <span class="text-muted d-block mb-1"><i class="ti ti-plug me-2"></i>{{ __('Utilities') }}</span>
                             <span class="small">
-                                {{ $viewUnit->has_electricity ? '⚡ Electricity ' : '' }}
-                                {{ $viewUnit->has_water ? '💧 Water ' : '' }}
-                                {{ $viewUnit->has_furniture ? '🛋 Furnished' : '' }}
+                                {{ $viewUnit->has_electricity ? '⚡ '.__('Electricity').' ' : '' }}
+                                {{ $viewUnit->has_water ? '💧 '.__('Water').' ' : '' }}
+                                {{ $viewUnit->has_furniture ? '🛋 '.__('Furnished') : '' }}
                                 @unless($viewUnit->has_electricity || $viewUnit->has_water || $viewUnit->has_furniture)
                                     —
                                 @endunless

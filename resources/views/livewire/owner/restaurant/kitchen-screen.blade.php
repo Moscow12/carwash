@@ -308,7 +308,7 @@
             <div>
                 <h4 class="mb-0">
                     <i class="ti ti-tools-kitchen-2 me-2"></i>
-                    Kitchen Display System
+                    {{ __('Kitchen Display System') }}
                 </h4>
             </div>
             <div class="d-flex gap-2 align-items-center flex-wrap">
@@ -316,7 +316,7 @@
                 @if(!empty($ownerBusinesses))
                 <div class="d-flex align-items-center gap-2">
                     <label class="small text-muted mb-0" style="white-space: nowrap;">
-                        <i class="ti ti-building-store"></i> Business:
+                        <i class="ti ti-building-store"></i> {{ __('Business') }}:
                     </label>
                     @if(count($ownerBusinesses) > 1)
                         <select wire:model.live="selectedBusiness" class="kds-select">
@@ -334,7 +334,7 @@
                 @if(!empty($availableOutlets))
                 <div class="d-flex align-items-center gap-2">
                     <label class="small text-muted mb-0" style="white-space: nowrap;">
-                        <i class="ti ti-layout-grid"></i> Outlet:
+                        <i class="ti ti-layout-grid"></i> {{ __('Outlet') }}:
                     </label>
                     @if(count($availableOutlets) > 1)
                         <select wire:model.live="selectedOutlet" class="kds-select">
@@ -349,7 +349,7 @@
                 @endif
 
                 <a href="{{ route('owner.dashboard') }}" class="btn btn-sm btn-outline-light">
-                    <i class="ti ti-arrow-left me-1"></i> Back
+                    <i class="ti ti-arrow-left me-1"></i> {{ __('Back') }}
                 </a>
             </div>
         </div>
@@ -359,30 +359,30 @@
             <div class="kds-filter-tabs">
                 <button wire:click="$set('statusFilter', 'active')"
                         class="kds-tab {{ $statusFilter === 'active' ? 'active' : '' }}">
-                    <i class="ti ti-flame me-1"></i> Active
+                    <i class="ti ti-flame me-1"></i> {{ __('Active') }}
                 </button>
                 <button wire:click="$set('statusFilter', 'queued')"
                         class="kds-tab {{ $statusFilter === 'queued' ? 'active' : '' }}">
-                    <i class="ti ti-clock me-1"></i> Queued
+                    <i class="ti ti-clock me-1"></i> {{ __('Queued') }}
                 </button>
                 <button wire:click="$set('statusFilter', 'preparing')"
                         class="kds-tab {{ $statusFilter === 'preparing' ? 'active' : '' }}">
-                    <i class="ti ti-tool-kitchen me-1"></i> Preparing
+                    <i class="ti ti-tool-kitchen me-1"></i> {{ __('Preparing') }}
                 </button>
                 <button wire:click="$set('statusFilter', 'ready')"
                         class="kds-tab {{ $statusFilter === 'ready' ? 'active' : '' }}">
-                    <i class="ti ti-check me-1"></i> Ready
+                    <i class="ti ti-check me-1"></i> {{ __('Ready') }}
                 </button>
                 <button wire:click="$set('statusFilter', 'all')"
                         class="kds-tab {{ $statusFilter === 'all' ? 'active' : '' }}">
-                    <i class="ti ti-list me-1"></i> All
+                    <i class="ti ti-list me-1"></i> {{ __('All') }}
                 </button>
             </div>
 
             @if(!empty($availableStations))
             <div>
                 <select wire:model.live="stationFilter" class="kds-select">
-                    <option value="">All Stations</option>
+                    <option value="">{{ __('All Stations') }}</option>
                     @foreach($availableStations as $station)
                         <option value="{{ $station }}">{{ $station }}</option>
                     @endforeach
@@ -404,14 +404,14 @@
     @if(empty($ownerBusinesses))
         <div class="kds-empty">
             <i class="ti ti-alert-triangle"></i>
-            <h5>No Businesses Assigned</h5>
-            <p>You don't have access to any restaurant businesses. Please contact your administrator.</p>
+            <h5>{{ __('No Businesses Assigned') }}</h5>
+            <p>{{ __('You don\'t have access to any restaurant businesses. Please contact your administrator.') }}</p>
         </div>
     @elseif(empty($availableOutlets))
         <div class="kds-empty">
             <i class="ti ti-layout-grid"></i>
-            <h5>No Outlets Available</h5>
-            <p>No outlets found for the selected business.</p>
+            <h5>{{ __('No Outlets Available') }}</h5>
+            <p>{{ __('No outlets found for the selected business.') }}</p>
         </div>
     @else
         {{-- Orders Grid --}}
@@ -449,17 +449,17 @@
                             @if($order['order_type'] === 'dine_in')
                             <div class="kds-meta-item">
                                 <i class="ti ti-armchair"></i>
-                                Table {{ $order['table_number'] }}
+                                {{ __('Table') }} {{ $order['table_number'] }}
                             </div>
                             @else
                             <div class="kds-meta-item">
                                 <i class="ti ti-package"></i>
-                                {{ ucfirst($order['order_type']) }}
+                                {{ __(ucfirst($order['order_type'])) }}
                             </div>
                             @endif
                             <div class="kds-meta-item">
                                 <i class="ti ti-users"></i>
-                                {{ $order['covers'] }} pax
+                                {{ __(':covers pax', ['covers' => $order['covers']]) }}
                             </div>
                             <div class="kds-meta-item">
                                 <i class="ti ti-user"></i>
@@ -510,7 +510,7 @@
                                     <i class="ti ti-map-pin me-1"></i>{{ $item['station'] }}
                                     @if($item['status'] === 'served')
                                         <span class="badge bg-success ms-2">
-                                            <i class="ti ti-clock-check"></i> TAT: {{ $itemTimeDisplay }}
+                                            <i class="ti ti-clock-check"></i> {{ __('TAT') }}: {{ $itemTimeDisplay }}
                                         </span>
                                     @else
                                         <span class="badge bg-secondary ms-2">
@@ -523,7 +523,7 @@
                                     @if($item['status'] === 'queued')
                                         <button wire:click="startPreparing('{{ $item['ticket_id'] }}')"
                                                 class="kds-btn kds-btn-start">
-                                            <i class="ti ti-tool-kitchen"></i> Start Preparing
+                                            <i class="ti ti-tool-kitchen"></i> {{ __('Start Preparing') }}
                                         </button>
                                         <button wire:click="cancelTicket('{{ $item['ticket_id'] }}')"
                                                 class="kds-btn kds-btn-cancel">
@@ -532,7 +532,7 @@
                                     @elseif($item['status'] === 'preparing')
                                         <button wire:click="markReady('{{ $item['ticket_id'] }}')"
                                                 class="kds-btn kds-btn-ready">
-                                            <i class="ti ti-check"></i> Mark Ready
+                                            <i class="ti ti-check"></i> {{ __('Mark Ready') }}
                                         </button>
                                         <button wire:click="cancelTicket('{{ $item['ticket_id'] }}')"
                                                 class="kds-btn kds-btn-cancel">
@@ -541,11 +541,11 @@
                                     @elseif($item['status'] === 'ready')
                                         <button wire:click="markServed('{{ $item['ticket_id'] }}')"
                                                 class="kds-btn kds-btn-served">
-                                            <i class="ti ti-check-circle"></i> Mark Served
+                                            <i class="ti ti-check-circle"></i> {{ __('Mark Served') }}
                                         </button>
                                     @else
                                         <span class="kds-status-badge {{ $item['status'] }}">
-                                            {{ ucfirst($item['status']) }}
+                                            {{ __(ucfirst($item['status'])) }}
                                         </span>
                                     @endif
                                 </div>
@@ -556,8 +556,8 @@
             @empty
                 <div class="kds-empty" style="grid-column: 1 / -1;">
                     <i class="ti ti-checklist"></i>
-                    <h5>No Orders</h5>
-                    <p>All clear! No pending orders in the kitchen.</p>
+                    <h5>{{ __('No Orders') }}</h5>
+                    <p>{{ __('All clear! No pending orders in the kitchen.') }}</p>
                 </div>
             @endforelse
         </div>

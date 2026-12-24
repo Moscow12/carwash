@@ -32,19 +32,19 @@ class RolesIndex extends Component
             $role = Role::find($id);
 
             if (!$role) {
-                session()->flash('error', 'Role not found.');
+                session()->flash('error', __('Role not found.'));
                 return;
             }
 
             if ($role->is_system) {
-                session()->flash('error', 'Cannot delete system roles.');
+                session()->flash('error', __('Cannot delete system roles.'));
                 return;
             }
 
             $role->delete();
-            session()->flash('message', 'Role deleted successfully.');
+            session()->flash('message', __('Role deleted successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Error deleting role: ' . $e->getMessage());
+            session()->flash('error', __('Error deleting role: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -55,7 +55,7 @@ class RolesIndex extends Component
             $role->update([
                 'is_active' => !$role->is_active,
             ]);
-            session()->flash('message', 'Role status updated.');
+            session()->flash('message', __('Role status updated.'));
         }
     }
 

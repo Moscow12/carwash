@@ -32,7 +32,7 @@ class SmsManager
         $config = self::providers()[(string) $settings->sms_provider] ?? null;
 
         if (! $config || ! $settings->sms_api_key || ! $settings->sms_sender_id) {
-            throw new SmsException('SMS is not fully set up for this business.');
+            throw new SmsException(__('SMS is not fully set up for this business.'));
         }
 
         return new $config['driver']($settings->sms_api_key, $settings->sms_sender_id, $config);

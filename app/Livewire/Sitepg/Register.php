@@ -29,13 +29,13 @@ class Register extends Component
     public function businessTypes(): array
     {
         return [
-            'restaurant' => 'Restaurant',
-            'bar' => 'Bar',
-            'hotel' => 'Hotel',
-            'rental' => 'Rental',
-            'pos' => 'POS / Shop',
-            'carwash' => 'Carwash',
-            'other' => 'Other',
+            'restaurant' => __('Restaurant'),
+            'bar' => __('Bar'),
+            'hotel' => __('Hotel'),
+            'rental' => __('Rental'),
+            'pos' => __('POS / Shop'),
+            'carwash' => __('Carwash'),
+            'other' => __('Other'),
         ];
     }
 
@@ -106,11 +106,11 @@ class Register extends Component
         session()->regenerate();
 
         if ($this->registerBusiness) {
-            session()->flash('success', 'Welcome to BIMS! Your business "' . $this->business_name . '" is ready.');
+            session()->flash('success', __('Welcome to BIMS! Your business ":business_name" is ready.', ['business_name' => $this->business_name]));
             return redirect()->route('owner.dashboard');
         }
 
-        session()->flash('success', 'Welcome to BIMS, ' . $user->name . '!');
+        session()->flash('success', __('Welcome to BIMS, :user!', ['user' => $user->name]));
 
         return redirect()->route('customer.dashboard');
     }
@@ -119,6 +119,6 @@ class Register extends Component
     {
         return view('livewire.sitepg.register', [
             'businessTypes' => $this->businessTypes(),
-        ])->layout('components.layouts.sitepg', ['title' => 'Register - BIMS']);
+        ])->layout('components.layouts.sitepg', ['title' => __('Register - BIMS')]);
     }
 }

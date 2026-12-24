@@ -111,13 +111,13 @@ class ChannelMapping extends Component
 
             // In production, save to channel_mappings table
             // For now, flash success message
-            session()->flash('message', 'Channel mapping saved successfully.');
+            session()->flash('message', __('Channel mapping saved successfully.'));
 
             DB::commit();
             $this->closeModal();
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Failed to save mapping: ' . $e->getMessage());
+            session()->flash('error', __('Failed to save mapping: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -125,9 +125,9 @@ class ChannelMapping extends Component
     {
         try {
             // In production, toggle status in channel_mappings table
-            session()->flash('message', 'Mapping status updated.');
+            session()->flash('message', __('Mapping status updated.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Update failed: ' . $e->getMessage());
+            session()->flash('error', __('Update failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -135,9 +135,9 @@ class ChannelMapping extends Component
     {
         try {
             // In production, trigger sync with channel manager
-            session()->flash('message', 'Sync initiated successfully. This may take a few minutes.');
+            session()->flash('message', __('Sync initiated successfully. This may take a few minutes.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Sync failed: ' . $e->getMessage());
+            session()->flash('error', __('Sync failed: :error', ['error' => $e->getMessage()]));
         }
     }
 

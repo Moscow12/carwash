@@ -80,10 +80,10 @@ class BookingSources extends Component
 
         if ($this->editMode) {
             BookingSource::findOrFail($this->sourceId)->update($data);
-            session()->flash('message', 'Booking source updated successfully.');
+            session()->flash('message', __('Booking source updated successfully.'));
         } else {
             BookingSource::create($data);
-            session()->flash('message', 'Booking source created successfully.');
+            session()->flash('message', __('Booking source created successfully.'));
         }
 
         $this->closeModal();
@@ -94,12 +94,12 @@ class BookingSources extends Component
         $source = BookingSource::findOrFail($id);
 
         if ($source->reservations()->exists()) {
-            session()->flash('error', 'Cannot delete booking source with existing reservations.');
+            session()->flash('error', __('Cannot delete booking source with existing reservations.'));
             return;
         }
 
         $source->delete();
-        session()->flash('message', 'Booking source deleted successfully.');
+        session()->flash('message', __('Booking source deleted successfully.'));
     }
 
     public function closeModal()

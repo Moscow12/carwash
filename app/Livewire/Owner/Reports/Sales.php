@@ -322,7 +322,7 @@ class Sales extends Component
             return [
                 'color' => 'warning',
                 'icon' => 'ti-file-invoice',
-                'label' => 'Credit',
+                'label' => __('Credit'),
                 'status' => ucfirst($paymentStatus ?: 'unpaid'),
                 'status_color' => match ($paymentStatus) {
                     'paid' => 'success',
@@ -335,7 +335,7 @@ class Sales extends Component
         return [
             'color' => 'success',
             'icon' => 'ti-cash',
-            'label' => 'Cash',
+            'label' => __('Cash'),
             'status' => $paymentStatus === 'partial' ? 'Partial' : null,
             'status_color' => $paymentStatus === 'partial' ? 'info' : null,
         ];

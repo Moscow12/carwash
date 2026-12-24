@@ -180,11 +180,11 @@ class Index extends Component
         if ($this->editMode) {
             $business = Business::findOrFail($this->businessId);
             $business->update($data);
-            session()->flash('message', 'Business updated successfully.');
+            session()->flash('message', __('Business updated successfully.'));
         } else {
             $data['owner_id'] = Auth::id();
             Business::create($data)->assignModuleForType();
-            session()->flash('message', 'Business created successfully.');
+            session()->flash('message', __('Business created successfully.'));
         }
 
         $this->closeModal();

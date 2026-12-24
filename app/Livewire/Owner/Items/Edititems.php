@@ -93,14 +93,14 @@ class Edititems extends Component
         $this->item = items::with(['category', 'unit', 'business'])->find($this->itemId);
 
         if (!$this->item) {
-            session()->flash('error', 'Item not found.');
+            session()->flash('error', __('Item not found.'));
             return redirect()->route('owner.list-items');
         }
 
         // Verify ownership
         $businessIds = Auth::user()->assignedBusinesses()->pluck('id');
         if (!$businessIds->contains($this->item->business_id)) {
-            session()->flash('error', 'Unauthorized access.');
+            session()->flash('error', __('Unauthorized access.'));
             return redirect()->route('owner.list-items');
         }
 
@@ -166,7 +166,7 @@ class Edititems extends Component
             Storage::disk('public')->delete($this->existingImage);
             $this->item->update(['image' => null]);
             $this->existingImage = null;
-            session()->flash('message', 'Image removed successfully.');
+            session()->flash('message', __('Image removed successfully.'));
         }
     }
 
@@ -182,7 +182,7 @@ class Edititems extends Component
                 ->exists();
 
             if ($exists) {
-                $this->addError('barcode', 'This barcode is already used by another item in this business.');
+                $this->addError('barcode', __('This barcode is already used by another item in this business.'));
                 return;
             }
         }
@@ -190,7 +190,7 @@ class Edititems extends Component
         // Verify business ownership
         $businessIds = Auth::user()->assignedBusinesses()->pluck('id');
         if (!$businessIds->contains($this->business_id)) {
-            session()->flash('error', 'Invalid business selected.');
+            session()->flash('error', __('Invalid business selected.'));
             return;
         }
 
@@ -223,7 +223,7 @@ class Edititems extends Component
 
         $this->item->update($data);
 
-        session()->flash('message', 'Item updated successfully.');
+        session()->flash('message', __('Item updated successfully.'));
 
         // Reload item data
         $this->loadItem();

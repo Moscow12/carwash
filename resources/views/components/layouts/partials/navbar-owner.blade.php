@@ -9,8 +9,6 @@
     // A link: label, route name, icon, and the routeIs() pattern that marks it active (defaults to the route itself)
     $link = fn (string $label, string $route, string $icon, ?string $active = null) => compact('label', 'route', 'icon') + ['active' => $active ?? $route];
 
-    // The rental menu follows the user's language on every page
-    $rental = fn (string $text) => __($text, [], auth()->user()?->preferredLanguage());
 
     /*
      * The sidebar, top to bottom, grouped by what people do:
@@ -21,232 +19,232 @@
         [
             'heading' => null,
             'entries' => [
-                $link('Dashboard', 'owner.dashboard', 'ti-dashboard'),
+                $link(__('Dashboard'), 'owner.dashboard', 'ti-dashboard'),
             ],
         ],
         [
-            'heading' => 'Sell',
+            'heading' => __('Sell'),
             'entries' => [
                 [
-                    'label' => 'POS & Sales', 'icon' => 'ti-shopping-cart', 'module' => 'pos',
+                    'label' => __('POS & Sales'), 'icon' => 'ti-shopping-cart', 'module' => 'pos',
                     'sections' => [
                         null => [
-                            $link('POS Screen', 'owner.posscreen', 'ti-cash-register'),
-                            $link('All Sales', 'owner.sales', 'ti-receipt'),
-                            $link('Sales Dashboard', 'owner.sales.dashboard', 'ti-chart-bar'),
+                            $link(__('POS Screen'), 'owner.posscreen', 'ti-cash-register'),
+                            $link(__('All Sales'), 'owner.sales', 'ti-receipt'),
+                            $link(__('Sales Dashboard'), 'owner.sales.dashboard', 'ti-chart-bar'),
                         ],
                     ],
                 ],
             ],
         ],
         [
-            'heading' => 'Operations',
+            'heading' => __('Operations'),
             'entries' => [
                 [
-                    'label' => 'Hotel', 'icon' => 'ti-bed', 'module' => 'hotel',
+                    'label' => __('Hotel'), 'icon' => 'ti-bed', 'module' => 'hotel',
                     'sections' => [
-                        'Front Desk' => [
-                            $link('Front Desk', 'owner.hotel.frontdesk', 'ti-dashboard'),
-                            $link('Reservations', 'owner.hotel.reservations', 'ti-calendar-event'),
-                            $link('Check-In', 'owner.hotel.checkin', 'ti-login'),
-                            $link('Check-Out', 'owner.hotel.checkout', 'ti-logout'),
-                            $link('Room Status', 'owner.hotel.room-status', 'ti-door'),
+                        __('Front Desk') => [
+                            $link(__('Front Desk'), 'owner.hotel.frontdesk', 'ti-dashboard'),
+                            $link(__('Reservations'), 'owner.hotel.reservations', 'ti-calendar-event'),
+                            $link(__('Check-In'), 'owner.hotel.checkin', 'ti-login'),
+                            $link(__('Check-Out'), 'owner.hotel.checkout', 'ti-logout'),
+                            $link(__('Room Status'), 'owner.hotel.room-status', 'ti-door'),
                         ],
-                        'Guests' => [
-                            $link('Guests', 'owner.hotel.guests', 'ti-users'),
-                            $link('Guest Documents', 'owner.hotel.guest-documents', 'ti-file-text'),
-                            $link('Communication', 'owner.hotel.communication-log', 'ti-mail'),
-                            $link('Amenity Requests', 'owner.hotel.amenity-requests', 'ti-briefcase'),
-                            $link('Wake-up Calls', 'owner.hotel.wakeup-calls', 'ti-alarm'),
-                            $link('Laundry Orders', 'owner.hotel.laundry-orders', 'ti-wash'),
+                        __('Guests') => [
+                            $link(__('Guests'), 'owner.hotel.guests', 'ti-users'),
+                            $link(__('Guest Documents'), 'owner.hotel.guest-documents', 'ti-file-text'),
+                            $link(__('Communication'), 'owner.hotel.communication-log', 'ti-mail'),
+                            $link(__('Amenity Requests'), 'owner.hotel.amenity-requests', 'ti-briefcase'),
+                            $link(__('Wake-up Calls'), 'owner.hotel.wakeup-calls', 'ti-alarm'),
+                            $link(__('Laundry Orders'), 'owner.hotel.laundry-orders', 'ti-wash'),
                         ],
-                        'Housekeeping & Maintenance' => [
-                            $link('Housekeeping Tasks', 'owner.hotel.housekeeping.tasks', 'ti-checkbox'),
-                            $link('Housekeeping Status', 'owner.hotel.housekeeping.status', 'ti-vacuum-cleaner'),
-                            $link('Lost & Found', 'owner.hotel.lost-found', 'ti-search'),
-                            $link('Maintenance Requests', 'owner.hotel.maintenance.requests', 'ti-tool'),
-                            $link('Preventive Maintenance', 'owner.hotel.maintenance.preventive', 'ti-calendar-check'),
+                        __('Housekeeping & Maintenance') => [
+                            $link(__('Housekeeping Tasks'), 'owner.hotel.housekeeping.tasks', 'ti-checkbox'),
+                            $link(__('Housekeeping Status'), 'owner.hotel.housekeeping.status', 'ti-vacuum-cleaner'),
+                            $link(__('Lost & Found'), 'owner.hotel.lost-found', 'ti-search'),
+                            $link(__('Maintenance Requests'), 'owner.hotel.maintenance.requests', 'ti-tool'),
+                            $link(__('Preventive Maintenance'), 'owner.hotel.maintenance.preventive', 'ti-calendar-check'),
                         ],
-                        'Food & Beverage' => [
-                            $link('POS Outlets', 'owner.hotel.pos-outlets', 'ti-building-store'),
-                            $link('Orders', 'owner.hotel.pos-orders', 'ti-receipt-2'),
-                            $link('Tables', 'owner.hotel.tables', 'ti-armchair'),
-                            $link('Sessions', 'owner.hotel.pos-sessions', 'ti-clock'),
+                        __('Food & Beverage') => [
+                            $link(__('POS Outlets'), 'owner.hotel.pos-outlets', 'ti-building-store'),
+                            $link(__('Orders'), 'owner.hotel.pos-orders', 'ti-receipt-2'),
+                            $link(__('Tables'), 'owner.hotel.tables', 'ti-armchair'),
+                            $link(__('Sessions'), 'owner.hotel.pos-sessions', 'ti-clock'),
                         ],
-                        'Billing' => [
-                            $link('Folios', 'owner.hotel.folios', 'ti-file-invoice'),
-                            $link('Invoices', 'owner.hotel.invoices', 'ti-receipt'),
-                            $link('Payments', 'owner.hotel.payments', 'ti-cash'),
-                            $link('Night Audit', 'owner.hotel.night-audit', 'ti-moon'),
+                        __('Billing') => [
+                            $link(__('Folios'), 'owner.hotel.folios', 'ti-file-invoice'),
+                            $link(__('Invoices'), 'owner.hotel.invoices', 'ti-receipt'),
+                            $link(__('Payments'), 'owner.hotel.payments', 'ti-cash'),
+                            $link(__('Night Audit'), 'owner.hotel.night-audit', 'ti-moon'),
                         ],
-                        'Rooms & Setup' => [
-                            $link('My Hotels', 'owner.hotels', 'ti-building'),
-                            $link('Rooms', 'owner.hotel.rooms', 'ti-door'),
-                            $link('Room Types', 'owner.hotel.room-types', 'ti-tag'),
-                            $link('Rate Plans', 'owner.hotel.rate-plans', 'ti-currency-dollar'),
-                            $link('Availability', 'owner.hotel.availability', 'ti-calendar-stats'),
-                            $link('Tax Config', 'owner.hotel.tax-config', 'ti-percentage'),
-                            $link('Booking Sources', 'owner.hotel.booking-sources', 'ti-source'),
-                            $link('Channel Mapping', 'owner.hotel.channel-mapping', 'ti-map-pin'),
+                        __('Rooms & Setup') => [
+                            $link(__('My Hotels'), 'owner.hotels', 'ti-building'),
+                            $link(__('Rooms'), 'owner.hotel.rooms', 'ti-door'),
+                            $link(__('Room Types'), 'owner.hotel.room-types', 'ti-tag'),
+                            $link(__('Rate Plans'), 'owner.hotel.rate-plans', 'ti-currency-dollar'),
+                            $link(__('Availability'), 'owner.hotel.availability', 'ti-calendar-stats'),
+                            $link(__('Tax Config'), 'owner.hotel.tax-config', 'ti-percentage'),
+                            $link(__('Booking Sources'), 'owner.hotel.booking-sources', 'ti-source'),
+                            $link(__('Channel Mapping'), 'owner.hotel.channel-mapping', 'ti-map-pin'),
                         ],
-                        'Hotel Reports' => [
-                            $link('Occupancy', 'owner.hotel.reports.occupancy', 'ti-chart-bar'),
-                            $link('Revenue', 'owner.hotel.reports.revenue', 'ti-chart-line'),
-                            $link('Reservations Report', 'owner.hotel.reports.reservations', 'ti-calendar-stats'),
-                            $link('Housekeeping Report', 'owner.hotel.reports.housekeeping', 'ti-report'),
-                            $link('Guest History', 'owner.hotel.reports.guest-history', 'ti-history'),
+                        __('Hotel Reports') => [
+                            $link(__('Occupancy'), 'owner.hotel.reports.occupancy', 'ti-chart-bar'),
+                            $link(__('Revenue'), 'owner.hotel.reports.revenue', 'ti-chart-line'),
+                            $link(__('Reservations Report'), 'owner.hotel.reports.reservations', 'ti-calendar-stats'),
+                            $link(__('Housekeeping Report'), 'owner.hotel.reports.housekeeping', 'ti-report'),
+                            $link(__('Guest History'), 'owner.hotel.reports.guest-history', 'ti-history'),
                         ],
                     ],
                 ],
                 [
-                    'label' => 'Restaurant', 'icon' => 'ti-tools-kitchen-2', 'module' => 'restaurant',
+                    'label' => __('Restaurant'), 'icon' => 'ti-tools-kitchen-2', 'module' => 'restaurant',
                     'sections' => [
                         null => [
-                            $link('Dashboard', 'owner.restaurant.dashboard', 'ti-dashboard'),
-                            $link('Restaurant POS', 'owner.restaurant.pos', 'ti-cash-register'),
-                            $link('Kitchen Screen', 'owner.restaurant.kitchenscreen', 'ti-chef-hat'),
-                            $link('Table Reservations', 'owner.restaurant.reservations', 'ti-calendar-event'),
+                            $link(__('Dashboard'), 'owner.restaurant.dashboard', 'ti-dashboard'),
+                            $link(__('Restaurant POS'), 'owner.restaurant.pos', 'ti-cash-register'),
+                            $link(__('Kitchen Screen'), 'owner.restaurant.kitchenscreen', 'ti-chef-hat'),
+                            $link(__('Table Reservations'), 'owner.restaurant.reservations', 'ti-calendar-event'),
                         ],
-                        'Setup' => [
-                            $link('Menu Recipes', 'owner.restaurant.recipes', 'ti-notebook'),
-                            $link('Waiters', 'owner.restaurant.waiters', 'ti-users'),
-                            $link('Restaurant Settings', 'owner.restaurant.settings', 'ti-settings'),
+                        __('Setup') => [
+                            $link(__('Menu Recipes'), 'owner.restaurant.recipes', 'ti-notebook'),
+                            $link(__('Waiters'), 'owner.restaurant.waiters', 'ti-users'),
+                            $link(__('Restaurant Settings'), 'owner.restaurant.settings', 'ti-settings'),
                         ],
                     ],
                 ],
                 [
-                    'label' => 'Bar', 'icon' => 'ti-glass-full', 'module' => 'bar',
+                    'label' => __('Bar'), 'icon' => 'ti-glass-full', 'module' => 'bar',
                     'sections' => [
                         null => [
-                            $link('Dashboard', 'owner.bar.dashboard', 'ti-dashboard'),
-                            $link('Bar POS', 'owner.bar.pos', 'ti-beer'),
-                            $link('Bar Tabs', 'owner.bar.tabs', 'ti-receipt'),
+                            $link(__('Dashboard'), 'owner.bar.dashboard', 'ti-dashboard'),
+                            $link(__('Bar POS'), 'owner.bar.pos', 'ti-beer'),
+                            $link(__('Bar Tabs'), 'owner.bar.tabs', 'ti-receipt'),
                         ],
-                        'Setup' => [
-                            $link('Menu Items', 'owner.bar.menu', 'ti-menu-2'),
-                            $link('Bar Stock', 'owner.bar.stock', 'ti-package'),
+                        __('Setup') => [
+                            $link(__('Menu Items'), 'owner.bar.menu', 'ti-menu-2'),
+                            $link(__('Bar Stock'), 'owner.bar.stock', 'ti-package'),
                         ],
-                        'Insights' => [
-                            $link('Bar Reports', 'owner.bar.reports', 'ti-chart-bar'),
+                        __('Insights') => [
+                            $link(__('Bar Reports'), 'owner.bar.reports', 'ti-chart-bar'),
                         ],
                     ],
                 ],
                 [
-                    'label' => $rental('Rentals'), 'icon' => 'ti-building-community', 'module' => 'rental', 'active' => 'owner.rental*',
+                    'label' => __('Rentals'), 'icon' => 'ti-building-community', 'module' => 'rental', 'active' => 'owner.rental*',
                     'sections' => [
                         null => [
-                            $link($rental('Step-by-Step Guide'), 'owner.rental.guide', 'ti-list-numbers'),
-                            $link($rental('Dashboard'), 'owner.rental.dashboard', 'ti-dashboard'),
+                            $link(__('Step-by-Step Guide'), 'owner.rental.guide', 'ti-list-numbers'),
+                            $link(__('Dashboard'), 'owner.rental.dashboard', 'ti-dashboard'),
                         ],
                         // Same numbers as the guide (App\Support\RentalSetup)
-                        $rental('Steps in order') => [
-                            $link('1. '.$rental('Landlords'), 'owner.rental.landlords', 'ti-users'),
-                            $link('2. '.$rental('Properties'), 'owner.rental.properties', 'ti-building'),
-                            $link('3. '.$rental('Rental Units'), 'owner.rental.units', 'ti-home-2'),
-                            $link('4. '.$rental('Tenancy Agreements'), 'owner.rental.agreements', 'ti-file-text'),
-                            $link('5. '.$rental('Rent Payments'), 'owner.rental.rent-payments', 'ti-receipt'),
+                        __('Steps in order') => [
+                            $link('1. '.__('Landlords'), 'owner.rental.landlords', 'ti-users'),
+                            $link('2. '.__('Properties'), 'owner.rental.properties', 'ti-building'),
+                            $link('3. '.__('Rental Units'), 'owner.rental.units', 'ti-home-2'),
+                            $link('4. '.__('Tenancy Agreements'), 'owner.rental.agreements', 'ti-file-text'),
+                            $link('5. '.__('Rent Payments'), 'owner.rental.rent-payments', 'ti-receipt'),
                         ],
-                        $rental('When needed') => [
-                            $link($rental('Utility Bills'), 'owner.rental.utility-bills', 'ti-bolt'),
-                            $link($rental('Maintenance'), 'owner.rental.maintenance', 'ti-tool'),
-                        ],
-                    ],
-                ],
-            ],
-        ],
-        [
-            'heading' => 'Products & Stock',
-            'entries' => [
-                [
-                    'label' => 'Items & Services', 'icon' => 'ti-package',
-                    'sections' => [
-                        null => [
-                            $link('All Items', 'owner.list-items', 'ti-list'),
-                            $link('Add Item', 'owner.itemregister', 'ti-plus'),
-                            $link('Import Items', 'owner.uploaditems', 'ti-file-upload'),
-                        ],
-                        'Organise' => [
-                            $link('Categories', 'owner.categories', 'ti-category'),
-                            $link('Units', 'owner.units', 'ti-ruler-2', 'owner.units*'),
-                        ],
-                    ],
-                ],
-                [
-                    'label' => 'Inventory', 'icon' => 'ti-building-warehouse',
-                    'sections' => [
-                        null => [
-                            $link('Purchase Orders', 'owner.inventory.purchases', 'ti-shopping-bag', 'owner.inventory.purchases*'),
-                            $link('Stocktaking', 'owner.stocktaking', 'ti-clipboard-list', 'owner.stocktaking*'),
-                            $link('Stock Transfers', 'owner.inventory.stocktransfers', 'ti-arrows-exchange'),
+                        __('When needed') => [
+                            $link(__('Utility Bills'), 'owner.rental.utility-bills', 'ti-bolt'),
+                            $link(__('Maintenance'), 'owner.rental.maintenance', 'ti-tool'),
                         ],
                     ],
                 ],
             ],
         ],
         [
-            'heading' => 'People',
+            'heading' => __('Products & Stock'),
             'entries' => [
-                $link('Customers', 'owner.people.customers', 'ti-user-heart'),
-                $link('Suppliers', 'owner.people.suppliers', 'ti-truck', 'owner.people.suppliers*'),
                 [
-                    'label' => 'Staff & Access', 'icon' => 'ti-id-badge-2',
+                    'label' => __('Items & Services'), 'icon' => 'ti-package',
                     'sections' => [
                         null => [
-                            $link('Staff', 'owner.people.Staffs', 'ti-users'),
-                            $link('Assign Roles', 'owner.people.user-roles', 'ti-user-check', 'owner.people.user-roles*'),
-                            $link('Roles & Permissions', 'owner.people.roles', 'ti-shield-lock', 'owner.people.roles*'),
+                            $link(__('All Items'), 'owner.list-items', 'ti-list'),
+                            $link(__('Add Item'), 'owner.itemregister', 'ti-plus'),
+                            $link(__('Import Items'), 'owner.uploaditems', 'ti-file-upload'),
+                        ],
+                        __('Organise') => [
+                            $link(__('Categories'), 'owner.categories', 'ti-category'),
+                            $link(__('Units'), 'owner.units', 'ti-ruler-2', 'owner.units*'),
+                        ],
+                    ],
+                ],
+                [
+                    'label' => __('Inventory'), 'icon' => 'ti-building-warehouse',
+                    'sections' => [
+                        null => [
+                            $link(__('Purchase Orders'), 'owner.inventory.purchases', 'ti-shopping-bag', 'owner.inventory.purchases*'),
+                            $link(__('Stocktaking'), 'owner.stocktaking', 'ti-clipboard-list', 'owner.stocktaking*'),
+                            $link(__('Stock Transfers'), 'owner.inventory.stocktransfers', 'ti-arrows-exchange'),
                         ],
                     ],
                 ],
             ],
         ],
         [
-            'heading' => 'Money',
+            'heading' => __('People'),
             'entries' => [
+                $link(__('Customers'), 'owner.people.customers', 'ti-user-heart'),
+                $link(__('Suppliers'), 'owner.people.suppliers', 'ti-truck', 'owner.people.suppliers*'),
                 [
-                    'label' => 'Expenses', 'icon' => 'ti-receipt-2',
+                    'label' => __('Staff & Access'), 'icon' => 'ti-id-badge-2',
                     'sections' => [
                         null => [
-                            $link('All Expenses', 'owner.expenses', 'ti-list'),
-                            $link('Expense Categories', 'owner.expenses.categories', 'ti-category'),
-                        ],
-                    ],
-                ],
-                [
-                    'label' => 'Reports', 'icon' => 'ti-chart-pie',
-                    'sections' => [
-                        null => [
-                            $link('Profit & Loss', 'owner.reports.profitandloss', 'ti-scale'),
-                            $link('Sales Report', 'owner.reports.sales', 'ti-chart-bar'),
-                            $link('Stock Report', 'owner.reports.stock', 'ti-packages'),
-                            $link('Staff Commissions', 'owner.reports.staffcommissions', 'ti-coins'),
+                            $link(__('Staff'), 'owner.people.Staffs', 'ti-users'),
+                            $link(__('Assign Roles'), 'owner.people.user-roles', 'ti-user-check', 'owner.people.user-roles*'),
+                            $link(__('Roles & Permissions'), 'owner.people.roles', 'ti-shield-lock', 'owner.people.roles*'),
                         ],
                     ],
                 ],
             ],
         ],
         [
-            'heading' => 'Settings',
+            'heading' => __('Money'),
             'entries' => [
                 [
-                    'label' => 'Businesses', 'icon' => 'ti-building-store',
+                    'label' => __('Expenses'), 'icon' => 'ti-receipt-2',
                     'sections' => [
                         null => [
-                            $link('My Businesses', 'owner.businesses', 'ti-list'),
-                            $link('Add Business', 'owner.mybusiness', 'ti-plus'),
+                            $link(__('All Expenses'), 'owner.expenses', 'ti-list'),
+                            $link(__('Expense Categories'), 'owner.expenses.categories', 'ti-category'),
                         ],
                     ],
                 ],
                 [
-                    'label' => 'Settings', 'icon' => 'ti-settings',
+                    'label' => __('Reports'), 'icon' => 'ti-chart-pie',
                     'sections' => [
                         null => [
-                            $link('General Settings', 'owner.settings', 'ti-adjustments'),
-                            ...($moduleKeys->contains('hotel') ? [$link('Hotel Settings', 'owner.settings.hotel', 'ti-bed')] : []),
+                            $link(__('Profit & Loss'), 'owner.reports.profitandloss', 'ti-scale'),
+                            $link(__('Sales Report'), 'owner.reports.sales', 'ti-chart-bar'),
+                            $link(__('Stock Report'), 'owner.reports.stock', 'ti-packages'),
+                            $link(__('Staff Commissions'), 'owner.reports.staffcommissions', 'ti-coins'),
                         ],
                     ],
                 ],
-                $link('Subscription', 'owner.subscription', 'ti-credit-card'),
+            ],
+        ],
+        [
+            'heading' => __('Settings'),
+            'entries' => [
+                [
+                    'label' => __('Businesses'), 'icon' => 'ti-building-store',
+                    'sections' => [
+                        null => [
+                            $link(__('My Businesses'), 'owner.businesses', 'ti-list'),
+                            $link(__('Add Business'), 'owner.mybusiness', 'ti-plus'),
+                        ],
+                    ],
+                ],
+                [
+                    'label' => __('Settings'), 'icon' => 'ti-settings',
+                    'sections' => [
+                        null => [
+                            $link(__('General Settings'), 'owner.settings', 'ti-adjustments'),
+                            ...($moduleKeys->contains('hotel') ? [$link(__('Hotel Settings'), 'owner.settings.hotel', 'ti-bed')] : []),
+                        ],
+                    ],
+                ],
+                $link(__('Subscription'), 'owner.subscription', 'ti-credit-card'),
             ],
         ],
     ];

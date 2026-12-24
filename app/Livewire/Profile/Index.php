@@ -46,7 +46,7 @@ class Index extends Component
     public function savePhoto()
     {
         $this->validate($this->photoRules(), [
-            'photo.max' => 'The photo may not be larger than 2 MB.',
+            'photo.max' => __('The photo may not be larger than 2 MB.'),
         ]);
 
         $user = Auth::user();
@@ -54,7 +54,7 @@ class Index extends Component
 
         $this->reset('photo');
         $this->dispatch('avatar-updated', url: $user->avatar_url);
-        session()->flash('photo_success', 'Profile picture updated.');
+        session()->flash('photo_success', __('Profile picture updated.'));
     }
 
     public function removePhoto()
@@ -64,7 +64,7 @@ class Index extends Component
 
         $this->reset('photo');
         $this->dispatch('avatar-updated', url: $user->avatar_url);
-        session()->flash('photo_success', 'Profile picture removed.');
+        session()->flash('photo_success', __('Profile picture removed.'));
     }
 
     public function updateProfile()
@@ -81,7 +81,7 @@ class Index extends Component
             'phone' => $this->phone,
         ]);
 
-        session()->flash('success', 'Profile updated successfully!');
+        session()->flash('success', __('Profile updated successfully!'));
     }
 
     public function updatePassword()
@@ -92,7 +92,7 @@ class Index extends Component
         ]);
 
         if (!Hash::check($this->currentPassword, Auth::user()->password)) {
-            $this->addError('currentPassword', 'Current password is incorrect.');
+            $this->addError('currentPassword', __('Current password is incorrect.'));
             return;
         }
 
@@ -101,7 +101,7 @@ class Index extends Component
         ]);
 
         $this->reset(['currentPassword', 'newPassword', 'newPasswordConfirmation']);
-        session()->flash('password_success', 'Password updated successfully!');
+        session()->flash('password_success', __('Password updated successfully!'));
     }
 
     protected function layoutForRole(): string

@@ -128,15 +128,15 @@ class FoodBeverage extends Component
 
             if ($this->editMode && $this->outletId) {
                 PosOutlet::findOrFail($this->outletId)->update($data);
-                session()->flash('message', 'Outlet updated successfully.');
+                session()->flash('message', __('Outlet updated successfully.'));
             } else {
                 PosOutlet::create($data);
-                session()->flash('message', 'Outlet created successfully.');
+                session()->flash('message', __('Outlet created successfully.'));
             }
 
             $this->closeModal();
         } catch (\Exception $e) {
-            session()->flash('error', 'Operation failed: ' . $e->getMessage());
+            session()->flash('error', __('Operation failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -159,9 +159,9 @@ class FoodBeverage extends Component
     {
         try {
             PosOutlet::findOrFail($id)->delete();
-            session()->flash('message', 'Outlet deleted successfully.');
+            session()->flash('message', __('Outlet deleted successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Delete failed: ' . $e->getMessage());
+            session()->flash('error', __('Delete failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -185,15 +185,15 @@ class FoodBeverage extends Component
 
             if ($this->editMode && $this->tableId) {
                 PosTable::findOrFail($this->tableId)->update($data);
-                session()->flash('message', 'Table updated successfully.');
+                session()->flash('message', __('Table updated successfully.'));
             } else {
                 PosTable::create($data);
-                session()->flash('message', 'Table created successfully.');
+                session()->flash('message', __('Table created successfully.'));
             }
 
             $this->closeModal();
         } catch (\Exception $e) {
-            session()->flash('error', 'Operation failed: ' . $e->getMessage());
+            session()->flash('error', __('Operation failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -215,9 +215,9 @@ class FoodBeverage extends Component
     {
         try {
             PosTable::findOrFail($id)->delete();
-            session()->flash('message', 'Table deleted successfully.');
+            session()->flash('message', __('Table deleted successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Delete failed: ' . $e->getMessage());
+            session()->flash('error', __('Delete failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -225,9 +225,9 @@ class FoodBeverage extends Component
     {
         try {
             PosTable::findOrFail($id)->update(['status' => $status]);
-            session()->flash('message', 'Table status updated.');
+            session()->flash('message', __('Table status updated.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Update failed: ' . $e->getMessage());
+            session()->flash('error', __('Update failed: :error', ['error' => $e->getMessage()]));
         }
     }
 

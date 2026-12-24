@@ -82,7 +82,7 @@ class Sheet extends Component
         $isNew = $this->stockId === null;
         $stock = DB::transaction(fn () => $this->persistDraft());
 
-        session()->flash('message', 'Draft saved. Item balances will update once the stock count is approved.');
+        session()->flash('message', __('Draft saved. Item balances will update once the stock count is approved.'));
 
         if ($isNew) {
             $this->redirectRoute('owner.stocktaking.sheet', ['stock' => $stock->id]);
@@ -98,7 +98,7 @@ class Sheet extends Component
         $this->validateCounts();
 
         if ($this->enteredCounts()->isEmpty()) {
-            session()->flash('error', 'Enter at least one counted quantity before approving.');
+            session()->flash('error', __('Enter at least one counted quantity before approving.'));
 
             return;
         }
@@ -144,7 +144,7 @@ class Sheet extends Component
             ]);
         });
 
-        session()->flash('message', 'Stock count approved and item balances updated.');
+        session()->flash('message', __('Stock count approved and item balances updated.'));
         $this->redirectRoute('owner.stocktaking');
     }
 
@@ -176,13 +176,13 @@ class Sheet extends Component
     private function ensureEditable(): bool
     {
         if (! $this->ownerBusinesses->pluck('id')->contains($this->business_id)) {
-            session()->flash('error', 'Invalid business selected.');
+            session()->flash('error', __('Invalid business selected.'));
 
             return false;
         }
 
         if ($this->isReadOnly || ($this->stockId && ! Stock::draft()->whereKey($this->stockId)->exists())) {
-            session()->flash('error', 'This stock count has already been approved and can no longer be changed.');
+            session()->flash('error', __('This stock count has already been approved and can no longer be changed.'));
 
             return false;
         }
@@ -196,8 +196,8 @@ class Sheet extends Component
             'counts.*' => ['nullable', 'numeric', 'min:0'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ], [
-            'counts.*.numeric' => 'Counted quantity must be a number.',
-            'counts.*.min' => 'Counted quantity cannot be negative.',
+            'counts.*.numeric' => __('Counted quantity must be a number.'),
+            'counts.*.min' => __('Counted quantity cannot be negative.'),
         ]);
     }
 

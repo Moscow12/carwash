@@ -32,11 +32,11 @@
             aria-expanded="false"
             data-bs-toggle="dropdown"
             data-theme-toggle
-            aria-label="Toggle theme (auto)">
+            aria-label="{{ __('Toggle theme (auto)') }}">
         <i class="{{ $baseIconClass }} theme-icon-active lh-1 {{ $iconLibrary === 'ti' ? 'fs-5' : '' }}">
             <i class="{{ $baseIconClass }} theme-icon {{ $icons['sun'] }}"></i>
         </i>
-        <span class="visually-hidden bs-theme-text">Toggle theme</span>
+        <span class="visually-hidden bs-theme-text">{{ __('Toggle theme') }}</span>
     </button>
     <ul class="dropdown-menu dropdown-menu-end shadow">
         <li>
@@ -45,7 +45,7 @@
                     data-bs-theme-value="light"
                     aria-pressed="true">
                 <i class="{{ $baseIconClass }} theme-icon {{ $baseIconClass }} {{ $icons['sun'] }}"></i>
-                <span class="ms-2">Light</span>
+                <span class="ms-2">{{ __('Light') }}</span>
             </button>
         </li>
         <li>
@@ -54,7 +54,7 @@
                     data-bs-theme-value="dark"
                     aria-pressed="false">
                 <i class="{{ $baseIconClass }} theme-icon {{ $icons['moon'] }}"></i>
-                <span class="ms-2">Dark</span>
+                <span class="ms-2">{{ __('Dark') }}</span>
             </button>
         </li>
         <li>
@@ -63,7 +63,7 @@
                     data-bs-theme-value="auto"
                     aria-pressed="false">
                 <i class="{{ $baseIconClass }} theme-icon {{ $icons['auto'] }}"></i>
-                <span class="ms-2">Auto</span>
+                <span class="ms-2">{{ __('Auto') }}</span>
             </button>
         </li>
     </ul>

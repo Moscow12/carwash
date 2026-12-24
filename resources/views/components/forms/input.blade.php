@@ -42,7 +42,7 @@ $wireModel = collect($attributes->getAttributes())
         <textarea
             name="{{ $name }}"
             id="{{ $name }}"
-            placeholder="{{ $placeholder ?: ($label ?? ucfirst($name)) }}"
+            placeholder="{{ $placeholder ?: ($label ?? __(ucfirst($name))) }}"
             rows="{{ $rows }}"
             class="form-control @error($name) is-invalid @enderror"
             {{ $attributes->except(['class']) }}
@@ -58,12 +58,12 @@ $wireModel = collect($attributes->getAttributes())
             name="{{ $name }}"
             id="{{ $name }}"
             class="form-select select2 @error($name) is-invalid @enderror"
-            data-placeholder="Select {{ strtolower($label ?? ucfirst($name)) }}"
+            data-placeholder="{{ __('Select') }} {{ strtolower($label ?? __(ucfirst($name))) }}"
             {{ $attributes->except(['class']) }}
             @if(!$wireModel) wire:model.defer="{{ $name }}" @endif
             @if($required) required @endif
             @if($disabled) disabled @endif>
-            <option value="">Select {{ strtolower($label ?? ucfirst($name)) }}</option>
+            <option value="">{{ __('Select') }} {{ strtolower($label ?? __(ucfirst($name))) }}</option>
             @foreach($options as $key => $option)
             <option value="{{ $key }}">{{ $option }}</option>
             @endforeach
@@ -76,7 +76,7 @@ $wireModel = collect($attributes->getAttributes())
             name="{{ $name }}"
             id="{{ $name }}"
             value="{{ old($name, $value) }}"
-            placeholder="{{ $placeholder ?: ($label ?? ucfirst($name)) }}"
+            placeholder="{{ $placeholder ?: ($label ?? __(ucfirst($name))) }}"
             class="form-control @if($type === 'date') flatpickr @elseif($type === 'time') timepickr @elseif($type === 'datetime') datetimepickr @endif @error($name) is-invalid @enderror"
             {{ $attributes->except(['class']) }}
             @if(!$wireModel)

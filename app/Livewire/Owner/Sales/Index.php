@@ -266,7 +266,7 @@ class Index extends Component
     {
         $sale = $this->ownedSales()->find($this->paymentSaleId);
         if (!$sale) {
-            session()->flash('error', 'Sale not found.');
+            session()->flash('error', __('Sale not found.'));
             return;
         }
 
@@ -280,7 +280,7 @@ class Index extends Component
         }
 
         if (!$hasValidPayment) {
-            session()->flash('error', 'Please add at least one valid payment.');
+            session()->flash('error', __('Please add at least one valid payment.'));
             return;
         }
 
@@ -334,10 +334,10 @@ class Index extends Component
                 $this->viewSale($sale->id);
             }
 
-            session()->flash('message', 'Payment added successfully!');
+            session()->flash('message', __('Payment added successfully!'));
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Error processing payment: ' . $e->getMessage());
+            session()->flash('error', __('Error processing payment: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -346,7 +346,7 @@ class Index extends Component
         $sale = $this->ownedSales()->find($id);
         if ($sale) {
             $sale->update(['payment_status' => 'paid', 'payment_date' => now()]);
-            session()->flash('message', 'Sale marked as paid.');
+            session()->flash('message', __('Sale marked as paid.'));
             $this->loadStats();
         }
     }
@@ -356,7 +356,7 @@ class Index extends Component
         $sale = $this->ownedSales()->find($id);
         if ($sale && $sale->sale_status !== 'canceled') {
             $sale->update(['sale_status' => 'canceled']);
-            session()->flash('message', 'Sale canceled successfully.');
+            session()->flash('message', __('Sale canceled successfully.'));
             $this->loadStats();
         }
     }

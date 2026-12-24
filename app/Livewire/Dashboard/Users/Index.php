@@ -58,7 +58,7 @@ class Index extends Component
         $user = User::findOrFail($id);
 
         if ($user->id === auth()->id()) {
-            session()->flash('error', 'You cannot deactivate your own account.');
+            session()->flash('error', __('You cannot deactivate your own account.'));
             return;
         }
 
@@ -66,7 +66,7 @@ class Index extends Component
             'status' => $user->isActive() ? User::STATUS_INACTIVE : User::STATUS_ACTIVE,
         ]);
 
-        session()->flash('success', "{$user->name} has been " . ($user->isActive() ? 'activated' : 'deactivated') . '.');
+        session()->flash('success', $user->isActive() ? __(':name has been activated.', ['name' => $user->name]) : __(':name has been deactivated.', ['name' => $user->name]));
     }
 
     public function openModal()
@@ -117,10 +117,10 @@ class Index extends Component
 
         if ($this->editMode) {
             User::find($this->userId)->update($data);
-            session()->flash('success', 'User updated successfully.');
+            session()->flash('success', __('User updated successfully.'));
         } else {
             User::create($data);
-            session()->flash('success', 'User created successfully.');
+            session()->flash('success', __('User created successfully.'));
         }
 
         $this->closeModal();
@@ -129,17 +129,17 @@ class Index extends Component
     public function delete($id)
     {
         if ($id === auth()->id()) {
-            session()->flash('error', 'You cannot delete your own account.');
+            session()->flash('error', __('You cannot delete your own account.'));
             return;
         }
 
         if (UserActivity::hasActivity($id)) {
-            session()->flash('error', 'This user has activity in the system and cannot be deleted. Deactivate them instead.');
+            session()->flash('error', __('This user has activity in the system and cannot be deleted. Deactivate them instead.'));
             return;
         }
 
         User::findOrFail($id)->delete();
-        session()->flash('success', 'User deleted successfully.');
+        session()->flash('success', __('User deleted successfully.'));
     }
 
     public function render()

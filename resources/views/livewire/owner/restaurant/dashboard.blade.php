@@ -292,9 +292,9 @@
             <div>
                 <h4 class="mb-1">
                     <i class="ti ti-dashboard me-2"></i>
-                    Restaurant Dashboard
+                    {{ __('Restaurant Dashboard') }}
                 </h4>
-                <p class="text-muted mb-0 small">Track your restaurant performance and insights</p>
+                <p class="text-muted mb-0 small">{{ __('Track your restaurant performance and insights') }}</p>
             </div>
             <div class="d-flex gap-2 align-items-center flex-wrap">
                 {{-- Business Selection --}}
@@ -317,9 +317,9 @@
 
                 {{-- Date Range --}}
                 <select wire:model.live="dateRange" class="form-select form-select-sm">
-                    <option value="today">Today</option>
-                    <option value="week">This Week</option>
-                    <option value="month">This Month</option>
+                    <option value="today">{{ __('Today') }}</option>
+                    <option value="week">{{ __('This Week') }}</option>
+                    <option value="month">{{ __('This Month') }}</option>
                 </select>
             </div>
         </div>
@@ -332,7 +332,7 @@
                 <i class="ti ti-cash"></i>
             </div>
             <div class="kpi-value">TZS {{ number_format($todayStats['total_revenue'] ?? 0, 0) }}</div>
-            <div class="kpi-label">Total Revenue</div>
+            <div class="kpi-label">{{ __('Total Revenue') }}</div>
         </div>
 
         <div class="kpi-card">
@@ -340,7 +340,7 @@
                 <i class="ti ti-shopping-cart"></i>
             </div>
             <div class="kpi-value">{{ $todayStats['total_orders'] ?? 0 }}</div>
-            <div class="kpi-label">Total Orders</div>
+            <div class="kpi-label">{{ __('Total Orders') }}</div>
         </div>
 
         <div class="kpi-card">
@@ -348,7 +348,7 @@
                 <i class="ti ti-chart-bar"></i>
             </div>
             <div class="kpi-value">TZS {{ number_format($todayStats['average_order_value'] ?? 0, 0) }}</div>
-            <div class="kpi-label">Average Order Value</div>
+            <div class="kpi-label">{{ __('Average Order Value') }}</div>
         </div>
 
         <div class="kpi-card">
@@ -356,7 +356,7 @@
                 <i class="ti ti-users"></i>
             </div>
             <div class="kpi-value">{{ $todayStats['total_covers'] ?? 0 }}</div>
-            <div class="kpi-label">Total Covers</div>
+            <div class="kpi-label">{{ __('Total Covers') }}</div>
         </div>
     </div>
 
@@ -364,7 +364,7 @@
     <div class="dashboard-card mb-4">
         <div class="card-header">
             <h5 class="card-title">
-                <i class="ti ti-link me-2"></i>Quick Actions
+                <i class="ti ti-link me-2"></i>{{ __('Quick Actions') }}
             </h5>
         </div>
         <div class="quick-links">
@@ -372,37 +372,37 @@
                 <div class="quick-link-icon">
                     <i class="ti ti-device-tablet"></i>
                 </div>
-                <div class="quick-link-text">Restaurant POS</div>
+                <div class="quick-link-text">{{ __('Restaurant POS') }}</div>
             </a>
             <a href="{{ route('owner.restaurant.kitchenscreen') }}" class="quick-link">
                 <div class="quick-link-icon">
                     <i class="ti ti-tools-kitchen-2"></i>
                 </div>
-                <div class="quick-link-text">Kitchen Display</div>
+                <div class="quick-link-text">{{ __('Kitchen Display') }}</div>
             </a>
             <a href="{{ route('owner.restaurant.settings') }}" class="quick-link">
                 <div class="quick-link-icon">
                     <i class="ti ti-settings"></i>
                 </div>
-                <div class="quick-link-text">Settings</div>
+                <div class="quick-link-text">{{ __('Settings') }}</div>
             </a>
             <a href="#" class="quick-link">
                 <div class="quick-link-icon">
                     <i class="ti ti-file-invoice"></i>
                 </div>
-                <div class="quick-link-text">Reports</div>
+                <div class="quick-link-text">{{ __('Reports') }}</div>
             </a>
             <a href="#" class="quick-link">
                 <div class="quick-link-icon">
                     <i class="ti ti-users"></i>
                 </div>
-                <div class="quick-link-text">Customers</div>
+                <div class="quick-link-text">{{ __('Customers') }}</div>
             </a>
             <a href="#" class="quick-link">
                 <div class="quick-link-icon">
                     <i class="ti ti-calendar"></i>
                 </div>
-                <div class="quick-link-text">Reservations</div>
+                <div class="quick-link-text">{{ __('Reservations') }}</div>
             </a>
         </div>
     </div>
@@ -413,7 +413,7 @@
         <div class="dashboard-card">
             <div class="card-header">
                 <h5 class="card-title">
-                    <i class="ti ti-flame me-2"></i>Top Selling Items
+                    <i class="ti ti-flame me-2"></i>{{ __('Top Selling Items') }}
                 </h5>
             </div>
             @if(!empty($topSellingItems))
@@ -423,7 +423,7 @@
                     <div class="top-item-info">
                         <div class="top-item-name">{{ $item['name'] }}</div>
                         <div class="top-item-quantity">
-                            <i class="ti ti-shopping-cart"></i> {{ $item['quantity'] }} sold
+                            <i class="ti ti-shopping-cart"></i> {{ __(':quantity sold', ['quantity' => $item['quantity']]) }}
                         </div>
                     </div>
                     <div class="top-item-revenue">
@@ -435,7 +435,7 @@
             @else
             <div class="empty-state">
                 <i class="ti ti-package"></i>
-                <div>No sales data available</div>
+                <div>{{ __('No sales data available') }}</div>
             </div>
             @endif
         </div>
@@ -444,25 +444,25 @@
         <div class="dashboard-card">
             <div class="card-header">
                 <h5 class="card-title">
-                    <i class="ti ti-chef-hat me-2"></i>Kitchen Performance
+                    <i class="ti ti-chef-hat me-2"></i>{{ __('Kitchen Performance') }}
                 </h5>
             </div>
             <div class="kitchen-stats-grid">
                 <div class="kitchen-stat">
                     <div class="kitchen-stat-value">{{ $kitchenStats['queued'] ?? 0 }}</div>
-                    <div class="kitchen-stat-label">Queued</div>
+                    <div class="kitchen-stat-label">{{ __('Queued') }}</div>
                 </div>
                 <div class="kitchen-stat">
                     <div class="kitchen-stat-value">{{ $kitchenStats['preparing'] ?? 0 }}</div>
-                    <div class="kitchen-stat-label">Preparing</div>
+                    <div class="kitchen-stat-label">{{ __('Preparing') }}</div>
                 </div>
                 <div class="kitchen-stat">
                     <div class="kitchen-stat-value">{{ $kitchenStats['ready'] ?? 0 }}</div>
-                    <div class="kitchen-stat-label">Ready</div>
+                    <div class="kitchen-stat-label">{{ __('Ready') }}</div>
                 </div>
                 <div class="kitchen-stat">
-                    <div class="kitchen-stat-value">{{ $kitchenStats['avg_turnaround'] ?? 0 }} min</div>
-                    <div class="kitchen-stat-label">Avg Turnaround</div>
+                    <div class="kitchen-stat-value">{{ __(':avg_turnaround min', ['avg_turnaround' => $kitchenStats['avg_turnaround'] ?? 0]) }}</div>
+                    <div class="kitchen-stat-label">{{ __('Avg Turnaround') }}</div>
                 </div>
             </div>
         </div>
@@ -472,7 +472,7 @@
     <div class="dashboard-card">
         <div class="card-header">
             <h5 class="card-title">
-                <i class="ti ti-clock-hour-4 me-2"></i>Recent Orders
+                <i class="ti ti-clock-hour-4 me-2"></i>{{ __('Recent Orders') }}
             </h5>
         </div>
         @if(!empty($recentOrders))
@@ -480,14 +480,14 @@
             <table class="data-table">
                 <thead>
                     <tr>
-                        <th>Order No</th>
-                        <th>Type</th>
-                        <th>Table</th>
-                        <th>Covers</th>
-                        <th>Waiter</th>
-                        <th>Total</th>
-                        <th>Status</th>
-                        <th>Time</th>
+                        <th>{{ __('Order No') }}</th>
+                        <th>{{ __('Type') }}</th>
+                        <th>{{ __('Table') }}</th>
+                        <th>{{ __('Covers') }}</th>
+                        <th>{{ __('Waiter') }}</th>
+                        <th>{{ __('Total') }}</th>
+                        <th>{{ __('Status') }}</th>
+                        <th>{{ __('Time') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -496,11 +496,11 @@
                         <td><strong>{{ $order['order_no'] }}</strong></td>
                         <td>
                             @if($order['order_type'] === 'dine_in')
-                                <i class="ti ti-armchair"></i> Dine In
+                                <i class="ti ti-armchair"></i> {{ __('Dine In') }}
                             @elseif($order['order_type'] === 'takeaway')
-                                <i class="ti ti-package"></i> Takeaway
+                                <i class="ti ti-package"></i> {{ __('Takeaway') }}
                             @else
-                                <i class="ti ti-truck-delivery"></i> Delivery
+                                <i class="ti ti-truck-delivery"></i> {{ __('Delivery') }}
                             @endif
                         </td>
                         <td>{{ $order['table'] }}</td>
@@ -509,7 +509,7 @@
                         <td><strong>TZS {{ number_format($order['total'], 0) }}</strong></td>
                         <td>
                             <span class="status-badge {{ $order['status'] }}">
-                                {{ ucfirst($order['status']) }}
+                                {{ __(ucfirst($order['status'])) }}
                             </span>
                         </td>
                         <td class="text-muted small">{{ $order['created_at'] }}</td>
@@ -521,7 +521,7 @@
         @else
         <div class="empty-state">
             <i class="ti ti-receipt"></i>
-            <div>No recent orders</div>
+            <div>{{ __('No recent orders') }}</div>
         </div>
         @endif
     </div>

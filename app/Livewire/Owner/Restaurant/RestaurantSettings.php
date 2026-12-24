@@ -228,7 +228,7 @@ class RestaurantSettings extends Component
         ]);
 
         if (!$this->selectedBusiness) {
-            session()->flash('error', 'Please select a business first.');
+            session()->flash('error', __('Please select a business first.'));
             return;
         }
 
@@ -244,7 +244,7 @@ class RestaurantSettings extends Component
                         'close_time' => $this->outletCloseTime,
                         'status' => $this->outletStatus,
                     ]);
-                    session()->flash('message', 'Outlet updated successfully.');
+                    session()->flash('message', __('Outlet updated successfully.'));
                 }
             } else {
                 // Create new
@@ -256,13 +256,13 @@ class RestaurantSettings extends Component
                     'close_time' => $this->outletCloseTime,
                     'status' => $this->outletStatus,
                 ]);
-                session()->flash('message', 'Outlet created successfully.');
+                session()->flash('message', __('Outlet created successfully.'));
             }
 
             $this->closeOutletModal();
             $this->loadOutlets();
         } catch (\Exception $e) {
-            session()->flash('error', 'Error saving outlet: ' . $e->getMessage());
+            session()->flash('error', __('Error saving outlet: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -274,7 +274,7 @@ class RestaurantSettings extends Component
                 'status' => $outlet->status === 'active' ? 'inactive' : 'active',
             ]);
             $this->loadOutlets();
-            session()->flash('message', 'Outlet status updated.');
+            session()->flash('message', __('Outlet status updated.'));
         }
     }
 
@@ -285,10 +285,10 @@ class RestaurantSettings extends Component
             if ($outlet) {
                 $outlet->delete();
                 $this->loadOutlets();
-                session()->flash('message', 'Outlet deleted successfully.');
+                session()->flash('message', __('Outlet deleted successfully.'));
             }
         } catch (\Exception $e) {
-            session()->flash('error', 'Cannot delete outlet. It may have associated data.');
+            session()->flash('error', __('Cannot delete outlet. It may have associated data.'));
         }
     }
 
@@ -309,7 +309,7 @@ class RestaurantSettings extends Component
     public function openTableModal()
     {
         if (!$this->selectedOutlet) {
-            session()->flash('error', 'Please select an outlet first.');
+            session()->flash('error', __('Please select an outlet first.'));
             return;
         }
         $this->resetTableForm();
@@ -354,7 +354,7 @@ class RestaurantSettings extends Component
         ]);
 
         if (!$this->selectedOutlet) {
-            session()->flash('error', 'Please select an outlet first.');
+            session()->flash('error', __('Please select an outlet first.'));
             return;
         }
 
@@ -370,7 +370,7 @@ class RestaurantSettings extends Component
                         'status' => $this->tableStatus,
                         'is_active' => $this->tableIsActive,
                     ]);
-                    session()->flash('message', 'Table updated successfully.');
+                    session()->flash('message', __('Table updated successfully.'));
                 }
             } else {
                 // Create new
@@ -382,13 +382,13 @@ class RestaurantSettings extends Component
                     'status' => $this->tableStatus,
                     'is_active' => $this->tableIsActive,
                 ]);
-                session()->flash('message', 'Table created successfully.');
+                session()->flash('message', __('Table created successfully.'));
             }
 
             $this->closeTableModal();
             $this->loadTables();
         } catch (\Exception $e) {
-            session()->flash('error', 'Error saving table: ' . $e->getMessage());
+            session()->flash('error', __('Error saving table: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -400,7 +400,7 @@ class RestaurantSettings extends Component
                 'is_active' => !$table->is_active,
             ]);
             $this->loadTables();
-            session()->flash('message', 'Table status updated.');
+            session()->flash('message', __('Table status updated.'));
         }
     }
 
@@ -411,10 +411,10 @@ class RestaurantSettings extends Component
             if ($table) {
                 $table->delete();
                 $this->loadTables();
-                session()->flash('message', 'Table deleted successfully.');
+                session()->flash('message', __('Table deleted successfully.'));
             }
         } catch (\Exception $e) {
-            session()->flash('error', 'Cannot delete table. It may be in use.');
+            session()->flash('error', __('Cannot delete table. It may be in use.'));
         }
     }
 
@@ -442,7 +442,7 @@ class RestaurantSettings extends Component
     public function openCategoryModal()
     {
         if (!$this->selectedOutlet) {
-            session()->flash('error', 'Please select an outlet first.');
+            session()->flash('error', __('Please select an outlet first.'));
             return;
         }
         $this->resetCategoryForm();
@@ -485,7 +485,7 @@ class RestaurantSettings extends Component
         ]);
 
         if (!$this->selectedOutlet) {
-            session()->flash('error', 'Please select an outlet first.');
+            session()->flash('error', __('Please select an outlet first.'));
             return;
         }
 
@@ -509,7 +509,7 @@ class RestaurantSettings extends Component
                         $updateData['image'] = $imagePath;
                     }
                     $category->update($updateData);
-                    session()->flash('message', 'Category updated successfully.');
+                    session()->flash('message', __('Category updated successfully.'));
                 }
             } else {
                 // Create new
@@ -521,13 +521,13 @@ class RestaurantSettings extends Component
                     'sort_order' => $this->categorySortOrder,
                     'status' => $this->categoryStatus,
                 ]);
-                session()->flash('message', 'Category created successfully.');
+                session()->flash('message', __('Category created successfully.'));
             }
 
             $this->closeCategoryModal();
             $this->loadCategories();
         } catch (\Exception $e) {
-            session()->flash('error', 'Error saving category: ' . $e->getMessage());
+            session()->flash('error', __('Error saving category: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -539,7 +539,7 @@ class RestaurantSettings extends Component
                 'status' => $category->status === 'active' ? 'inactive' : 'active',
             ]);
             $this->loadCategories();
-            session()->flash('message', 'Category status updated.');
+            session()->flash('message', __('Category status updated.'));
         }
     }
 
@@ -550,10 +550,10 @@ class RestaurantSettings extends Component
             if ($category) {
                 $category->delete();
                 $this->loadCategories();
-                session()->flash('message', 'Category deleted successfully.');
+                session()->flash('message', __('Category deleted successfully.'));
             }
         } catch (\Exception $e) {
-            session()->flash('error', 'Cannot delete category. It may have menu items.');
+            session()->flash('error', __('Cannot delete category. It may have menu items.'));
         }
     }
 
@@ -586,11 +586,11 @@ class RestaurantSettings extends Component
     public function openMenuItemModal()
     {
         if (!$this->selectedOutlet) {
-            session()->flash('error', 'Please select an outlet first.');
+            session()->flash('error', __('Please select an outlet first.'));
             return;
         }
         if (empty($this->availableCategories)) {
-            session()->flash('error', 'Please create at least one category first.');
+            session()->flash('error', __('Please create at least one category first.'));
             return;
         }
         $this->resetMenuItemForm();
@@ -653,7 +653,7 @@ class RestaurantSettings extends Component
         ]);
 
         if (!$this->selectedOutlet) {
-            session()->flash('error', 'Please select an outlet first.');
+            session()->flash('error', __('Please select an outlet first.'));
             return;
         }
 
@@ -691,7 +691,7 @@ class RestaurantSettings extends Component
                         $updateData['image'] = $imagePath;
                     }
                     $item->update($updateData);
-                    session()->flash('message', 'Menu item updated successfully.');
+                    session()->flash('message', __('Menu item updated successfully.'));
                 }
             } else {
                 // Create new
@@ -712,13 +712,13 @@ class RestaurantSettings extends Component
                     'status' => $this->menuItemStatus,
                     'printer_station' => $this->menuItemPrinterStation,
                 ]);
-                session()->flash('message', 'Menu item created successfully.');
+                session()->flash('message', __('Menu item created successfully.'));
             }
 
             $this->closeMenuItemModal();
             $this->loadMenuItems();
         } catch (\Exception $e) {
-            session()->flash('error', 'Error saving menu item: ' . $e->getMessage());
+            session()->flash('error', __('Error saving menu item: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -730,7 +730,7 @@ class RestaurantSettings extends Component
                 'is_available' => !$item->is_available,
             ]);
             $this->loadMenuItems();
-            session()->flash('message', 'Menu item availability updated.');
+            session()->flash('message', __('Menu item availability updated.'));
         }
     }
 
@@ -741,10 +741,10 @@ class RestaurantSettings extends Component
             if ($item) {
                 $item->delete();
                 $this->loadMenuItems();
-                session()->flash('message', 'Menu item deleted successfully.');
+                session()->flash('message', __('Menu item deleted successfully.'));
             }
         } catch (\Exception $e) {
-            session()->flash('error', 'Cannot delete menu item. It may be in use.');
+            session()->flash('error', __('Cannot delete menu item. It may be in use.'));
         }
     }
 

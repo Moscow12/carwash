@@ -50,7 +50,7 @@ class Index extends Component
     public function startCount(): void
     {
         if (! $this->ownerBusinesses->pluck('id')->contains($this->selectedBusiness)) {
-            session()->flash('error', 'Please select a business first.');
+            session()->flash('error', __('Please select a business first.'));
 
             return;
         }
@@ -70,13 +70,13 @@ class Index extends Component
             ->first();
 
         if (! $stock) {
-            session()->flash('error', 'Only draft stock counts can be deleted.');
+            session()->flash('error', __('Only draft stock counts can be deleted.'));
 
             return;
         }
 
         $stock->delete();
-        session()->flash('message', 'Draft stock count deleted.');
+        session()->flash('message', __('Draft stock count deleted.'));
     }
 
     public function render()

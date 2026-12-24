@@ -2,15 +2,15 @@
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h4 class="mb-1">User Roles & Permissions</h4>
-            <p class="text-muted mb-0">Manage user roles and access levels across your business</p>
+            <h4 class="mb-1">{{ __('User Roles & Permissions') }}</h4>
+            <p class="text-muted mb-0">{{ __('Manage user roles and access levels across your business') }}</p>
         </div>
         <div>
             <a href="{{ route('owner.people.roles') }}" class="btn btn-outline-primary me-2">
-                <i class="ti ti-shield-check me-1"></i> Manage Roles
+                <i class="ti ti-shield-check me-1"></i> {{ __('Manage Roles') }}
             </a>
             <button wire:click="openModal" class="btn btn-primary">
-                <i class="ti ti-plus me-1"></i> Assign Role
+                <i class="ti ti-plus me-1"></i> {{ __('Assign Role') }}
             </button>
         </div>
     </div>
@@ -41,9 +41,9 @@
                                 <i class="ti ti-user-shield fs-4"></i>
                             </span>
                         </div>
-                        <h6 class="mb-1">{{ $roleInfo['name'] }}</h6>
+                        <h6 class="mb-1">{{ __($roleInfo['name']) }}</h6>
                         <h3 class="mb-0 fw-bold">{{ $roleStats[$roleKey] ?? 0 }}</h3>
-                        <small class="text-muted">Active Users</small>
+                        <small class="text-muted">{{ __('Active Users') }}</small>
                     </div>
                 </div>
             </div>
@@ -53,7 +53,7 @@
     <!-- Available Roles Info -->
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-header bg-white">
-            <h5 class="mb-0"><i class="ti ti-info-circle me-2"></i>Available Roles</h5>
+            <h5 class="mb-0"><i class="ti ti-info-circle me-2"></i>{{ __('Available Roles') }}</h5>
         </div>
         <div class="card-body">
             <div class="row g-3">
@@ -66,8 +66,8 @@
                                 </span>
                             </div>
                             <div>
-                                <h6 class="mb-1">{{ $roleInfo['name'] }}</h6>
-                                <small class="text-muted">{{ $roleInfo['description'] }}</small>
+                                <h6 class="mb-1">{{ __($roleInfo['name']) }}</h6>
+                                <small class="text-muted">{{ __($roleInfo['description']) }}</small>
                             </div>
                         </div>
                     </div>
@@ -81,27 +81,27 @@
         <div class="card-body">
             <div class="row g-3 align-items-end">
                 <div class="col-md-3">
-                    <label class="form-label small">Business</label>
+                    <label class="form-label small">{{ __('Business') }}</label>
                     <x-forms.select2
                         name="selectedBusiness"
                         :options="collect($ownerBusinesses)"
                         wire:model.live="selectedBusiness"
-                        placeholder="Select Business"
+                        :placeholder="__('Select Business')"
                         wrapper="false"
                     />
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label small">Filter by Role</label>
+                    <label class="form-label small">{{ __('Filter by Role') }}</label>
                     <select wire:model.live="selectedRole" class="form-select">
-                        <option value="">All Roles</option>
+                        <option value="">{{ __('All Roles') }}</option>
                         @foreach($availableRoles as $roleKey => $roleInfo)
-                            <option value="{{ $roleKey }}">{{ $roleInfo['name'] }}</option>
+                            <option value="{{ $roleKey }}">{{ __($roleInfo['name']) }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label small">Search</label>
-                    <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="Search by user name or email...">
+                    <label class="form-label small">{{ __('Search') }}</label>
+                    <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="{{ __('Search by user name or email...') }}">
                 </div>
             </div>
         </div>
@@ -114,13 +114,13 @@
                 <table class="table table-hover mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th>User</th>
-                            <th>Role</th>
-                            <th>Scope</th>
-                            <th>Outlet</th>
-                            <th class="text-center">Status</th>
-                            <th>Assigned Date</th>
-                            <th class="text-center">Actions</th>
+                            <th>{{ __('User') }}</th>
+                            <th>{{ __('Role') }}</th>
+                            <th>{{ __('Scope') }}</th>
+                            <th>{{ __('Outlet') }}</th>
+                            <th class="text-center">{{ __('Status') }}</th>
+                            <th>{{ __('Assigned Date') }}</th>
+                            <th class="text-center">{{ __('Actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -132,7 +132,7 @@
                                             <span class="fw-bold">{{ strtoupper(substr($userRole->user->name ?? 'U', 0, 2)) }}</span>
                                         </div>
                                         <div>
-                                            <span class="fw-medium">{{ $userRole->user->name ?? 'Unknown' }}</span>
+                                            <span class="fw-medium">{{ $userRole->user->name ?? __('Unknown') }}</span>
                                             <br>
                                             <small class="text-muted">{{ $userRole->user->email ?? '' }}</small>
                                         </div>
@@ -141,17 +141,17 @@
                                 <td>
                                     <span class="badge bg-{{ $availableRoles[$userRole->role]['color'] ?? 'secondary' }} bg-opacity-10 text-{{ $availableRoles[$userRole->role]['color'] ?? 'secondary' }}">
                                         <i class="ti ti-shield-check me-1"></i>
-                                        {{ $availableRoles[$userRole->role]['name'] ?? ucfirst($userRole->role) }}
+                                        {{ isset($availableRoles[$userRole->role]) ? __($availableRoles[$userRole->role]['name']) : __(ucfirst($userRole->role)) }}
                                     </span>
                                 </td>
                                 <td>
                                     @if($userRole->outlet_id)
                                         <span class="badge bg-info bg-opacity-10 text-info">
-                                            <i class="ti ti-building-store me-1"></i>Outlet Level
+                                            <i class="ti ti-building-store me-1"></i>{{ __('Outlet Level') }}
                                         </span>
                                     @else
                                         <span class="badge bg-success bg-opacity-10 text-success">
-                                            <i class="ti ti-building me-1"></i>Business Level
+                                            <i class="ti ti-building me-1"></i>{{ __('Business Level') }}
                                         </span>
                                     @endif
                                 </td>
@@ -159,26 +159,26 @@
                                     @if($userRole->outlet)
                                         <span class="text-muted">{{ $userRole->outlet->name }}</span>
                                     @else
-                                        <span class="text-muted">All Outlets</span>
+                                        <span class="text-muted">{{ __('All Outlets') }}</span>
                                     @endif
                                 </td>
                                 <td class="text-center">
                                     <span class="badge bg-{{ $userRole->is_active ? 'success' : 'secondary' }}">
-                                        {{ $userRole->is_active ? 'Active' : 'Inactive' }}
+                                        {{ $userRole->is_active ? __('Active') : __('Inactive') }}
                                     </span>
                                 </td>
                                 <td>
-                                    <small class="text-muted">{{ $userRole->created_at->format('M d, Y') }}</small>
+                                    <small class="text-muted">{{ $userRole->created_at->translatedFormat('M d, Y') }}</small>
                                 </td>
                                 <td class="text-center">
                                     <div class="btn-group btn-group-sm">
-                                        <button wire:click="edit('{{ $userRole->id }}')" class="btn btn-outline-primary" title="Edit">
+                                        <button wire:click="edit('{{ $userRole->id }}')" class="btn btn-outline-primary" title="{{ __('Edit') }}">
                                             <i class="ti ti-edit"></i>
                                         </button>
-                                        <button wire:click="toggleStatus('{{ $userRole->id }}')" class="btn btn-outline-{{ $userRole->is_active ? 'warning' : 'success' }}" title="{{ $userRole->is_active ? 'Deactivate' : 'Activate' }}">
+                                        <button wire:click="toggleStatus('{{ $userRole->id }}')" class="btn btn-outline-{{ $userRole->is_active ? 'warning' : 'success' }}" title="{{ $userRole->is_active ? __('Deactivate') : __('Activate') }}">
                                             <i class="ti ti-{{ $userRole->is_active ? 'user-off' : 'user-check' }}"></i>
                                         </button>
-                                        <button wire:click="delete('{{ $userRole->id }}')" wire:confirm="Are you sure you want to remove this role assignment?" class="btn btn-outline-danger" title="Delete">
+                                        <button wire:click="delete('{{ $userRole->id }}')" wire:confirm="{{ __('Are you sure you want to remove this role assignment?') }}" class="btn btn-outline-danger" title="{{ __('Delete') }}">
                                             <i class="ti ti-trash"></i>
                                         </button>
                                     </div>
@@ -189,10 +189,10 @@
                                 <td colspan="7" class="text-center py-5">
                                     <div class="text-muted">
                                         <i class="ti ti-shield-off fs-1 d-block mb-2"></i>
-                                        No user roles assigned yet
+                                        {{ __('No user roles assigned yet') }}
                                         <br>
                                         <button wire:click="openModal" class="btn btn-primary btn-sm mt-2">
-                                            <i class="ti ti-plus me-1"></i> Assign Role
+                                            <i class="ti ti-plus me-1"></i> {{ __('Assign Role') }}
                                         </button>
                                     </div>
                                 </td>
@@ -217,16 +217,16 @@
                     <div class="modal-header">
                         <h5 class="modal-title">
                             <i class="ti ti-shield-check me-2"></i>
-                            {{ $editingId ? 'Edit User Role' : 'Assign Role to User' }}
+                            {{ $editingId ? __('Edit User Role') : __('Assign Role to User') }}
                         </h5>
                         <button type="button" class="btn-close" wire:click="closeModal"></button>
                     </div>
                     <div class="modal-body">
                         <div class="row g-3">
                             <div class="col-12">
-                                <label class="form-label">User <span class="text-danger">*</span></label>
+                                <label class="form-label">{{ __('User') }} <span class="text-danger">*</span></label>
                                 <select wire:model="user_id" class="form-select @error('user_id') is-invalid @enderror" @if($editingId) disabled @endif>
-                                    <option value="">Select User</option>
+                                    <option value="">{{ __('Select User') }}</option>
                                     @foreach($availableUsers as $userId => $userName)
                                         <option value="{{ $userId }}">{{ $userName }}</option>
                                     @endforeach
@@ -237,19 +237,19 @@
                                 @if(empty($availableUsers) && ! $editingId)
                                     <small class="text-muted d-block mt-1">
                                         <i class="ti ti-info-circle me-1"></i>
-                                        Only people who work at this business are listed.
-                                        <a href="{{ route('owner.people.Staffs') }}">Add a staff member with a login</a> first.
+                                        {{ __('Only people who work at this business are listed.') }}
+                                        <a href="{{ route('owner.people.Staffs') }}">{{ __('Add a staff member with a login') }}</a> {{ __('first.') }}
                                     </small>
                                 @else
-                                    <small class="text-muted d-block mt-1">Only people who work at this business are listed.</small>
+                                    <small class="text-muted d-block mt-1">{{ __('Only people who work at this business are listed.') }}</small>
                                 @endif
                             </div>
 
                             <div class="col-12">
-                                <label class="form-label">Role <span class="text-danger">*</span></label>
+                                <label class="form-label">{{ __('Role') }} <span class="text-danger">*</span></label>
                                 <select wire:model="role" class="form-select @error('role') is-invalid @enderror">
                                     @foreach($availableRoles as $roleKey => $roleInfo)
-                                        <option value="{{ $roleKey }}">{{ $roleInfo['name'] }} - {{ $roleInfo['description'] }}</option>
+                                        <option value="{{ $roleKey }}">{{ __($roleInfo['name']) }} - {{ __($roleInfo['description']) }}</option>
                                     @endforeach
                                 </select>
                                 @error('role')
@@ -258,7 +258,7 @@
                             </div>
 
                             <div class="col-12">
-                                <label class="form-label">Business <span class="text-danger">*</span></label>
+                                <label class="form-label">{{ __('Business') }} <span class="text-danger">*</span></label>
                                 <select wire:model="business_id" class="form-select @error('business_id') is-invalid @enderror" disabled>
                                     @foreach($ownerBusinesses as $busId => $busName)
                                         <option value="{{ $busId }}">{{ $busName }}</option>
@@ -270,14 +270,14 @@
                             </div>
 
                             <div class="col-12">
-                                <label class="form-label">Outlet (Optional)</label>
+                                <label class="form-label">{{ __('Outlet (Optional)') }}</label>
                                 <select wire:model="outlet_id" class="form-select @error('outlet_id') is-invalid @enderror">
-                                    <option value="">All Outlets (Business-wide access)</option>
+                                    <option value="">{{ __('All Outlets (Business-wide access)') }}</option>
                                     @foreach($availableOutlets as $outletId => $outletName)
                                         <option value="{{ $outletId }}">{{ $outletName }}</option>
                                     @endforeach
                                 </select>
-                                <small class="text-muted">Leave blank to grant access to all outlets in this business</small>
+                                <small class="text-muted">{{ __('Leave blank to grant access to all outlets in this business') }}</small>
                                 @error('outlet_id')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -287,17 +287,17 @@
                                 <div class="form-check form-switch">
                                     <input class="form-check-input" type="checkbox" wire:model="is_active" id="isActiveSwitch">
                                     <label class="form-check-label" for="isActiveSwitch">
-                                        Active
+                                        {{ __('Active') }}
                                     </label>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" wire:click="closeModal">Cancel</button>
+                        <button type="button" class="btn btn-secondary" wire:click="closeModal">{{ __('Cancel') }}</button>
                         <button type="button" class="btn btn-primary" wire:click="save">
                             <i class="ti ti-device-floppy me-1"></i>
-                            {{ $editingId ? 'Update' : 'Assign Role' }}
+                            {{ $editingId ? __('Update') : __('Assign Role') }}
                         </button>
                     </div>
                 </div>

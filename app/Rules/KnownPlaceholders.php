@@ -20,7 +20,7 @@ class KnownPlaceholders implements ValidationRule
         preg_match_all('/\{([^{}]*)\}/', (string) $value, $matches);
 
         if ($unknown = array_diff($matches[1], $this->allowed)) {
-            $fail('Unknown placeholder: {'.implode('}, {', $unknown).'}.');
+            $fail(__('Unknown placeholder: {:unknown}.', ['unknown' => implode('}, {', $unknown)]));
         }
     }
 }

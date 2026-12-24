@@ -78,10 +78,10 @@ class CCountries extends Component
 
         if ($this->editMode) {
             countries::find($this->countryId)->update($data);
-            session()->flash('success', 'Country updated successfully.');
+            session()->flash('success', __('Country updated successfully.'));
         } else {
             countries::create($data);
-            session()->flash('success', 'Country created successfully.');
+            session()->flash('success', __('Country created successfully.'));
         }
 
         $this->closeModal();
@@ -90,7 +90,7 @@ class CCountries extends Component
     public function delete($id)
     {
         countries::find($id)->delete();
-        session()->flash('success', 'Country deleted successfully.');
+        session()->flash('success', __('Country deleted successfully.'));
     }
 
     public function syncFromAPI()
@@ -147,15 +147,15 @@ class CCountries extends Component
                         }
                     }
 
-                    session()->flash('success', "API Sync completed! Created: {$created}, Updated: {$updated}");
+                    session()->flash('success', __('API Sync completed! Created: :created, Updated: :updated', ['created' => $created, 'updated' => $updated]));
                 } else {
-                    session()->flash('error', 'Invalid API response format.');
+                    session()->flash('error', __('Invalid API response format.'));
                 }
             } else {
-                session()->flash('error', 'Failed to fetch data from API.');
+                session()->flash('error', __('Failed to fetch data from API.'));
             }
         } catch (\Exception $e) {
-            session()->flash('error', 'Error: ' . $e->getMessage());
+            session()->flash('error', __('Error: :error', ['error' => $e->getMessage()]));
         }
     }
 

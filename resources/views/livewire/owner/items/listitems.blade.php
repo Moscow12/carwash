@@ -19,33 +19,33 @@
     {{-- Header --}}
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
-            <h4 class="mb-1">Items</h4>
-            <p class="text-muted mb-0">Your products and services, prices, margins and stock in one place</p>
+            <h4 class="mb-1">{{ __('Items') }}</h4>
+            <p class="text-muted mb-0">{{ __('Your products and services, prices, margins and stock in one place') }}</p>
         </div>
         <div class="d-flex flex-wrap gap-2 align-items-center">
             @if($businesses->count() > 1)
                 <div class="input-group" style="max-width: 260px;">
                     <span class="input-group-text"><i class="ti ti-building-store"></i></span>
-                    <select wire:model.live="selectedBusiness" class="form-select" aria-label="Business">
+                    <select wire:model.live="selectedBusiness" class="form-select" aria-label="{{ __('Business') }}">
                         @foreach($businesses as $business)
                             <option value="{{ $business->id }}" wire:key="business-option-{{ $business->id }}">{{ $business->name }}</option>
                         @endforeach
                     </select>
                 </div>
             @endif
-            <x-print.button :title="$activeTab === 'stock' ? 'Stock Report' : 'Items & Services'" :business="$selectedBusiness" all class="btn btn-outline-secondary" :meta="[
-                'Type' => $typeFilter === 'Service' ? 'Services' : ($typeFilter === 'product' ? 'Products' : 'All items'),
+            <x-print.button :title="$activeTab === 'stock' ? __('Stock Report') : __('Items & Services')" :business="$selectedBusiness" all class="btn btn-outline-secondary" :meta="[
+                'Type' => $typeFilter === 'Service' ? __('Services') : ($typeFilter === 'product' ? __('Products') : __('All items')),
                 'Category' => $categoryFilter ? ($categories->firstWhere('id', $categoryFilter)?->name) : null,
                 'Unit' => $unitFilter ? ($units->firstWhere('id', $unitFilter)?->name) : null,
                 'Status' => $statusFilter ? ucfirst($statusFilter) : null,
-                'Stock' => $stockFilter === 'out' ? 'Out of stock' : ($stockFilter === 'low' ? 'Low stock' : null),
+                'Stock' => $stockFilter === 'out' ? __('Out of stock') : ($stockFilter === 'low' ? __('Low stock') : null),
                 'Search' => $search,
             ]" />
-            <a href="{{ route('owner.uploaditems') }}" class="btn btn-outline-primary" title="Import from CSV">
-                <i class="ti ti-file-upload"></i><span class="d-none d-sm-inline ms-1">Import</span>
+            <a href="{{ route('owner.uploaditems') }}" class="btn btn-outline-primary" title="{{ __('Import from CSV') }}">
+                <i class="ti ti-file-upload"></i><span class="d-none d-sm-inline ms-1">{{ __('Import') }}</span>
             </a>
             <a href="{{ route('owner.itemregister') }}" class="btn btn-primary">
-                <i class="ti ti-plus me-1"></i> Add Item
+                <i class="ti ti-plus me-1"></i> {{ __('Add Item') }}
             </a>
         </div>
     </div>
@@ -68,10 +68,10 @@
     {{-- Summary cards double as quick filters --}}
     @php
         $statCards = [
-            ['filter' => '', 'label' => 'All Items', 'value' => $totalItems, 'icon' => 'ti-layout-grid', 'color' => 'primary', 'active' => $typeFilter === '' && $stockFilter === ''],
-            ['filter' => 'product', 'label' => 'Products', 'value' => $totalProducts, 'icon' => 'ti-package', 'color' => 'info', 'active' => $typeFilter === 'product' && $stockFilter === ''],
-            ['filter' => 'Service', 'label' => 'Services', 'value' => $totalServices, 'icon' => 'ti-tools', 'color' => 'success', 'active' => $typeFilter === 'Service'],
-            ['filter' => 'low', 'label' => 'Low / Out of Stock', 'value' => $lowStockCount, 'icon' => 'ti-alert-triangle', 'color' => $lowStockCount > 0 ? 'danger' : 'secondary', 'active' => $stockFilter === 'low'],
+            ['filter' => '', 'label' => __('All Items'), 'value' => $totalItems, 'icon' => 'ti-layout-grid', 'color' => 'primary', 'active' => $typeFilter === '' && $stockFilter === ''],
+            ['filter' => 'product', 'label' => __('Products'), 'value' => $totalProducts, 'icon' => 'ti-package', 'color' => 'info', 'active' => $typeFilter === 'product' && $stockFilter === ''],
+            ['filter' => 'Service', 'label' => __('Services'), 'value' => $totalServices, 'icon' => 'ti-tools', 'color' => 'success', 'active' => $typeFilter === 'Service'],
+            ['filter' => 'low', 'label' => __('Low / Out of Stock'), 'value' => $lowStockCount, 'icon' => 'ti-alert-triangle', 'color' => $lowStockCount > 0 ? 'danger' : 'secondary', 'active' => $stockFilter === 'low'],
         ];
     @endphp
     <div class="row g-3 mb-4">
@@ -82,7 +82,7 @@
                      wire:click="quickFilter('{{ $card['filter'] }}')"
                      wire:keydown.enter="quickFilter('{{ $card['filter'] }}')"
                      aria-pressed="{{ $card['active'] ? 'true' : 'false' }}"
-                     title="Show {{ strtolower($card['label']) }}">
+                     title="{{ __('Show') }} {{ strtolower($card['label']) }}">
                     <div class="card-body d-flex align-items-center gap-3">
                         <span class="stat-icon bg-{{ $card['color'] }}-subtle text-{{ $card['color'] }}"><i class="ti {{ $card['icon'] }} fs-4"></i></span>
                         <div class="min-w-0">
@@ -101,12 +101,12 @@
             <ul class="nav nav-pills gap-2">
                 <li class="nav-item">
                     <button wire:click="setTab('products')" class="nav-link {{ $activeTab === 'products' ? 'active' : '' }}">
-                        <i class="ti ti-list me-1"></i> All Items
+                        <i class="ti ti-list me-1"></i> {{ __('All Items') }}
                     </button>
                 </li>
                 <li class="nav-item">
                     <button wire:click="setTab('stock')" class="nav-link {{ $activeTab === 'stock' ? 'active' : '' }}">
-                        <i class="ti ti-chart-bar me-1"></i> Stock Report
+                        <i class="ti ti-chart-bar me-1"></i> {{ __('Stock Report') }}
                     </button>
                 </li>
             </ul>
@@ -118,44 +118,44 @@
                 <div class="col-12 col-lg-4">
                     <div class="input-group">
                         <span class="input-group-text bg-body"><i class="ti ti-search"></i></span>
-                        <input type="search" wire:model.live.debounce.300ms="search" class="form-control" placeholder="Search by name, SKU or barcode..." aria-label="Search items">
+                        <input type="search" wire:model.live.debounce.300ms="search" class="form-control" placeholder="{{ __('Search by name, SKU or barcode...') }}" aria-label="{{ __('Search items') }}">
                     </div>
                 </div>
                 <div class="col-12 col-sm-6 col-lg-auto">
-                    <div class="btn-group w-100" role="group" aria-label="Item type">
-                        <button type="button" wire:click="$set('typeFilter', '')" class="btn btn-sm {{ $typeFilter === '' ? 'btn-secondary' : 'btn-outline-secondary' }}">All</button>
-                        <button type="button" wire:click="$set('typeFilter', 'product')" class="btn btn-sm {{ $typeFilter === 'product' ? 'btn-secondary' : 'btn-outline-secondary' }}">Products</button>
-                        <button type="button" wire:click="$set('typeFilter', 'Service')" class="btn btn-sm {{ $typeFilter === 'Service' ? 'btn-secondary' : 'btn-outline-secondary' }}">Services</button>
+                    <div class="btn-group w-100" role="group" aria-label="{{ __('Item type') }}">
+                        <button type="button" wire:click="$set('typeFilter', '')" class="btn btn-sm {{ $typeFilter === '' ? 'btn-secondary' : 'btn-outline-secondary' }}">{{ __('All') }}</button>
+                        <button type="button" wire:click="$set('typeFilter', 'product')" class="btn btn-sm {{ $typeFilter === 'product' ? 'btn-secondary' : 'btn-outline-secondary' }}">{{ __('Products') }}</button>
+                        <button type="button" wire:click="$set('typeFilter', 'Service')" class="btn btn-sm {{ $typeFilter === 'Service' ? 'btn-secondary' : 'btn-outline-secondary' }}">{{ __('Services') }}</button>
                     </div>
                 </div>
                 <div class="col-6 col-sm-3 col-lg">
-                    <select wire:model.live="categoryFilter" class="form-select form-select-sm" aria-label="Category">
-                        <option value="">All categories</option>
+                    <select wire:model.live="categoryFilter" class="form-select form-select-sm" aria-label="{{ __('Category') }}">
+                        <option value="">{{ __('All categories') }}</option>
                         @foreach($categories as $category)
                             <option value="{{ $category->id }}" wire:key="category-option-{{ $category->id }}">{{ $category->name }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="col-6 col-sm-3 col-lg">
-                    <select wire:model.live="unitFilter" class="form-select form-select-sm" aria-label="Unit">
-                        <option value="">All units</option>
+                    <select wire:model.live="unitFilter" class="form-select form-select-sm" aria-label="{{ __('Unit') }}">
+                        <option value="">{{ __('All units') }}</option>
                         @foreach($units as $unit)
                             <option value="{{ $unit->id }}" wire:key="unit-option-{{ $unit->id }}">{{ $unit->name }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="col-6 col-sm-3 col-lg">
-                    <select wire:model.live="statusFilter" class="form-select form-select-sm" aria-label="Status">
-                        <option value="">Any status</option>
-                        <option value="active">Active</option>
-                        <option value="inactive">Inactive</option>
+                    <select wire:model.live="statusFilter" class="form-select form-select-sm" aria-label="{{ __('Status') }}">
+                        <option value="">{{ __('Any status') }}</option>
+                        <option value="active">{{ __('Active') }}</option>
+                        <option value="inactive">{{ __('Inactive') }}</option>
                     </select>
                 </div>
                 <div class="col-6 col-sm-3 col-lg">
-                    <select wire:model.live="stockFilter" class="form-select form-select-sm" aria-label="Stock level">
-                        <option value="">Any stock level</option>
-                        <option value="low">Low stock (&lt; {{ \App\Livewire\Owner\Items\Listitems::LOW_STOCK_THRESHOLD }})</option>
-                        <option value="out">Out of stock</option>
+                    <select wire:model.live="stockFilter" class="form-select form-select-sm" aria-label="{{ __('Stock level') }}">
+                        <option value="">{{ __('Any stock level') }}</option>
+                        <option value="low">{{ __('Low stock (<') }} {{ \App\Livewire\Owner\Items\Listitems::LOW_STOCK_THRESHOLD }})</option>
+                        <option value="out">{{ __('Out of stock') }}</option>
                     </select>
                 </div>
             </div>
@@ -163,30 +163,30 @@
             {{-- Active filter chips --}}
             @php
                 $activeFilters = array_filter([
-                    'search' => $search !== '' ? 'Search: "'.$search.'"' : null,
-                    'typeFilter' => $typeFilter !== '' ? ($typeFilter === 'Service' ? 'Services' : 'Products') : null,
-                    'categoryFilter' => $categoryFilter !== '' ? 'Category: '.($categories->firstWhere('id', $categoryFilter)?->name ?? '-') : null,
-                    'unitFilter' => $unitFilter !== '' ? 'Unit: '.($units->firstWhere('id', $unitFilter)?->name ?? '-') : null,
+                    'search' => $search !== '' ? (__('Search').': "').$search.'"' : null,
+                    'typeFilter' => $typeFilter !== '' ? ($typeFilter === 'Service' ? __('Services') : __('Products')) : null,
+                    'categoryFilter' => $categoryFilter !== '' ? (__('Category').': ').($categories->firstWhere('id', $categoryFilter)?->name ?? '-') : null,
+                    'unitFilter' => $unitFilter !== '' ? (__('Unit').': ').($units->firstWhere('id', $unitFilter)?->name ?? '-') : null,
                     'statusFilter' => $statusFilter !== '' ? ucfirst($statusFilter) : null,
-                    'stockFilter' => $stockFilter !== '' ? ($stockFilter === 'out' ? 'Out of stock' : 'Low stock') : null,
+                    'stockFilter' => $stockFilter !== '' ? ($stockFilter === 'out' ? __('Out of stock') : __('Low stock')) : null,
                 ]);
             @endphp
             @if(count($activeFilters) > 0)
                 <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
-                    <small class="text-muted">Filtered by:</small>
+                    <small class="text-muted">{{ __('Filtered by') }}:</small>
                     @foreach($activeFilters as $property => $label)
-                        <button type="button" wire:key="filter-chip-{{ $property }}" wire:click="$set('{{ $property }}', '')" class="btn btn-sm btn-light border filter-chip" title="Remove filter">
+                        <button type="button" wire:key="filter-chip-{{ $property }}" wire:click="$set('{{ $property }}', '')" class="btn btn-sm btn-light border filter-chip" title="{{ __('Remove filter') }}">
                             {{ $label }} <i class="ti ti-x ms-1"></i>
                         </button>
                     @endforeach
-                    <button type="button" wire:click="clearFilters" class="btn btn-sm btn-link text-decoration-none">Clear all</button>
+                    <button type="button" wire:click="clearFilters" class="btn btn-sm btn-link text-decoration-none">{{ __('Clear all') }}</button>
                 </div>
             @endif
         </div>
 
         <div class="card-body table-wrap" data-print-area>
             <div class="table-loading" wire:loading.flex wire:target="search,typeFilter,categoryFilter,unitFilter,statusFilter,stockFilter,sortTable,setTab,quickFilter,clearFilters,selectedBusiness,perPage,gotoPage,nextPage,previousPage">
-                <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>
+                <div class="spinner-border text-primary" role="status"><span class="visually-hidden">{{ __('Loading...') }}</span></div>
             </div>
 
             @if($activeTab === 'products')
@@ -195,13 +195,13 @@
                     <table class="table table-hover align-middle mb-0">
                         <thead>
                             <tr>
-                                <th style="width: 60px;">S/N</th>
-                                @include('livewire.owner.partials.sort-header', ['field' => 'name', 'label' => 'Item'])
-                                @include('livewire.owner.partials.sort-header', ['field' => 'cost_price', 'label' => 'Cost Price', 'class' => 'text-end d-none d-lg-table-cell'])
-                                @include('livewire.owner.partials.sort-header', ['field' => 'selling_price', 'label' => 'Selling Price', 'class' => 'text-end'])
-                                @include('livewire.owner.partials.sort-header', ['field' => 'profit_margin', 'label' => 'Profit Margin', 'class' => 'text-end'])
-                                <th class="text-end">Stock</th>
-                                <th class="text-end" style="width: 150px;">Actions</th>
+                                <th style="width: 60px;">{{ __('S/N') }}</th>
+                                @include('livewire.owner.partials.sort-header', ['field' => 'name', 'label' => __('Item')])
+                                @include('livewire.owner.partials.sort-header', ['field' => 'cost_price', 'label' => __('Cost Price'), 'class' => 'text-end d-none d-lg-table-cell'])
+                                @include('livewire.owner.partials.sort-header', ['field' => 'selling_price', 'label' => __('Selling Price'), 'class' => 'text-end'])
+                                @include('livewire.owner.partials.sort-header', ['field' => 'profit_margin', 'label' => __('Profit Margin'), 'class' => 'text-end'])
+                                <th class="text-end">{{ __('Stock') }}</th>
+                                <th class="text-end" style="width: 150px;">{{ __('Actions') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -226,10 +226,10 @@
                                                     <span class="badge bg-body-tertiary text-body-secondary border ms-1" title="SKU">SKU {{ $item->sku }}</span>
                                                 @endif
                                                 <div class="small text-muted">
-                                                    <span class="badge bg-{{ $isService ? 'success' : 'info' }}-subtle text-{{ $isService ? 'success' : 'info' }}-emphasis me-1">{{ $isService ? 'Service' : 'Product' }}</span>
-                                                    {{ $item->category?->name ?? 'Uncategorised' }}
+                                                    <span class="badge bg-{{ $isService ? 'success' : 'info' }}-subtle text-{{ $isService ? 'success' : 'info' }}-emphasis me-1">{{ $isService ? __('Service') : __('Product') }}</span>
+                                                    {{ $item->category?->name ?? __('Uncategorised') }}
                                                     @if($item->status === 'inactive')
-                                                        <span class="badge bg-secondary-subtle text-secondary-emphasis ms-1">Inactive</span>
+                                                        <span class="badge bg-secondary-subtle text-secondary-emphasis ms-1">{{ __('Inactive') }}</span>
                                                     @endif
                                                 </div>
                                             </div>
@@ -240,9 +240,9 @@
                                     @include('livewire.owner.items.partials.margin-cell', ['item' => $item])
                                     <td class="text-end">
                                         @if($isService)
-                                            <span class="text-muted small">N/A</span>
+                                            <span class="text-muted small">{{ __('N/A') }}</span>
                                         @elseif($stock <= 0)
-                                            <span class="badge bg-danger-subtle text-danger-emphasis">Out of stock</span>
+                                            <span class="badge bg-danger-subtle text-danger-emphasis">{{ __('Out of stock') }}</span>
                                         @else
                                             <span class="badge bg-{{ $stock < \App\Livewire\Owner\Items\Listitems::LOW_STOCK_THRESHOLD ? 'warning' : 'success' }}-subtle text-{{ $stock < \App\Livewire\Owner\Items\Listitems::LOW_STOCK_THRESHOLD ? 'warning' : 'success' }}-emphasis">
                                                 {{ rtrim(rtrim(number_format($stock, 2), '0'), '.') }} {{ $unitLabel }}
@@ -251,39 +251,39 @@
                                     </td>
                                     <td class="text-end">
                                         <div class="row-actions d-inline-flex gap-1">
-                                            <a href="{{ route('owner.items.edit', ['itemId' => $item->id]) }}" class="btn btn-sm btn-outline-primary" title="Edit {{ $item->name }}" aria-label="Edit {{ $item->name }}">
+                                            <a href="{{ route('owner.items.edit', ['itemId' => $item->id]) }}" class="btn btn-sm btn-outline-primary" title="{{ __('Edit') }} {{ $item->name }}" aria-label="{{ __('Edit') }} {{ $item->name }}">
                                                 <i class="ti ti-pencil"></i>
                                             </a>
                                             @unless($isService)
-                                                <button type="button" wire:click="openStockModal('{{ $item->id }}')" class="btn btn-sm btn-outline-success" title="Adjust stock" aria-label="Adjust stock for {{ $item->name }}">
+                                                <button type="button" wire:click="openStockModal('{{ $item->id }}')" class="btn btn-sm btn-outline-success" title="{{ __('Adjust stock') }}" aria-label="{{ __('Adjust stock for') }} {{ $item->name }}">
                                                     <i class="ti ti-packages"></i>
                                                 </button>
                                             @endunless
                                             <div class="dropdown">
-                                                <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="More actions" aria-label="More actions for {{ $item->name }}">
+                                                <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="{{ __('More actions') }}" aria-label="{{ __('More actions for') }} {{ $item->name }}">
                                                     <i class="ti ti-dots-vertical"></i>
                                                 </button>
                                                 <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                                                     <li>
                                                         <button class="dropdown-item" wire:click="viewItem('{{ $item->id }}')">
-                                                            <i class="ti ti-eye me-2"></i> View details
+                                                            <i class="ti ti-eye me-2"></i> {{ __('View details') }}
                                                         </button>
                                                     </li>
                                                     <li>
                                                         <a href="{{ route('owner.history', ['itemId' => $item->id]) }}" class="dropdown-item">
-                                                            <i class="ti ti-history me-2"></i> Item history
+                                                            <i class="ti ti-history me-2"></i> {{ __('Item history') }}
                                                         </a>
                                                     </li>
                                                     <li>
                                                         <button class="dropdown-item" wire:click="toggleStatus('{{ $item->id }}')">
                                                             <i class="ti ti-toggle-{{ $item->status === 'active' ? 'right' : 'left' }} me-2"></i>
-                                                            {{ $item->status === 'active' ? 'Deactivate' : 'Activate' }}
+                                                            {{ $item->status === 'active' ? __('Deactivate') : __('Activate') }}
                                                         </button>
                                                     </li>
                                                     <li><hr class="dropdown-divider"></li>
                                                     <li>
-                                                        <button class="dropdown-item text-danger" wire:click="delete('{{ $item->id }}')" wire:confirm="Delete {{ $item->name }}? This cannot be undone.">
-                                                            <i class="ti ti-trash me-2"></i> Delete
+                                                        <button class="dropdown-item text-danger" wire:click="delete('{{ $item->id }}')" wire:confirm="{{ __('Delete :item? This cannot be undone.', ['item' => $item->name]) }}">
+                                                            <i class="ti ti-trash me-2"></i> {{ __('Delete') }}
                                                         </button>
                                                     </li>
                                                 </ul>
@@ -307,12 +307,12 @@
                     <table class="table table-hover align-middle mb-0">
                         <thead>
                             <tr>
-                                <th style="width: 60px;">S/N</th>
-                                @include('livewire.owner.partials.sort-header', ['field' => 'name', 'label' => 'Item'])
-                                <th class="text-end">Current Stock</th>
-                                @include('livewire.owner.partials.sort-header', ['field' => 'stock_value_cost', 'label' => 'Stock Value (Cost)', 'class' => 'text-end'])
-                                @include('livewire.owner.partials.sort-header', ['field' => 'stock_value_sell', 'label' => 'Stock Value (Sell)', 'class' => 'text-end'])
-                                @include('livewire.owner.partials.sort-header', ['field' => 'profit_margin', 'label' => 'Profit Margin', 'class' => 'text-end'])
+                                <th style="width: 60px;">{{ __('S/N') }}</th>
+                                @include('livewire.owner.partials.sort-header', ['field' => 'name', 'label' => __('Item')])
+                                <th class="text-end">{{ __('Current Stock') }}</th>
+                                @include('livewire.owner.partials.sort-header', ['field' => 'stock_value_cost', 'label' => __('Stock Value (Cost)'), 'class' => 'text-end'])
+                                @include('livewire.owner.partials.sort-header', ['field' => 'stock_value_sell', 'label' => __('Stock Value (Sell)'), 'class' => 'text-end'])
+                                @include('livewire.owner.partials.sort-header', ['field' => 'profit_margin', 'label' => __('Profit Margin'), 'class' => 'text-end'])
                             </tr>
                         </thead>
                         <tbody>
@@ -327,32 +327,32 @@
                                     <td class="text-muted">{{ $items->firstItem() + $loop->index }}</td>
                                     <td>
                                         <div class="fw-semibold">{{ $item->name }} @if($item->sku)<span class="badge bg-body-tertiary text-body-secondary border ms-1" title="SKU">SKU {{ $item->sku }}</span>@endif</div>
-                                        <small class="text-muted">{{ $item->category?->name ?? 'Uncategorised' }} · {{ $item->unit?->name ?? '-' }}</small>
+                                        <small class="text-muted">{{ $item->category?->name ?? __('Uncategorised') }} · {{ $item->unit?->name ?? '-' }}</small>
                                     </td>
                                     <td class="text-end">
                                         @if($isService)
-                                            <span class="badge bg-secondary-subtle text-secondary-emphasis">Service</span>
+                                            <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ __('Service') }}</span>
                                         @else
                                             <div class="fw-semibold {{ $stock <= 0 ? 'text-danger' : '' }}">{{ number_format($stock, 2) }}</div>
                                             @if($stock <= 0)
-                                                <span class="badge bg-danger-subtle text-danger-emphasis">Out of stock</span>
+                                                <span class="badge bg-danger-subtle text-danger-emphasis">{{ __('Out of stock') }}</span>
                                             @elseif($stock < \App\Livewire\Owner\Items\Listitems::LOW_STOCK_THRESHOLD)
-                                                <span class="badge bg-warning-subtle text-warning-emphasis">Low stock</span>
+                                                <span class="badge bg-warning-subtle text-warning-emphasis">{{ __('Low stock') }}</span>
                                             @else
-                                                <span class="badge bg-success-subtle text-success-emphasis">In stock</span>
+                                                <span class="badge bg-success-subtle text-success-emphasis">{{ __('In stock') }}</span>
                                             @endif
                                         @endif
                                     </td>
                                     <td class="text-end">
                                         @if($isService)
-                                            <span class="text-muted small">N/A</span>
+                                            <span class="text-muted small">{{ __('N/A') }}</span>
                                         @else
                                             TZS {{ number_format($stockValueCost, 2) }}
                                         @endif
                                     </td>
                                     <td class="text-end fw-semibold">
                                         @if($isService)
-                                            <span class="text-muted small">N/A</span>
+                                            <span class="text-muted small">{{ __('N/A') }}</span>
                                         @else
                                             TZS {{ number_format($stockValueSell, 2) }}
                                         @endif
@@ -385,7 +385,7 @@
                                     }
                                 @endphp
                                 <tr>
-                                    <td colspan="3" class="text-end fw-bold">Total Stock Value:</td>
+                                    <td colspan="3" class="text-end fw-bold">{{ __('Total Stock Value') }}:</td>
                                     <td class="text-end fw-bold">TZS {{ number_format($totalStockValueCost, 2) }}</td>
                                     <td class="text-end fw-bold">TZS {{ number_format($totalStockValueSell, 2) }}</td>
                                     @include('livewire.owner.items.partials.margin-cell', [
@@ -406,13 +406,13 @@
         @if($items instanceof \Illuminate\Pagination\LengthAwarePaginator && $items->total() > 0)
             <div class="card-footer bg-transparent d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
                 <div class="d-flex align-items-center gap-2 text-muted small">
-                    <span>Show</span>
-                    <select wire:model.live="perPage" class="form-select form-select-sm" style="width: auto;" aria-label="Items per page">
+                    <span>{{ __('Show') }}</span>
+                    <select wire:model.live="perPage" class="form-select form-select-sm" style="width: auto;" aria-label="{{ __('Items per page') }}">
                         @foreach([10, 25, 50, 100] as $size)
                             <option value="{{ $size }}">{{ $size }}</option>
                         @endforeach
                     </select>
-                    <span>per page · {{ $items->firstItem() }}–{{ $items->lastItem() }} of {{ $items->total() }}</span>
+                    <span>{{ __('per page') }} · {{ __(':first_item–:last_item of :count', ['first_item' => $items->firstItem(), 'last_item' => $items->lastItem(), 'count' => $items->total()]) }}</span>
                 </div>
                 @if($items->hasPages())
                     {{ $items->links() }}
@@ -427,7 +427,7 @@
             <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
                 <div class="modal-content border-0 shadow">
                     <div class="modal-header border-0 pb-0">
-                        <h5 class="modal-title"><i class="ti ti-eye me-2"></i>Item Details</h5>
+                        <h5 class="modal-title"><i class="ti ti-eye me-2"></i>{{ __('Item Details') }}</h5>
                         <button type="button" class="btn-close" wire:click="closeViewModal"></button>
                     </div>
                     <div class="modal-body">
@@ -441,22 +441,22 @@
                             @endif
                             <div>
                                 <h5 class="mb-1">{{ $viewingItem->name }}</h5>
-                                <span class="badge bg-{{ $viewingItem->type === 'Service' ? 'success' : 'info' }}-subtle text-{{ $viewingItem->type === 'Service' ? 'success' : 'info' }}-emphasis">{{ $viewingItem->type === 'Service' ? 'Service' : 'Product' }}</span>
-                                <span class="badge bg-{{ $viewingItem->status === 'active' ? 'success' : 'secondary' }}">{{ ucfirst($viewingItem->status) }}</span>
+                                <span class="badge bg-{{ $viewingItem->type === 'Service' ? 'success' : 'info' }}-subtle text-{{ $viewingItem->type === 'Service' ? 'success' : 'info' }}-emphasis">{{ $viewingItem->type === 'Service' ? __('Service') : __('Product') }}</span>
+                                <span class="badge bg-{{ $viewingItem->status === 'active' ? 'success' : 'secondary' }}">{{ __(ucfirst($viewingItem->status)) }}</span>
                             </div>
                         </div>
 
                         <div class="row g-3 mb-3">
                             <div class="col-4">
-                                <div class="small text-muted">Cost</div>
+                                <div class="small text-muted">{{ __('Cost') }}</div>
                                 <div class="fw-semibold">TZS {{ number_format($viewingItem->cost_price, 2) }}</div>
                             </div>
                             <div class="col-4">
-                                <div class="small text-muted">Selling</div>
+                                <div class="small text-muted">{{ __('Selling') }}</div>
                                 <div class="fw-bold text-primary">TZS {{ number_format($viewingItem->selling_price, 2) }}</div>
                             </div>
                             <div class="col-4">
-                                <div class="small text-muted">Margin</div>
+                                <div class="small text-muted">{{ __('Margin') }}</div>
                                 <div class="fw-semibold">
                                     {{ $viewingItem->selling_price > 0 ? number_format(($viewingItem->selling_price - $viewingItem->cost_price) * 100 / $viewingItem->selling_price, 1).'%' : '-' }}
                                 </div>
@@ -466,17 +466,17 @@
                         <dl class="row mb-0 small">
                             <dt class="col-5 text-muted fw-normal">SKU</dt>
                             <dd class="col-7">{{ $viewingItem->sku ?? '-' }}</dd>
-                            <dt class="col-5 text-muted fw-normal">Barcode</dt>
+                            <dt class="col-5 text-muted fw-normal">{{ __('Barcode') }}</dt>
                             <dd class="col-7">{{ $viewingItem->barcode ?: '-' }}</dd>
-                            <dt class="col-5 text-muted fw-normal">Description</dt>
+                            <dt class="col-5 text-muted fw-normal">{{ __('Description') }}</dt>
                             <dd class="col-7">{{ $viewingItem->description ?: '-' }}</dd>
-                            <dt class="col-5 text-muted fw-normal">Category</dt>
+                            <dt class="col-5 text-muted fw-normal">{{ __('Category') }}</dt>
                             <dd class="col-7">{{ $viewingItem->category?->name ?? '-' }}</dd>
-                            <dt class="col-5 text-muted fw-normal">Unit</dt>
+                            <dt class="col-5 text-muted fw-normal">{{ __('Unit') }}</dt>
                             <dd class="col-7">{{ $viewingItem->unit?->name ?? '-' }}</dd>
-                            <dt class="col-5 text-muted fw-normal">Market Price</dt>
+                            <dt class="col-5 text-muted fw-normal">{{ __('Market Price') }}</dt>
                             <dd class="col-7">{{ $viewingItem->market_price ? 'TZS ' . number_format($viewingItem->market_price, 2) : '-' }}</dd>
-                            <dt class="col-5 text-muted fw-normal">Commission</dt>
+                            <dt class="col-5 text-muted fw-normal">{{ __('Commission') }}</dt>
                             <dd class="col-7 mb-0">
                                 @if($viewingItem->commission)
                                     {{ $viewingItem->commission_type === 'percentage' ? $viewingItem->commission . '%' : 'TZS ' . number_format($viewingItem->commission, 2) }}
@@ -487,9 +487,9 @@
                         </dl>
                     </div>
                     <div class="modal-footer border-0">
-                        <button type="button" class="btn btn-light" wire:click="closeViewModal">Close</button>
+                        <button type="button" class="btn btn-light" wire:click="closeViewModal">{{ __('Close') }}</button>
                         <a href="{{ route('owner.items.edit', ['itemId' => $viewingItem->id]) }}" class="btn btn-primary">
-                            <i class="ti ti-pencil me-1"></i> Edit
+                            <i class="ti ti-pencil me-1"></i> {{ __('Edit') }}
                         </a>
                     </div>
                 </div>
@@ -508,22 +508,22 @@
                 <div class="modal-content border-0 shadow"
                      x-data="{ type: @entangle('stockType'), qty: @entangle('stockQuantity'), current: {{ $currentStock }} }">
                     <div class="modal-header border-0 pb-0">
-                        <h5 class="modal-title"><i class="ti ti-packages me-2"></i>Adjust Stock</h5>
+                        <h5 class="modal-title"><i class="ti ti-packages me-2"></i>{{ __('Adjust Stock') }}</h5>
                         <button type="button" class="btn-close" wire:click="closeStockModal"></button>
                     </div>
                     <div class="modal-body">
                         <div class="fw-semibold mb-3">{{ $stockItem->name }}</div>
 
-                        <div class="btn-group w-100 mb-3" role="group" aria-label="Stock movement">
+                        <div class="btn-group w-100 mb-3" role="group" aria-label="{{ __('Stock movement') }}">
                             <button type="button" class="btn" :class="type === 'in' ? 'btn-success' : 'btn-outline-success'" @click="type = 'in'">
-                                <i class="ti ti-plus me-1"></i> Stock In
+                                <i class="ti ti-plus me-1"></i> {{ __('Stock In') }}
                             </button>
                             <button type="button" class="btn" :class="type === 'out' ? 'btn-danger' : 'btn-outline-danger'" @click="type = 'out'">
-                                <i class="ti ti-minus me-1"></i> Stock Out
+                                <i class="ti ti-minus me-1"></i> {{ __('Stock Out') }}
                             </button>
                         </div>
 
-                        <label class="form-label">Quantity <span class="text-danger">*</span></label>
+                        <label class="form-label">{{ __('Quantity') }} <span class="text-danger">*</span></label>
                         <div class="input-group input-group-lg mb-1">
                             <input type="number" x-model.number="qty" x-init="$nextTick(() => $el.select())" wire:keydown.enter="saveStock"
                                    class="form-control @error('stockQuantity') is-invalid @enderror" placeholder="0" step="0.01" min="0" inputmode="decimal">
@@ -535,27 +535,27 @@
 
                         <div class="d-flex justify-content-between align-items-center bg-body-tertiary rounded-3 p-3 mt-3">
                             <div class="text-center">
-                                <div class="small text-muted">Current</div>
+                                <div class="small text-muted">{{ __('Current') }}</div>
                                 <div class="fw-semibold">{{ rtrim(rtrim(number_format($currentStock, 2), '0'), '.') }}</div>
                             </div>
                             <i class="ti ti-arrow-right text-muted"></i>
                             <div class="text-center">
-                                <div class="small text-muted">After</div>
+                                <div class="small text-muted">{{ __('After') }}</div>
                                 <div class="fw-bold"
                                      x-text="(current + (type === 'in' ? 1 : -1) * (Number(qty) || 0)).toLocaleString(undefined, { maximumFractionDigits: 2 })"
                                      :class="(current + (type === 'in' ? 1 : -1) * (Number(qty) || 0)) < 0 ? 'text-danger' : 'text-success'"></div>
                             </div>
                         </div>
                         <small class="text-danger d-block mt-2" x-show="type === 'out' && (Number(qty) || 0) > current" x-cloak>
-                            <i class="ti ti-alert-circle me-1"></i> You can't remove more than the current stock.
+                            <i class="ti ti-alert-circle me-1"></i> {{ __('You can\'t remove more than the current stock.') }}
                         </small>
                     </div>
                     <div class="modal-footer border-0">
-                        <button type="button" class="btn btn-light" wire:click="closeStockModal">Cancel</button>
+                        <button type="button" class="btn btn-light" wire:click="closeStockModal">{{ __('Cancel') }}</button>
                         <button type="button" class="btn btn-primary" wire:click="saveStock" wire:loading.attr="disabled" wire:target="saveStock"
                                 :disabled="type === 'out' && (Number(qty) || 0) > current">
-                            <span wire:loading.remove wire:target="saveStock"><i class="ti ti-device-floppy me-1"></i> Save</span>
-                            <span wire:loading wire:target="saveStock"><span class="spinner-border spinner-border-sm me-1"></span> Saving...</span>
+                            <span wire:loading.remove wire:target="saveStock"><i class="ti ti-device-floppy me-1"></i> {{ __('Save') }}</span>
+                            <span wire:loading wire:target="saveStock"><span class="spinner-border spinner-border-sm me-1"></span> {{ __('Saving...') }}</span>
                         </button>
                     </div>
                 </div>

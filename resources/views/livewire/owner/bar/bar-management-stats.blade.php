@@ -6,7 +6,7 @@
             <div class="card-body text-white">
                 <div class="d-flex justify-content-between align-items-start mb-3">
                     <div>
-                        <p class="mb-1 opacity-75" style="font-size: 0.875rem;">Revenue Today</p>
+                        <p class="mb-1 opacity-75" style="font-size: 0.875rem;">{{ __('Revenue Today') }}</p>
                         <h3 class="mb-0 fw-bold">TSh {{ number_format($stats['revenue_today'], 0) }}</h3>
                     </div>
                     <div class="bg-white bg-opacity-25 rounded p-2">
@@ -17,7 +17,7 @@
                     <div class="d-flex align-items-center">
                         <i class="ti ti-{{ $stats['revenue_growth'] > 0 ? 'arrow-up' : 'arrow-down' }} me-1"></i>
                         <small class="opacity-90">
-                            {{ number_format(abs($stats['revenue_growth']), 1) }}% vs yesterday
+                            {{ __(':revenue_growth% vs yesterday', ['revenue_growth' => number_format(abs($stats['revenue_growth']), 1)]) }}
                         </small>
                     </div>
                 @endif
@@ -31,7 +31,7 @@
             <div class="card-body text-white">
                 <div class="d-flex justify-content-between align-items-start mb-3">
                     <div>
-                        <p class="mb-1 opacity-75" style="font-size: 0.875rem;">Orders Today</p>
+                        <p class="mb-1 opacity-75" style="font-size: 0.875rem;">{{ __('Orders Today') }}</p>
                         <h3 class="mb-0 fw-bold">{{ $stats['orders_today'] }}</h3>
                     </div>
                     <div class="bg-white bg-opacity-25 rounded p-2">
@@ -39,7 +39,7 @@
                     </div>
                 </div>
                 <small class="opacity-90">
-                    Avg: TSh {{ number_format($stats['avg_order_value'], 0) }}
+                    {{ __('Avg: TSh') }} {{ number_format($stats['avg_order_value'], 0) }}
                 </small>
             </div>
         </div>
@@ -51,7 +51,7 @@
             <div class="card-body text-white">
                 <div class="d-flex justify-content-between align-items-start mb-3">
                     <div>
-                        <p class="mb-1 opacity-75" style="font-size: 0.875rem;">Open Tabs</p>
+                        <p class="mb-1 opacity-75" style="font-size: 0.875rem;">{{ __('Open Tabs') }}</p>
                         <h3 class="mb-0 fw-bold">{{ $stats['open_tabs'] }}</h3>
                     </div>
                     <div class="bg-white bg-opacity-25 rounded p-2">
@@ -59,7 +59,7 @@
                     </div>
                 </div>
                 <small class="opacity-90">
-                    Balance: TSh {{ number_format($stats['total_tab_balance'], 0) }}
+                    {{ __('Balance: TSh') }} {{ number_format($stats['total_tab_balance'], 0) }}
                 </small>
             </div>
         </div>
@@ -71,8 +71,8 @@
             <div class="card-body text-white">
                 <div class="d-flex justify-content-between align-items-start mb-3">
                     <div>
-                        <p class="mb-1 opacity-75" style="font-size: 0.875rem;">POS Session</p>
-                        <h3 class="mb-0 fw-bold">{{ $stats['session_open'] ? 'Active' : 'Closed' }}</h3>
+                        <p class="mb-1 opacity-75" style="font-size: 0.875rem;">{{ __('POS Session') }}</p>
+                        <h3 class="mb-0 fw-bold">{{ $stats['session_open'] ? __('Active') : __('Closed') }}</h3>
                     </div>
                     <div class="bg-white bg-opacity-25 rounded p-2">
                         <i class="ti ti-{{ $stats['session_open'] ? 'lock-open' : 'lock' }}" style="font-size: 1.5rem;"></i>
@@ -80,10 +80,10 @@
                 </div>
                 @if($stats['session_open'] && $stats['active_session'])
                     <small class="opacity-90">
-                        Opened: {{ $stats['active_session']->opened_at->diffForHumans() }}
+                        {{ __('Opened') }}: {{ $stats['active_session']->opened_at->diffForHumans() }}
                     </small>
                 @else
-                    <small class="opacity-90">No active session</small>
+                    <small class="opacity-90">{{ __('No active session') }}</small>
                 @endif
             </div>
         </div>
@@ -97,7 +97,7 @@
         <div class="card shadow-sm border-0">
             <div class="card-body text-center">
                 <i class="ti ti-calendar-week text-primary mb-2" style="font-size: 2rem;"></i>
-                <h6 class="text-muted mb-1 small">Week Revenue</h6>
+                <h6 class="text-muted mb-1 small">{{ __('Week Revenue') }}</h6>
                 <h5 class="mb-0">TSh {{ number_format($stats['revenue_week'] / 1000, 0) }}K</h5>
             </div>
         </div>
@@ -108,7 +108,7 @@
         <div class="card shadow-sm border-0">
             <div class="card-body text-center">
                 <i class="ti ti-calendar-month text-success mb-2" style="font-size: 2rem;"></i>
-                <h6 class="text-muted mb-1 small">Month Revenue</h6>
+                <h6 class="text-muted mb-1 small">{{ __('Month Revenue') }}</h6>
                 <h5 class="mb-0">TSh {{ number_format($stats['revenue_month'] / 1000, 0) }}K</h5>
             </div>
         </div>
@@ -119,7 +119,7 @@
         <div class="card shadow-sm border-0">
             <div class="card-body text-center">
                 <i class="ti ti-package text-info mb-2" style="font-size: 2rem;"></i>
-                <h6 class="text-muted mb-1 small">Week Orders</h6>
+                <h6 class="text-muted mb-1 small">{{ __('Week Orders') }}</h6>
                 <h5 class="mb-0">{{ $stats['orders_week'] }}</h5>
             </div>
         </div>
@@ -130,7 +130,7 @@
         <div class="card shadow-sm border-0">
             <div class="card-body text-center">
                 <i class="ti ti-packages text-warning mb-2" style="font-size: 2rem;"></i>
-                <h6 class="text-muted mb-1 small">Month Orders</h6>
+                <h6 class="text-muted mb-1 small">{{ __('Month Orders') }}</h6>
                 <h5 class="mb-0">{{ $stats['orders_month'] }}</h5>
             </div>
         </div>
@@ -141,7 +141,7 @@
         <div class="card shadow-sm border-0">
             <div class="card-body text-center">
                 <i class="ti ti-clock-hour-3 text-danger mb-2" style="font-size: 2rem;"></i>
-                <h6 class="text-muted mb-1 small">Happy Hours</h6>
+                <h6 class="text-muted mb-1 small">{{ __('Happy Hours') }}</h6>
                 <h5 class="mb-0">{{ $stats['active_happy_hours'] }}</h5>
             </div>
         </div>
@@ -152,7 +152,7 @@
         <div class="card shadow-sm border-0">
             <div class="card-body text-center">
                 <i class="ti ti-file-invoice text-secondary mb-2" style="font-size: 2rem;"></i>
-                <h6 class="text-muted mb-1 small">Tabs Today</h6>
+                <h6 class="text-muted mb-1 small">{{ __('Tabs Today') }}</h6>
                 <h5 class="mb-0">{{ $stats['tabs_today'] }}</h5>
             </div>
         </div>
@@ -163,7 +163,7 @@
 @if($stats['top_items']->count() > 0)
     <div class="card shadow-sm mb-4">
         <div class="card-header bg-transparent">
-            <h5 class="mb-0"><i class="ti ti-trophy me-2 text-warning"></i>Top Selling Items Today</h5>
+            <h5 class="mb-0"><i class="ti ti-trophy me-2 text-warning"></i>{{ __('Top Selling Items Today') }}</h5>
         </div>
         <div class="card-body">
             <div class="table-responsive">
@@ -171,10 +171,10 @@
                     <thead>
                         <tr>
                             <th>#</th>
-                            <th>Item Name</th>
-                            <th class="text-center">Qty Sold</th>
-                            <th class="text-end">Total Sales</th>
-                            <th style="width: 200px;">Popularity</th>
+                            <th>{{ __('Item Name') }}</th>
+                            <th class="text-center">{{ __('Qty Sold') }}</th>
+                            <th class="text-end">{{ __('Total Sales') }}</th>
+                            <th style="width: 200px;">{{ __('Popularity') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -192,7 +192,7 @@
                                     @endif
                                 </td>
                                 <td>
-                                    <strong>{{ $item->menuItem->name ?? 'N/A' }}</strong>
+                                    <strong>{{ $item->menuItem->name ?? __('N/A') }}</strong>
                                 </td>
                                 <td class="text-center">
                                     <span class="badge bg-primary">{{ $item->total_qty }}</span>

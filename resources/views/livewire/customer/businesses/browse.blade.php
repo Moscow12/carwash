@@ -1,6 +1,6 @@
 <div>
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3 class="mb-0">Browse Carwashes</h3>
+        <h3 class="mb-0">{{ __('Browse Carwashes') }}</h3>
     </div>
 
     <!-- Filters -->
@@ -8,14 +8,14 @@
         <div class="card-body">
             <div class="row g-3">
                 <div class="col-md-6">
-                    <input type="text" wire:model.live="search" class="form-control" placeholder="Search carwashes...">
+                    <input type="text" wire:model.live="search" class="form-control" placeholder="{{ __('Search carwashes...') }}">
                 </div>
                 <div class="col-md-6">
                     <x-forms.select2
                         name="selectedRegion"
                         :options="$regions"
                         wire:model.live="selectedRegion"
-                        placeholder="All Regions"
+                        :placeholder="__('All Regions')"
                         wrapper="false"
                     />
                 </div>
@@ -51,7 +51,7 @@
                     </p>
                     @endif
                     <a href="{{ route('customer.business.details', $business->id) }}" class="btn btn-primary btn-sm w-100">
-                        View Services
+                        {{ __('View Services') }}
                     </a>
                 </div>
             </div>
@@ -61,8 +61,8 @@
             <div class="card border-0 shadow-sm">
                 <div class="card-body text-center py-5">
                     <i class="ti ti-car-garage fs-1 text-muted mb-3"></i>
-                    <h5>No carwashes found</h5>
-                    <p class="text-muted">Try adjusting your search filters</p>
+                    <h5>{{ __('No carwashes found') }}</h5>
+                    <p class="text-muted">{{ __('Try adjusting your search filters') }}</p>
                 </div>
             </div>
         </div>

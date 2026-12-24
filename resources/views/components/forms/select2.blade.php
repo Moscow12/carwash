@@ -39,7 +39,7 @@
     })->all();
 
     // Default placeholder
-    $defaultPlaceholder = $placeholder ?? ($label ? "Select {$label}" : "Select an option");
+    $defaultPlaceholder = $placeholder ?? ($label ? __('Select :label', ['label' => $label]) : __('Select an option'));
 @endphp
 
 @if($wrapper)

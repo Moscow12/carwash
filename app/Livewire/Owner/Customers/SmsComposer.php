@@ -84,7 +84,8 @@ class SmsComposer extends Component
     public function usePreset(string $preset): void
     {
         $this->preset = array_key_exists($preset, self::PRESETS) ? $preset : 'custom';
-        $this->message = self::PRESETS[$this->preset]['text'];
+        $text = self::PRESETS[$this->preset]['text'];
+        $this->message = $text === '' ? '' : __($text);
         $this->resetValidation();
     }
 
@@ -145,13 +146,13 @@ class SmsComposer extends Component
 
         $this->validate(
             ['message' => ['required', 'string', 'max:480', new KnownPlaceholders(self::PLACEHOLDERS)]],
-            ['message.required' => 'Write a message first.'],
+            ['message.required' => __('Write a message first.')],
         );
 
         $plan = $this->plan();
 
         if ($plan['recipients']->isEmpty()) {
-            $this->addError('message', 'None of the chosen customers can receive this message.');
+            $this->addError('message', __('None of the chosen customers can receive this message.'));
 
             return;
         }

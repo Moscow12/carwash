@@ -78,10 +78,10 @@ class Streets extends Component
 
         if ($this->editMode) {
             street::find($this->streetId)->update($data);
-            session()->flash('success', 'Street updated successfully.');
+            session()->flash('success', __('Street updated successfully.'));
         } else {
             street::create($data);
-            session()->flash('success', 'Street created successfully.');
+            session()->flash('success', __('Street created successfully.'));
         }
 
         $this->closeModal();
@@ -90,7 +90,7 @@ class Streets extends Component
     public function delete($id)
     {
         street::find($id)->delete();
-        session()->flash('success', 'Street deleted successfully.');
+        session()->flash('success', __('Street deleted successfully.'));
     }
 
     public function render()

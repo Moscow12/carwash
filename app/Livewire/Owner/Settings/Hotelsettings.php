@@ -131,16 +131,16 @@ class Hotelsettings extends Component
     public function saveSettings()
     {
         if (!$this->selectedBusiness) {
-            session()->flash('error', 'Please select a hotel first.');
+            session()->flash('error', __('Please select a hotel first.'));
             return;
         }
 
         try {
             // TODO: Save settings to database when hotel settings model is created
 
-            session()->flash('message', 'Hotel settings saved successfully!');
+            session()->flash('message', __('Hotel settings saved successfully!'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Error saving settings: ' . $e->getMessage());
+            session()->flash('error', __('Error saving settings: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -159,7 +159,7 @@ class Hotelsettings extends Component
         $this->enable_night_audit = true;
         $this->lost_found_retention_days = 90;
 
-        session()->flash('message', 'Settings reset to defaults. Click Save to apply.');
+        session()->flash('message', __('Settings reset to defaults. Click Save to apply.'));
     }
 
     public function render()

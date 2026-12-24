@@ -82,10 +82,10 @@ class Units extends Component
         if ($this->editMode && $this->unitId) {
             $unit = unit::findOrFail($this->unitId);
             $unit->update($data);
-            session()->flash('success', 'Unit updated successfully!');
+            session()->flash('success', __('Unit updated successfully!'));
         } else {
             unit::create($data);
-            session()->flash('success', 'Unit created successfully!');
+            session()->flash('success', __('Unit created successfully!'));
         }
 
         $this->closeModal();
@@ -109,7 +109,7 @@ class Units extends Component
             $unit = unit::find($this->unitId);
             if ($unit) {
                 $unit->delete();
-                session()->flash('success', 'Unit deleted successfully!');
+                session()->flash('success', __('Unit deleted successfully!'));
             }
         }
         $this->closeDeleteModal();
@@ -121,7 +121,7 @@ class Units extends Component
         $unit->update([
             'status' => $unit->status === 'active' ? 'inactive' : 'active'
         ]);
-        session()->flash('success', 'Unit status updated!');
+        session()->flash('success', __('Unit status updated!'));
     }
 
     public function render()

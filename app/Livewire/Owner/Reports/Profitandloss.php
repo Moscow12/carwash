@@ -379,7 +379,7 @@ class Profitandloss extends Component
                 $totalSales = (float) ($record->total_sales ?? 0);
                 $cogs = $totalQuantity * $costPrice;
                 return [
-                    'name' => $record->item->name ?? 'Unknown',
+                    'name' => $record->item->name ?? __('Unknown'),
                     'code' => $record->item->barcode ?? '-',
                     'total_sales' => $totalSales,
                     'gross_profit' => $totalSales - $cogs,
@@ -414,7 +414,7 @@ class Profitandloss extends Component
                 $cogs = $totalQuantity * $avgCostPrice;
 
                 return [
-                    'name' => $category->name ?? 'Uncategorized',
+                    'name' => $category->name ?? __('Uncategorized'),
                     'total_sales' => $totalSales,
                     'gross_profit' => $totalSales - $cogs,
                 ];
@@ -486,7 +486,7 @@ class Profitandloss extends Component
 
                 return [
                     'date' => $date->format('Y-m-d'),
-                    'formatted_date' => $date->format('M d, Y'),
+                    'formatted_date' => $date->translatedFormat('M d, Y'),
                     'total_sales' => $totalSales,
                     'gross_profit' => $totalSales - $cogs,
                 ];
@@ -534,19 +534,19 @@ class Profitandloss extends Component
     public function getDateFilterLabelProperty()
     {
         return match ($this->date_filter) {
-            'today' => 'Today',
-            'yesterday' => 'Yesterday',
-            'last_7_days' => 'Last 7 Days',
-            'last_30_days' => 'Last 30 Days',
-            'this_month' => 'This Month',
-            'last_month' => 'Last Month',
-            'this_month_last_year' => 'This month last year',
-            'this_year' => 'This Year',
-            'last_year' => 'Last Year',
-            'current_fy' => 'Current financial year',
-            'last_fy' => 'Last financial year',
-            'custom' => 'Custom Range',
-            default => 'This Year',
+            'today' => __('Today'),
+            'yesterday' => __('Yesterday'),
+            'last_7_days' => __('Last 7 Days'),
+            'last_30_days' => __('Last 30 Days'),
+            'this_month' => __('This Month'),
+            'last_month' => __('Last Month'),
+            'this_month_last_year' => __('This month last year'),
+            'this_year' => __('This Year'),
+            'last_year' => __('Last Year'),
+            'current_fy' => __('Current financial year'),
+            'last_fy' => __('Last financial year'),
+            'custom' => __('Custom Range'),
+            default => __('This Year'),
         };
     }
 

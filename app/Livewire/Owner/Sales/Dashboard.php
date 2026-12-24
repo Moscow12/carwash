@@ -80,7 +80,7 @@ class Dashboard extends Component
             $amount = $empty ? 0 : (float) (clone $salesBase())
                 ->whereBetween('sale_date', [$m->copy()->startOfMonth(), $m->copy()->endOfMonth()])
                 ->sum('total_amount');
-            $trend->push(['label' => $m->format('M'), 'amount' => $amount]);
+            $trend->push(['label' => $m->translatedFormat('M'), 'amount' => $amount]);
         }
         $trendMax = (float) $trend->max('amount') ?: 1.0;
 

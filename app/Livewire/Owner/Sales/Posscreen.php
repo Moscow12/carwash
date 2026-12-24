@@ -265,7 +265,7 @@ class Posscreen extends Component
         $exists = customers::where('business_id', $this->selectedBusiness)->whereKey($customerId)->exists();
 
         if (! $exists) {
-            session()->flash('error', 'Customer not found.');
+            session()->flash('error', __('Customer not found.'));
             return;
         }
 
@@ -360,7 +360,7 @@ class Posscreen extends Component
     public function addItemWithPlate()
     {
         if (!$this->currentItemForPlate || !$this->plateNumber) {
-            session()->flash('error', 'Please enter plate number.');
+            session()->flash('error', __('Please enter plate number.'));
             return;
         }
 
@@ -523,9 +523,9 @@ class Posscreen extends Component
             $this->customer_id = $customer->id;
             $this->customerSearch = '';
             $this->closeCustomerModal();
-            session()->flash('message', 'Customer added successfully.');
+            session()->flash('message', __('Customer added successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Error adding customer.');
+            session()->flash('error', __('Error adding customer.'));
         }
     }
 
@@ -533,7 +533,7 @@ class Posscreen extends Component
     public function quickCashOut()
     {
         if (empty($this->cart)) {
-            session()->flash('error', 'Cart is empty.');
+            session()->flash('error', __('Cart is empty.'));
             return;
         }
 
@@ -552,7 +552,7 @@ class Posscreen extends Component
         }
 
         if (!$defaultMethodId) {
-            session()->flash('error', 'No payment method available.');
+            session()->flash('error', __('No payment method available.'));
             return;
         }
 
@@ -575,7 +575,7 @@ class Posscreen extends Component
     public function openPaymentModal($type = 'cash')
     {
         if (empty($this->cart)) {
-            session()->flash('error', 'Cart is empty.');
+            session()->flash('error', __('Cart is empty.'));
             return;
         }
 
@@ -673,17 +673,17 @@ class Posscreen extends Component
     public function processSale()
     {
         if (empty($this->cart)) {
-            session()->flash('error', 'Cart is empty.');
+            session()->flash('error', __('Cart is empty.'));
             return;
         }
 
         if (! array_key_exists($this->selectedStaff, $this->availableStaffs)) {
-            session()->flash('error', 'Please select who is serving this sale.');
+            session()->flash('error', __('Please select who is serving this sale.'));
             return;
         }
 
         if ($this->paymentType === 'credit' && ! $this->selectedCustomer) {
-            session()->flash('error', 'Select a customer for a credit sale, so the balance is recorded against them.');
+            session()->flash('error', __('Select a customer for a credit sale, so the balance is recorded against them.'));
             return;
         }
 
@@ -697,7 +697,7 @@ class Posscreen extends Component
                 }
             }
             if (!$hasValidPayment) {
-                session()->flash('error', 'Please add at least one valid payment.');
+                session()->flash('error', __('Please add at least one valid payment.'));
                 return;
             }
         }
@@ -790,7 +790,7 @@ class Posscreen extends Component
             $this->clearCart();
 
             $statusMsg = $paymentStatus === 'partial' ? ' (Partial Payment)' : '';
-            session()->flash('message', 'Sale completed successfully!' . $statusMsg . ' Invoice: ' . $sale->invoice_number);
+            session()->flash('message', __('Sale completed successfully!:status_msg Invoice: :invoice_number', ['status_msg' => $statusMsg, 'invoice_number' => $sale->invoice_number]));
         } catch (\Illuminate\Database\QueryException $e) {
             DB::rollBack();
             $errorMessage = $this->getCustomErrorMessage($e);
@@ -798,7 +798,7 @@ class Posscreen extends Component
             \Log::error('Sale Query Error: ' . $e->getMessage());
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'An error occurred while processing the sale: ' . $e->getMessage());
+            session()->flash('error', __('An error occurred while processing the sale: :error', ['error' => $e->getMessage()]));
             \Log::error('Sale Processing Error: ' . $e->getMessage());
         }
     }
@@ -809,28 +809,28 @@ class Posscreen extends Component
 
         // Check for common database errors and return user-friendly messages
         if (str_contains($message, 'customer_id')) {
-            return 'Please select a customer or ensure customer data is valid.';
+            return __('Please select a customer or ensure customer data is valid.');
         }
         if (str_contains($message, 'staff_id')) {
-            return 'Please select a valid staff member.';
+            return __('Please select a valid staff member.');
         }
         if (str_contains($message, 'item_id')) {
-            return 'One or more items in your cart are invalid. Please refresh and try again.';
+            return __('One or more items in your cart are invalid. Please refresh and try again.');
         }
         if (str_contains($message, 'payment_method_id')) {
-            return 'Please select a valid payment method.';
+            return __('Please select a valid payment method.');
         }
         if (str_contains($message, 'business_id')) {
-            return 'Please select a business first.';
+            return __('Please select a business first.');
         }
         if (str_contains($message, 'Duplicate entry')) {
-            return 'This transaction appears to be a duplicate. Please refresh the page.';
+            return __('This transaction appears to be a duplicate. Please refresh the page.');
         }
         if (str_contains($message, 'cannot be null')) {
-            return 'Please fill in all required fields.';
+            return __('Please fill in all required fields.');
         }
 
-        return 'An error occurred while processing the sale. Please check your inputs and try again.';
+        return __('An error occurred while processing the sale. Please check your inputs and try again.');
     }
 
     private function updateItemBalance($itemId, $quantity, $transactionType)
@@ -959,16 +959,16 @@ class Posscreen extends Component
 
                 if ($isExisting) {
                     $quantity = $this->cart[$cartKey]['quantity'];
-                    session()->flash('message', 'Item quantity updated: ' . $item->name . ' (Qty: ' . $quantity . ')');
+                    session()->flash('message', __('Item quantity updated: :item (Qty: :quantity)', ['item' => $item->name, 'quantity' => $quantity]));
                 } else {
-                    session()->flash('message', 'Item added: ' . $item->name);
+                    session()->flash('message', __('Item added: :item', ['item' => $item->name]));
                 }
 
                 // Close scanner after successful scan
                 $this->closeScanner();
             }
         } else {
-            session()->flash('error', 'Item not found with barcode: ' . $code);
+            session()->flash('error', __('Item not found with barcode: :code', ['code' => $code]));
             // Don't close scanner on error so user can try again
         }
     }

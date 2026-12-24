@@ -81,7 +81,7 @@ class HousekeepingTasks extends Component
             'notes' => $this->notes,
         ]);
 
-        session()->flash('message', 'Task created successfully.');
+        session()->flash('message', __('Task created successfully.'));
         $this->closeModal();
     }
 
@@ -102,7 +102,7 @@ class HousekeepingTasks extends Component
         }
 
         $task->update($data);
-        session()->flash('message', 'Task status updated.');
+        session()->flash('message', __('Task status updated.'));
     }
 
     public function openModal()

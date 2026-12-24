@@ -19,8 +19,8 @@
             x-on:click="busy = true; ReportPrint.print($el, {{ $all ? '$wire' : 'null' }}).finally(() => busy = false)"
             x-bind:disabled="busy"
             data-print-title="{{ $title }}">
-        <span x-show="!busy"><i class="ti ti-printer me-1"></i> {{ $label }}</span>
-        <span x-show="busy" x-cloak><span class="spinner-border spinner-border-sm me-1"></span> Preparing...</span>
+        <span x-show="!busy"><i class="ti ti-printer me-1"></i> {{ __($label) }}</span>
+        <span x-show="busy" x-cloak><span class="spinner-border spinner-border-sm me-1"></span> {{ __('Preparing...') }}</span>
     </button>
     <template data-print-styles><x-print.styles with-theme /></template>
     {{-- Keyed on its content: Livewire doesn't morph <template> contents, so a changed header must replace the element --}}

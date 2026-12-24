@@ -165,10 +165,10 @@ class RoomTypes extends Component
         if ($this->editMode) {
             $roomType = RoomType::findOrFail($this->roomTypeId);
             $roomType->update($data);
-            session()->flash('message', 'Room type updated successfully.');
+            session()->flash('message', __('Room type updated successfully.'));
         } else {
             RoomType::create($data);
-            session()->flash('message', 'Room type created successfully.');
+            session()->flash('message', __('Room type created successfully.'));
         }
 
         $this->closeModal();
@@ -180,12 +180,12 @@ class RoomTypes extends Component
 
         // Check if room type has rooms
         if ($roomType->rooms()->exists()) {
-            session()->flash('error', 'Cannot delete room type with existing rooms. Please delete or reassign rooms first.');
+            session()->flash('error', __('Cannot delete room type with existing rooms. Please delete or reassign rooms first.'));
             return;
         }
 
         $roomType->delete();
-        session()->flash('message', 'Room type deleted successfully.');
+        session()->flash('message', __('Room type deleted successfully.'));
     }
 
     public function toggleStatus($id)
@@ -194,7 +194,7 @@ class RoomTypes extends Component
         $roomType->update([
             'status' => $roomType->status === 'active' ? 'inactive' : 'active',
         ]);
-        session()->flash('message', 'Room type status updated successfully.');
+        session()->flash('message', __('Room type status updated successfully.'));
     }
 
     public function togglePublish($id)
@@ -202,8 +202,8 @@ class RoomTypes extends Component
         $roomType = RoomType::findOrFail($id);
         $roomType->update(['is_published' => ! $roomType->is_published]);
         session()->flash('message', $roomType->is_published
-            ? 'Room type published to the marketplace.'
-            : 'Room type unpublished from the marketplace.');
+            ? __('Room type published to the marketplace.')
+            : __('Room type unpublished from the marketplace.'));
     }
 
     public function closeModal()

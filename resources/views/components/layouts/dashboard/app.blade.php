@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="light">
+<html lang="{{ app()->getLocale() }}" data-bs-theme="light">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="author" content="TechScales">
-    <title>{{ $title ?? 'Dashboard' }} | BIMS Admin</title>
+    <title>{{ $title ?? __('Dashboard') }} | {{ __('BIMS Admin') }}</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('dashertheme/assets/images/favicon/favicon-32x32.png') }}" />
@@ -77,7 +77,7 @@
             <div class="brand-logo">
                 <a class='d-none d-md-flex align-items-center gap-2' href='{{ route("admin.dashboard") }}'>
                     <i class="ti ti-car text-primary fs-3"></i>
-                    <span class="fw-bold fs-4 site-logo-text">BIMS</span>
+                    <span class="fw-bold fs-4 site-logo-text">{{ __('BIMS') }}</span>
                 </a>
             </div>
 
@@ -88,13 +88,13 @@
                         <span class="nav-icon">
                             <i class="ti ti-dashboard fs-5"></i>
                         </span>
-                        <span class="text">Dashboard</span>
+                        <span class="text">{{ __('Dashboard') }}</span>
                     </a>
                 </li>
 
                 <!-- User Management -->
                 <li class="nav-item">
-                    <div class="nav-heading">User Management</div>
+                    <div class="nav-heading">{{ __('User Management') }}</div>
                     <hr class="mx-5 nav-line mb-1" />
                 </li>
                 <li class="nav-item">
@@ -102,13 +102,13 @@
                         <span class="nav-icon">
                             <i class="ti ti-users fs-5"></i>
                         </span>
-                        <span class="text">Users</span>
+                        <span class="text">{{ __('Users') }}</span>
                     </a>
                 </li>
 
                 <!-- Location Management -->
                 <li class="nav-item">
-                    <div class="nav-heading">Locations</div>
+                    <div class="nav-heading">{{ __('Locations') }}</div>
                     <hr class="mx-5 nav-line mb-1" />
                 </li>
                 <li class="nav-item">
@@ -116,7 +116,7 @@
                         <span class="nav-icon">
                             <i class="ti ti-world fs-5"></i>
                         </span>
-                        <span class="text">Countries</span>
+                        <span class="text">{{ __('Countries') }}</span>
                     </a>
                 </li>
                 <li class="nav-item">
@@ -124,7 +124,7 @@
                         <span class="nav-icon">
                             <i class="ti ti-map-2 fs-5"></i>
                         </span>
-                        <span class="text">Regions</span>
+                        <span class="text">{{ __('Regions') }}</span>
                     </a>
                 </li>
                 <li class="nav-item">
@@ -132,7 +132,7 @@
                         <span class="nav-icon">
                             <i class="ti ti-building-community fs-5"></i>
                         </span>
-                        <span class="text">Districts</span>
+                        <span class="text">{{ __('Districts') }}</span>
                     </a>
                 </li>
                 <li class="nav-item">
@@ -140,7 +140,7 @@
                         <span class="nav-icon">
                             <i class="ti ti-home-2 fs-5"></i>
                         </span>
-                        <span class="text">Wards</span>
+                        <span class="text">{{ __('Wards') }}</span>
                     </a>
                 </li>
                 <li class="nav-item">
@@ -148,13 +148,13 @@
                         <span class="nav-icon">
                             <i class="ti ti-road fs-5"></i>
                         </span>
-                        <span class="text">Streets</span>
+                        <span class="text">{{ __('Streets') }}</span>
                     </a>
                 </li>
 
                 <!-- Settings -->
                 <li class="nav-item">
-                    <div class="nav-heading">System</div>
+                    <div class="nav-heading">{{ __('System') }}</div>
                     <hr class="mx-5 nav-line mb-1" />
                 </li>
                 <li class="nav-item">
@@ -162,7 +162,7 @@
                         <span class="nav-icon">
                             <i class="ti ti-settings fs-5"></i>
                         </span>
-                        <span class="text">Settings</span>
+                        <span class="text">{{ __('Settings') }}</span>
                     </a>
                 </li>
                 <li class="nav-item">
@@ -170,7 +170,7 @@
                         <span class="nav-icon">
                             <i class="ti ti-file-text fs-5"></i>
                         </span>
-                        <span class="text">Log Viewer</span>
+                        <span class="text">{{ __('Log Viewer') }}</span>
                     </a>
                 </li>
             </ul>
@@ -196,10 +196,10 @@
                             </a>
                             <div class="dropdown-menu dropdown-menu-end p-0" style="width: 300px;">
                                 <div class="p-3 border-bottom">
-                                    <h6 class="mb-0">Notifications</h6>
+                                    <h6 class="mb-0">{{ __('Notifications') }}</h6>
                                 </div>
                                 <div class="p-3 text-center text-muted">
-                                    <small>No new notifications</small>
+                                    <small>{{ __('No new notifications') }}</small>
                                 </div>
                             </div>
                         </div>
@@ -210,15 +210,15 @@
                                 <div class="avatar avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 35px; height: 35px;">
                                     <i class="ti ti-user"></i>
                                 </div>
-                                <span class="d-none d-md-block text-dark">{{ auth()->user()->name ?? 'Admin' }}</span>
+                                <span class="d-none d-md-block text-dark">{{ auth()->user()->name ?? __('Admin') }}</span>
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end">
-                                <li><a class="dropdown-item" href="#"><i class="ti ti-user me-2"></i>Profile</a></li>
-                                <li><a class="dropdown-item" href="{{ route('admin.settings') }}"><i class="ti ti-settings me-2"></i>Settings</a></li>
+                                <li><a class="dropdown-item" href="#"><i class="ti ti-user me-2"></i>{{ __('Profile') }}</a></li>
+                                <li><a class="dropdown-item" href="{{ route('admin.settings') }}"><i class="ti ti-settings me-2"></i>{{ __('Settings') }}</a></li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
                                     <a class="dropdown-item text-danger" href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                                        <i class="ti ti-logout me-2"></i>Logout
+                                        <i class="ti ti-logout me-2"></i>{{ __('Logout') }}
                                     </a>
                                     <form id="logout-form" action="{{ route('admin.logout') }}" method="POST" class="d-none">
                                         @csrf
@@ -240,7 +240,7 @@
                 <div class="container-fluid px-4">
                     <div class="d-flex justify-content-between align-items-center">
                         <span class="text-muted small">
-                            &copy; {{ date('Y') }} BIMS. Developed by <strong>TechScales Company Limited</strong>
+                            {{ __('© :date BIMS. Developed by', ['date' => date('Y')]) }} <strong>{{ __('TechScales Company Limited') }}</strong>
                         </span>
                         <span class="text-muted small">
                             <i class="ti ti-phone me-1"></i>+255 659 811 966

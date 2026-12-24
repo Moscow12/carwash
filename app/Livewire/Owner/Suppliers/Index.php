@@ -94,7 +94,7 @@ class Index extends Component
     public function openEditModal($id)
     {
         if (!$this->selectedBusiness) {
-            session()->flash('error', 'Please select a business first.');
+            session()->flash('error', __('Please select a business first.'));
             return;
         }
 
@@ -119,7 +119,7 @@ class Index extends Component
     public function openViewModal($id)
     {
         if (!$this->selectedBusiness) {
-            session()->flash('error', 'Please select a business first.');
+            session()->flash('error', __('Please select a business first.'));
             return;
         }
 
@@ -141,7 +141,7 @@ class Index extends Component
     public function saveSupplier()
     {
         if (!$this->selectedBusiness) {
-            session()->flash('error', 'Please select a business first.');
+            session()->flash('error', __('Please select a business first.'));
             return;
         }
 
@@ -169,7 +169,7 @@ class Index extends Component
                     'contact_person' => $this->contact_person ?: null,
                     'status' => $this->status,
                 ]);
-                session()->flash('message', 'Supplier updated successfully.');
+                session()->flash('message', __('Supplier updated successfully.'));
             } else {
                 suplier::create([
                     'business_id' => $this->selectedBusiness,
@@ -182,19 +182,19 @@ class Index extends Component
                     'contact_person' => $this->contact_person ?: null,
                     'status' => $this->status,
                 ]);
-                session()->flash('message', 'Supplier created successfully.');
+                session()->flash('message', __('Supplier created successfully.'));
             }
 
             $this->closeModal();
         } catch (\Exception $e) {
-            session()->flash('error', 'Error saving supplier: ' . $e->getMessage());
+            session()->flash('error', __('Error saving supplier: :error', ['error' => $e->getMessage()]));
         }
     }
 
     public function deleteSupplier($id)
     {
         if (!$this->selectedBusiness) {
-            session()->flash('error', 'Please select a business first.');
+            session()->flash('error', __('Please select a business first.'));
             return;
         }
 
@@ -205,22 +205,22 @@ class Index extends Component
 
         // Check if supplier has purchases
         if ($supplier->purchases()->count() > 0) {
-            session()->flash('error', 'Cannot delete supplier with existing purchases. Deactivate instead.');
+            session()->flash('error', __('Cannot delete supplier with existing purchases. Deactivate instead.'));
             return;
         }
 
         try {
             $supplier->delete();
-            session()->flash('message', 'Supplier deleted successfully.');
+            session()->flash('message', __('Supplier deleted successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Error deleting supplier.');
+            session()->flash('error', __('Error deleting supplier.'));
         }
     }
 
     public function toggleStatus($id)
     {
         if (!$this->selectedBusiness) {
-            session()->flash('error', 'Please select a business first.');
+            session()->flash('error', __('Please select a business first.'));
             return;
         }
 
@@ -233,7 +233,7 @@ class Index extends Component
             'status' => $supplier->status === 'active' ? 'inactive' : 'active'
         ]);
 
-        session()->flash('message', 'Supplier status updated.');
+        session()->flash('message', __('Supplier status updated.'));
     }
 
     public function closeModal()

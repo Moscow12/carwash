@@ -2,14 +2,14 @@
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h4 class="mb-1">Guest Directory</h4>
-            <p class="text-muted mb-0">Manage guest information and profiles</p>
+            <h4 class="mb-1">{{ __('Guest Directory') }}</h4>
+            <p class="text-muted mb-0">{{ __('Manage guest information and profiles') }}</p>
         </div>
         <a href="{{ route('owner.hotel.reservations') }}" class="btn btn-primary">
-             Reservations
+             {{ __('Reservations') }}
         </a>
         <button wire:click="openModal" class="btn btn-primary">
-            <i class="ti ti-plus me-1"></i> Add Guest
+            <i class="ti ti-plus me-1"></i> {{ __('Add Guest') }}
         </button>
     </div>
 
@@ -32,7 +32,7 @@
     @if($hotels->count() > 1)
         <div class="card shadow-sm mb-4">
             <div class="card-body">
-                <label class="form-label">Select Hotel</label>
+                <label class="form-label">{{ __('Select Hotel') }}</label>
                 <select wire:model.live="selectedHotel" class="form-select">
                     @foreach($hotels as $hotel)
                         <option value="{{ $hotel->id }}">{{ $hotel->name }}</option>
@@ -53,7 +53,7 @@
                                 <i class="ti ti-users"></i>
                             </div>
                             <div>
-                                <h6 class="text-muted mb-1">Total Guests</h6>
+                                <h6 class="text-muted mb-1">{{ __('Total Guests') }}</h6>
                                 <h3 class="mb-0">{{ $stats['total'] }}</h3>
                             </div>
                         </div>
@@ -68,7 +68,7 @@
                                 <i class="ti ti-crown"></i>
                             </div>
                             <div>
-                                <h6 class="text-muted mb-1">VIP Guests</h6>
+                                <h6 class="text-muted mb-1">{{ __('VIP Guests') }}</h6>
                                 <h3 class="mb-0">{{ $stats['vip'] }}</h3>
                             </div>
                         </div>
@@ -83,7 +83,7 @@
                                 <i class="ti ti-ban"></i>
                             </div>
                             <div>
-                                <h6 class="text-muted mb-1">Blacklisted</h6>
+                                <h6 class="text-muted mb-1">{{ __('Blacklisted') }}</h6>
                                 <h3 class="mb-0">{{ $stats['blacklisted'] }}</h3>
                             </div>
                         </div>
@@ -97,25 +97,25 @@
             <div class="card-body">
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <label class="form-label">Search</label>
-                        <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="Search by name, email, or phone...">
+                        <label class="form-label">{{ __('Search') }}</label>
+                        <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="{{ __('Search by name, email, or phone...') }}">
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label">VIP Level</label>
+                        <label class="form-label">{{ __('VIP Level') }}</label>
                         <select wire:model.live="vipFilter" class="form-select">
-                            <option value="">All Levels</option>
-                            <option value="standard">Standard</option>
-                            <option value="silver">Silver</option>
-                            <option value="gold">Gold</option>
-                            <option value="platinum">Platinum</option>
+                            <option value="">{{ __('All Levels') }}</option>
+                            <option value="standard">{{ __('Standard') }}</option>
+                            <option value="silver">{{ __('Silver') }}</option>
+                            <option value="gold">{{ __('Gold') }}</option>
+                            <option value="platinum">{{ __('Platinum') }}</option>
                         </select>
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label">Status</label>
+                        <label class="form-label">{{ __('Status') }}</label>
                         <select wire:model.live="statusFilter" class="form-select">
-                            <option value="">All Status</option>
-                            <option value="active">Active</option>
-                            <option value="inactive">Inactive</option>
+                            <option value="">{{ __('All Status') }}</option>
+                            <option value="active">{{ __('Active') }}</option>
+                            <option value="inactive">{{ __('Inactive') }}</option>
                         </select>
                     </div>
                 </div>
@@ -129,13 +129,13 @@
                     <table class="table table-hover align-middle">
                         <thead>
                             <tr>
-                                <th>Guest</th>
-                                <th>Contact</th>
-                                <th>VIP Level</th>
-                                <th>Loyalty Points</th>
-                                <th>Stays</th>
-                                <th>Status</th>
-                                <th>Actions</th>
+                                <th>{{ __('Guest') }}</th>
+                                <th>{{ __('Contact') }}</th>
+                                <th>{{ __('VIP Level') }}</th>
+                                <th>{{ __('Loyalty Points') }}</th>
+                                <th>{{ __('Stays') }}</th>
+                                <th>{{ __('Status') }}</th>
+                                <th>{{ __('Actions') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -168,33 +168,33 @@
                                             ];
                                         @endphp
                                         <span class="badge bg-{{ $vipColors[$guest->vip_level] ?? 'secondary' }}">
-                                            {{ ucfirst($guest->vip_level) }}
+                                            {{ __(ucfirst($guest->vip_level)) }}
                                         </span>
                                     </td>
                                     <td>
-                                        <span class="badge bg-success">{{ $guest->loyalty_points }} pts</span>
+                                        <span class="badge bg-success">{{ __(':loyalty_points pts', ['loyalty_points' => $guest->loyalty_points]) }}</span>
                                     </td>
                                     <td>
                                         <span class="badge bg-info">{{ $guest->reservations_count }}</span>
                                     </td>
                                     <td>
                                         @if($guest->blacklisted)
-                                            <span class="badge bg-danger">Blacklisted</span>
+                                            <span class="badge bg-danger">{{ __('Blacklisted') }}</span>
                                         @else
                                             <span class="badge bg-{{ $guest->status === 'active' ? 'success' : 'secondary' }}">
-                                                {{ ucfirst($guest->status) }}
+                                                {{ __(ucfirst($guest->status)) }}
                                             </span>
                                         @endif
                                     </td>
                                     <td>
                                         <div class="btn-group" role="group">
-                                            <button wire:click="openModalReservation('{{ $guest->id }}')" class="btn btn-sm btn-outline-primary" title="Booking">
-                                                <i class="ti ti-plus me-1"></i> Booking
+                                            <button wire:click="openModalReservation('{{ $guest->id }}')" class="btn btn-sm btn-outline-primary" title="{{ __('Booking') }}">
+                                                <i class="ti ti-plus me-1"></i> {{ __('Booking') }}
                                             </button>
-                                            <button wire:click="editGuest('{{ $guest->id }}')" class="btn btn-sm btn-outline-primary" title="Edit">
+                                            <button wire:click="editGuest('{{ $guest->id }}')" class="btn btn-sm btn-outline-primary" title="{{ __('Edit') }}">
                                                 <i class="ti ti-edit"></i>
                                             </button>
-                                            <button wire:click="toggleBlacklist('{{ $guest->id }}')" class="btn btn-sm btn-outline-{{ $guest->blacklisted ? 'success' : 'danger' }}" title="{{ $guest->blacklisted ? 'Remove from Blacklist' : 'Add to Blacklist' }}">
+                                            <button wire:click="toggleBlacklist('{{ $guest->id }}')" class="btn btn-sm btn-outline-{{ $guest->blacklisted ? 'success' : 'danger' }}" title="{{ $guest->blacklisted ? __('Remove from Blacklist') : __('Add to Blacklist') }}">
                                                 <i class="ti ti-ban"></i>
                                             </button>
                                         </div>
@@ -204,7 +204,7 @@
                                 <tr>
                                     <td colspan="7" class="text-center py-5">
                                         <i class="ti ti-users fs-1 text-muted"></i>
-                                        <p class="text-muted mt-2">No guests found</p>
+                                        <p class="text-muted mt-2">{{ __('No guests found') }}</p>
                                     </td>
                                 </tr>
                             @endforelse
@@ -222,8 +222,8 @@
         <div class="card shadow-sm">
             <div class="card-body text-center py-5">
                 <i class="ti ti-bed fs-1 text-muted"></i>
-                <h5 class="mt-3">No Hotel Selected</h5>
-                <p class="text-muted">Please select a hotel to manage guests</p>
+                <h5 class="mt-3">{{ __('No Hotel Selected') }}</h5>
+                <p class="text-muted">{{ __('Please select a hotel to manage guests') }}</p>
             </div>
         </div>
     @endif
@@ -236,7 +236,7 @@
                     <div class="modal-header">
                         <h5 class="modal-title">
                             <i class="ti ti-user me-2"></i>
-                            {{ $editMode ? 'Edit Guest' : 'Add New Guest' }}
+                            {{ $editMode ? __('Edit Guest') : __('Add New Guest') }}
                         </h5>
                         <button type="button" class="btn-close" wire:click="closeModal"></button>
                     </div>
@@ -252,59 +252,59 @@
                         <form wire:submit.prevent="save">
                             <div class="row g-3">
                                 <!-- Basic Information -->
-                                <div class="col-12"><h6 class="text-primary">Basic Information</h6></div>
+                                <div class="col-12"><h6 class="text-primary">{{ __('Basic Information') }}</h6></div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">First Name <span class="text-danger">*</span></label>
+                                    <label class="form-label">{{ __('First Name') }} <span class="text-danger">*</span></label>
                                     <input type="text" wire:model.defer="first_name" class="form-control @error('first_name') is-invalid @enderror" required>
                                     @error('first_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">Last Name <span class="text-danger">*</span></label>
+                                    <label class="form-label">{{ __('Last Name') }} <span class="text-danger">*</span></label>
                                     <input type="text" wire:model.defer="last_name" class="form-control @error('last_name') is-invalid @enderror" required>
                                     @error('last_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">Email</label>
-                                    <input type="email" wire:model.defer="email" class="form-control @error('email') is-invalid @enderror" placeholder="Optional">
+                                    <label class="form-label">{{ __('Email') }}</label>
+                                    <input type="email" wire:model.defer="email" class="form-control @error('email') is-invalid @enderror" placeholder="{{ __('Optional') }}">
                                     @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">Phone <span class="text-danger">*</span></label>
+                                    <label class="form-label">{{ __('Phone') }} <span class="text-danger">*</span></label>
                                     <input type="text" wire:model.defer="phone" class="form-control @error('phone') is-invalid @enderror" required>
                                     @error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
                                 <!-- Personal Details -->
-                                <div class="col-12 mt-4"><h6 class="text-primary">Personal Details</h6></div>
+                                <div class="col-12 mt-4"><h6 class="text-primary">{{ __('Personal Details') }}</h6></div>
 
                                 <div class="col-md-4">
-                                    <label class="form-label">Gender</label>
+                                    <label class="form-label">{{ __('Gender') }}</label>
                                     <select wire:model="gender" class="form-select">
-                                        <option value="">Not Specified</option>
-                                        <option value="male">Male</option>
-                                        <option value="female">Female</option>
-                                        <option value="other">Other</option>
+                                        <option value="">{{ __('Not Specified') }}</option>
+                                        <option value="male">{{ __('Male') }}</option>
+                                        <option value="female">{{ __('Female') }}</option>
+                                        <option value="other">{{ __('Other') }}</option>
                                     </select>
                                 </div>
 
                                 <div class="col-md-4">
-                                    <label class="form-label">Date of Birth</label>
+                                    <label class="form-label">{{ __('Date of Birth') }}</label>
                                     <input type="date" wire:model="date_of_birth" class="form-control">
                                 </div>
 
                                 <div class="col-md-4">
-                                    <label class="form-label">Nationality</label>
-                                    <input type="text" wire:model="nationality" class="form-control" placeholder="e.g., Tanzanian">
+                                    <label class="form-label">{{ __('Nationality') }}</label>
+                                    <input type="text" wire:model="nationality" class="form-control" placeholder="{{ __('e.g., Tanzanian') }}">
                                 </div>
 
                                 <div class="col-md-4">
-                                    <label class="form-label">Country</label>
+                                    <label class="form-label">{{ __('Country') }}</label>
                                     <select wire:model="country" class="form-select">
-                                        <option value="">-- Select Country --</option>
+                                        <option value="">-- {{ __('Select Country') }} --</option>
                                         @foreach($countries as $countryName)
                                             <option value="{{ $countryName }}">{{ $countryName }}</option>
                                         @endforeach
@@ -312,60 +312,60 @@
                                 </div>
 
                                 <div class="col-md-4">
-                                    <label class="form-label">Coming From</label>
-                                    <input type="text" wire:model="coming_from" class="form-control" placeholder="e.g., Dar es Salaam">
+                                    <label class="form-label">{{ __('Coming From') }}</label>
+                                    <input type="text" wire:model="coming_from" class="form-control" placeholder="{{ __('e.g., Dar es Salaam') }}">
                                 </div>
 
                                 <div class="col-md-4">
-                                    <label class="form-label">Going To</label>
-                                    <input type="text" wire:model="going_to" class="form-control" placeholder="e.g., Arusha">
+                                    <label class="form-label">{{ __('Going To') }}</label>
+                                    <input type="text" wire:model="going_to" class="form-control" placeholder="{{ __('e.g., Arusha') }}">
                                 </div>
 
                                 <!-- ID Information -->
                                 <div class="col-md-6">
-                                    <label class="form-label">ID Type</label>
+                                    <label class="form-label">{{ __('ID Type') }}</label>
                                     <select wire:model.defer="id_type" class="form-select">
-                                        <option value="">Select Type</option>
-                                        <option value="passport">Passport</option>
-                                        <option value="national_id">National ID</option>
-                                        <option value="drivers_license">Driver's License</option>
+                                        <option value="">{{ __('Select Type') }}</option>
+                                        <option value="passport">{{ __('Passport') }}</option>
+                                        <option value="national_id">{{ __('National ID') }}</option>
+                                        <option value="drivers_license">{{ __('Driver\'s License') }}</option>
                                     </select>
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">ID Number</label>
+                                    <label class="form-label">{{ __('ID Number') }}</label>
                                     <input type="text" wire:model.defer="id_number" class="form-control">
                                 </div>
 
                                 <div class="col-12">
-                                    <label class="form-label">Address</label>
+                                    <label class="form-label">{{ __('Address') }}</label>
                                     <textarea wire:model="address" class="form-control" rows="2"></textarea>
                                 </div>
 
                                 <!-- VIP & Status -->
-                                <div class="col-12 mt-4"><h6 class="text-primary">VIP & Status</h6></div>
+                                <div class="col-12 mt-4"><h6 class="text-primary">{{ __('VIP & Status') }}</h6></div>
 
                                 <div class="col-md-4">
-                                    <label class="form-label">VIP Level</label>
+                                    <label class="form-label">{{ __('VIP Level') }}</label>
                                     <select wire:model.defer="vip_level" class="form-select">
-                                        <option value="standard">Standard</option>
-                                        <option value="silver">Silver</option>
-                                        <option value="gold">Gold</option>
-                                        <option value="platinum">Platinum</option>
+                                        <option value="standard">{{ __('Standard') }}</option>
+                                        <option value="silver">{{ __('Silver') }}</option>
+                                        <option value="gold">{{ __('Gold') }}</option>
+                                        <option value="platinum">{{ __('Platinum') }}</option>
                                     </select>
                                 </div>
 
                                 <div class="col-md-4">
-                                    <label class="form-label">Loyalty Points</label>
+                                    <label class="form-label">{{ __('Loyalty Points') }}</label>
                                     <input type="number" wire:model.defer="loyalty_points" class="form-control" min="0" placeholder="0">
                                 </div>
 
                                 <div class="col-md-4">
-                                    <label class="form-label">Status</label>
+                                    <label class="form-label">{{ __('Status') }}</label>
                                     <select wire:model.defer="status" class="form-select">
-                                        <option value="">Active (Default)</option>
-                                        <option value="active">Active</option>
-                                        <option value="inactive">Inactive</option>
+                                        <option value="">{{ __('Active (Default)') }}</option>
+                                        <option value="active">{{ __('Active') }}</option>
+                                        <option value="inactive">{{ __('Inactive') }}</option>
                                     </select>
                                 </div>
 
@@ -374,15 +374,15 @@
                                     <div class="form-check">
                                         <input class="form-check-input" type="checkbox" wire:model="blacklisted" id="blacklisted">
                                         <label class="form-check-label text-danger" for="blacklisted">
-                                            Blacklist this guest
+                                            {{ __('Blacklist this guest') }}
                                         </label>
                                     </div>
                                 </div>
 
                                 @if($blacklisted)
                                     <div class="col-12">
-                                        <label class="form-label">Blacklist Reason</label>
-                                        <textarea wire:model="blacklist_reason" class="form-control" rows="2" placeholder="Reason for blacklisting..."></textarea>
+                                        <label class="form-label">{{ __('Blacklist Reason') }}</label>
+                                        <textarea wire:model="blacklist_reason" class="form-control" rows="2" placeholder="{{ __('Reason for blacklisting...') }}"></textarea>
                                     </div>
                                 @endif
                             </div>
@@ -390,16 +390,16 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" wire:click="closeModal">
-                            <i class="ti ti-x me-1"></i> Cancel
+                            <i class="ti ti-x me-1"></i> {{ __('Cancel') }}
                         </button>
                         <button type="button" class="btn btn-primary" wire:click="save" wire:loading.attr="disabled">
                             <span wire:loading.remove wire:target="save">
                                 <i class="ti ti-device-floppy me-1"></i>
-                                {{ $editMode ? 'Update Guest' : 'Save Guest' }}
+                                {{ $editMode ? __('Update Guest') : __('Save Guest') }}
                             </span>
                             <span wire:loading wire:target="save">
                                 <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-                                Saving...
+                                {{ __('Saving...') }}
                             </span>
                         </button>
                     </div>
@@ -416,7 +416,7 @@
                     <div class="modal-header bg-primary text-white">
                         <h5 class="modal-title">
                             <i class="ti ti-calendar-plus me-2"></i>
-                            Quick Reservation
+                            {{ __('Quick Reservation') }}
                         </h5>
                         <button type="button" class="btn-close btn-close-white" wire:click="closeReservationModal"></button>
                     </div>
@@ -438,7 +438,7 @@
                                 @if($selectedGuest)
                                     <div class="col-12">
                                         <div class="alert alert-info">
-                                            <strong><i class="ti ti-user me-1"></i> Guest:</strong> {{ $selectedGuest->full_name }}
+                                            <strong><i class="ti ti-user me-1"></i> {{ __('Guest') }}:</strong> {{ $selectedGuest->full_name }}
                                             <br>
                                             <small><i class="ti ti-phone me-1"></i> {{ $selectedGuest->phone }} | <i class="ti ti-mail me-1"></i> {{ $selectedGuest->email }}</small>
                                         </div>
@@ -447,11 +447,11 @@
 
                                 <!-- Room Type -->
                                 <div class="col-md-6">
-                                    <label class="form-label">Room Type <span class="text-danger">*</span></label>
+                                    <label class="form-label">{{ __('Room Type') }} <span class="text-danger">*</span></label>
                                     <select wire:model="room_type_id" class="form-select @error('room_type_id') is-invalid @enderror">
-                                        <option value="">Select Room Type</option>
+                                        <option value="">{{ __('Select Room Type') }}</option>
                                         @foreach($roomTypes as $roomType)
-                                            <option value="{{ $roomType->id }}">{{ $roomType->name }} - {{ $roomType->base_occupancy }} pax</option>
+                                            <option value="{{ $roomType->id }}">{{ $roomType->name }} - {{ __(':base_occupancy pax', ['base_occupancy' => $roomType->base_occupancy]) }}</option>
                                         @endforeach
                                     </select>
                                     @error('room_type_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
@@ -459,9 +459,9 @@
 
                                 <!-- Rate Plan -->
                                 <div class="col-md-6">
-                                    <label class="form-label">Rate Plan</label>
+                                    <label class="form-label">{{ __('Rate Plan') }}</label>
                                     <select wire:model="rate_plan_id" class="form-select">
-                                        <option value="">Default Rate</option>
+                                        <option value="">{{ __('Default Rate') }}</option>
                                         @foreach($ratePlans as $ratePlan)
                                             <option value="{{ $ratePlan->id }}">{{ $ratePlan->name }}</option>
                                         @endforeach
@@ -470,55 +470,55 @@
 
                                 <!-- Check-in Date -->
                                 <div class="col-md-6">
-                                    <label class="form-label">Check-in Date <span class="text-danger">*</span></label>
+                                    <label class="form-label">{{ __('Check-in Date') }} <span class="text-danger">*</span></label>
                                     <input type="date" wire:model="check_in_date" class="form-control @error('check_in_date') is-invalid @enderror">
                                     @error('check_in_date')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
                                 <!-- Check-out Date -->
                                 <div class="col-md-6">
-                                    <label class="form-label">Check-out Date <span class="text-danger">*</span></label>
+                                    <label class="form-label">{{ __('Check-out Date') }} <span class="text-danger">*</span></label>
                                     <input type="date" wire:model="check_out_date" class="form-control @error('check_out_date') is-invalid @enderror">
                                     @error('check_out_date')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
                                 <!-- Adults -->
                                 <div class="col-md-4">
-                                    <label class="form-label">Adults <span class="text-danger">*</span></label>
+                                    <label class="form-label">{{ __('Adults') }} <span class="text-danger">*</span></label>
                                     <input type="number" wire:model="adults" class="form-control @error('adults') is-invalid @enderror" min="1">
                                     @error('adults')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
                                 <!-- Children -->
                                 <div class="col-md-4">
-                                    <label class="form-label">Children</label>
+                                    <label class="form-label">{{ __('Children') }}</label>
                                     <input type="number" wire:model="children" class="form-control" min="0">
                                 </div>
 
                                 <!-- Number of Rooms -->
                                 <div class="col-md-4">
-                                    <label class="form-label">Rooms <span class="text-danger">*</span></label>
+                                    <label class="form-label">{{ __('Rooms') }} <span class="text-danger">*</span></label>
                                     <input type="number" wire:model="number_of_rooms" class="form-control @error('number_of_rooms') is-invalid @enderror" min="1">
                                     @error('number_of_rooms')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
                                 <!-- Room Rate -->
                                 <div class="col-md-6">
-                                    <label class="form-label">Room Rate per Night</label>
+                                    <label class="form-label">{{ __('Room Rate per Night') }}</label>
                                     <input type="number" wire:model="room_rate" class="form-control" min="0" step="0.01">
                                 </div>
 
                                 <!-- Deposit Amount -->
                                 <div class="col-md-6">
-                                    <label class="form-label">Deposit Amount</label>
+                                    <label class="form-label">{{ __('Deposit Amount') }}</label>
                                     <input type="number" wire:model="deposit_amount" class="form-control" min="0" step="0.01">
                                 </div>
 
                                 <!-- Booking Source -->
                                 <div class="col-12">
-                                    <label class="form-label">Booking Source</label>
+                                    <label class="form-label">{{ __('Booking Source') }}</label>
                                     <select wire:model="source_id" class="form-select">
-                                        <option value="">Walk-in</option>
+                                        <option value="">{{ __('Walk-in') }}</option>
                                         @foreach($bookingSources as $source)
                                             <option value="{{ $source->id }}">{{ $source->name }}</option>
                                         @endforeach
@@ -527,23 +527,23 @@
 
                                 <!-- Special Requests -->
                                 <div class="col-12">
-                                    <label class="form-label">Special Requests</label>
-                                    <textarea wire:model="special_requests" class="form-control" rows="2" placeholder="Any special requirements..."></textarea>
+                                    <label class="form-label">{{ __('Special Requests') }}</label>
+                                    <textarea wire:model="special_requests" class="form-control" rows="2" placeholder="{{ __('Any special requirements...') }}"></textarea>
                                 </div>
                             </div>
                         </form>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" wire:click="closeReservationModal">
-                            <i class="ti ti-x me-1"></i> Cancel
+                            <i class="ti ti-x me-1"></i> {{ __('Cancel') }}
                         </button>
                         <button type="button" class="btn btn-primary" wire:click="saveReservation" wire:loading.attr="disabled">
                             <span wire:loading.remove wire:target="saveReservation">
-                                <i class="ti ti-check me-1"></i> Create Reservation
+                                <i class="ti ti-check me-1"></i> {{ __('Create Reservation') }}
                             </span>
                             <span wire:loading wire:target="saveReservation">
                                 <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-                                Creating...
+                                {{ __('Creating...') }}
                             </span>
                         </button>
                     </div>

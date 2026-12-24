@@ -11,7 +11,7 @@
     {{-- Header --}}
     @php
         $hour = now()->hour;
-        $greeting = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening');
+        $greeting = $hour < 12 ? __('Good morning') : ($hour < 17 ? __('Good afternoon') : __('Good evening'));
         $firstName = Str::of(auth()->user()->name)->explode(' ')->first();
         $money = fn (float $amount) => 'TZS '.number_format($amount, 0);
         $signed = fn (float $amount) => ($amount < 0 ? '−' : '').$money(abs($amount));
@@ -27,24 +27,24 @@
         <div>
             <h3 class="mb-1">{{ $greeting }}, {{ $firstName }}</h3>
             <p class="text-muted mb-0">
-                {{ $businessCount }} business {{ Str::plural('location', $businessCount) }} · results for <strong>{{ $selected->format('F Y') }}</strong>{{ $isCurrentMonth ? ' so far' : '' }}
+                {{ trans_choice(':count business location|:count business locations', $businessCount) }} · {{ __('results for') }} <strong>{{ $selected->translatedFormat('F Y') }}</strong>{{ $isCurrentMonth ? ' '.__('so far') : '' }}
             </p>
         </div>
         <div class="d-flex flex-wrap gap-2 align-items-center">
-            <div class="btn-group" role="group" aria-label="Choose month">
-                <button type="button" wire:click="previousMonth" class="btn btn-outline-secondary" title="Previous month" aria-label="Previous month">
+            <div class="btn-group" role="group" aria-label="{{ __('Choose month') }}">
+                <button type="button" wire:click="previousMonth" class="btn btn-outline-secondary" title="{{ __('Previous month') }}" aria-label="{{ __('Previous month') }}">
                     <i class="ti ti-chevron-left"></i>
                 </button>
-                <input type="month" wire:model.live="month" max="{{ now()->format('Y-m') }}" class="form-control rounded-0 border-secondary-subtle text-center fw-semibold" style="width: 170px;" aria-label="Month">
-                <button type="button" wire:click="nextMonth" class="btn btn-outline-secondary" title="Next month" aria-label="Next month" @disabled($isCurrentMonth)>
+                <input type="month" wire:model.live="month" max="{{ now()->format('Y-m') }}" class="form-control rounded-0 border-secondary-subtle text-center fw-semibold" style="width: 170px;" aria-label="{{ __('Month') }}">
+                <button type="button" wire:click="nextMonth" class="btn btn-outline-secondary" title="{{ __('Next month') }}" aria-label="{{ __('Next month') }}" @disabled($isCurrentMonth)>
                     <i class="ti ti-chevron-right"></i>
                 </button>
             </div>
             @unless($isCurrentMonth)
-                <button type="button" wire:click="thisMonth" class="btn btn-link text-decoration-none">This month</button>
+                <button type="button" wire:click="thisMonth" class="btn btn-link text-decoration-none">{{ __('This month') }}</button>
             @endunless
             <a href="{{ route('owner.businesses') }}" class="btn btn-outline-primary">
-                <i class="ti ti-building-store me-1"></i> My Businesses
+                <i class="ti ti-building-store me-1"></i> {{ __('My Businesses') }}
             </a>
         </div>
     </div>
@@ -53,9 +53,9 @@
         <div class="card border-0 shadow-sm">
             <div class="card-body text-center py-5">
                 <i class="ti ti-building-store display-5 text-muted d-block mb-3"></i>
-                <h5>No business yet</h5>
-                <p class="text-muted">Create your first business to start tracking revenue, expenses and profit.</p>
-                <a href="{{ route('owner.mybusiness') }}" class="btn btn-primary"><i class="ti ti-plus me-1"></i> Add a business</a>
+                <h5>{{ __('No business yet') }}</h5>
+                <p class="text-muted">{{ __('Create your first business to start tracking revenue, expenses and profit.') }}</p>
+                <a href="{{ route('owner.mybusiness') }}" class="btn btn-primary"><i class="ti ti-plus me-1"></i> {{ __('Add a business') }}</a>
             </div>
         </div>
     @else
@@ -71,14 +71,14 @@
     {{-- KPI cards --}}
     @php
         $kpiCards = [
-            ['key' => 'revenue', 'label' => 'Revenue', 'icon' => 'ti-trending-up', 'tone' => 'primary', 'value' => $current['revenue'], 'goodWhenUp' => true,
-             'note' => 'Sales and payments received'],
-            ['key' => 'expenses', 'label' => 'Expenses', 'icon' => 'ti-receipt-2', 'tone' => 'warning', 'value' => $current['expenses'], 'goodWhenUp' => false,
-             'note' => 'Bills, wages and running costs'],
-            ['key' => 'purchases', 'label' => 'Purchases', 'icon' => 'ti-shopping-bag', 'tone' => 'info', 'value' => $current['purchases'], 'goodWhenUp' => false,
-             'note' => 'Approved and received stock orders'],
-            ['key' => 'profit', 'label' => 'Net Profit', 'icon' => 'ti-coin', 'tone' => $current['profit'] < 0 ? 'danger' : 'success', 'value' => $current['profit'], 'goodWhenUp' => true,
-             'note' => $current['profit'] < 0 ? 'Costs were higher than revenue' : ($current['margin'] !== null ? $current['margin'].'% of revenue kept' : 'Revenue minus expenses and purchases')],
+            ['key' => 'revenue', 'label' => __('Revenue'), 'icon' => 'ti-trending-up', 'tone' => 'primary', 'value' => $current['revenue'], 'goodWhenUp' => true,
+             'note' => __('Sales and payments received')],
+            ['key' => 'expenses', 'label' => __('Expenses'), 'icon' => 'ti-receipt-2', 'tone' => 'warning', 'value' => $current['expenses'], 'goodWhenUp' => false,
+             'note' => __('Bills, wages and running costs')],
+            ['key' => 'purchases', 'label' => __('Purchases'), 'icon' => 'ti-shopping-bag', 'tone' => 'info', 'value' => $current['purchases'], 'goodWhenUp' => false,
+             'note' => __('Approved and received stock orders')],
+            ['key' => 'profit', 'label' => __('Net Profit'), 'icon' => 'ti-coin', 'tone' => $current['profit'] < 0 ? 'danger' : 'success', 'value' => $current['profit'], 'goodWhenUp' => true,
+             'note' => $current['profit'] < 0 ? __('Costs were higher than revenue') : ($current['margin'] !== null ? __(':percent% of revenue kept', ['percent' => $current['margin']]) : __('Revenue minus expenses and purchases'))],
         ];
     @endphp
     <div class="row g-3 mb-4">
@@ -99,19 +99,19 @@
                         </div>
                         <div class="small mt-1">
                             @if($change === null)
-                                <span class="text-muted">No data for {{ $selected->copy()->subMonth()->format('M') }} to compare</span>
+                                <span class="text-muted">{{ __('No data for :sub_month to compare', ['sub_month' => $selected->copy()->subMonth()->translatedFormat('M')]) }}</span>
                             @else
                                 <span class="fw-semibold text-{{ $isGood ? 'success' : 'danger' }}">
                                     <i class="ti ti-arrow-{{ $change >= 0 ? 'up' : 'down' }}-right"></i>
                                     {{ $change >= 0 ? '+' : '' }}{{ $change }}%
                                 </span>
-                                <span class="text-muted">vs {{ $selected->copy()->subMonth()->format('M') }}</span>
+                                <span class="text-muted">{{ __('vs') }} {{ $selected->copy()->subMonth()->translatedFormat('M') }}</span>
                             @endif
                         </div>
                         <div class="d-flex align-items-end justify-content-between gap-2 mt-2">
                             <div class="small text-muted">{{ $card['note'] }}</div>
                             @php $sparkMax = max(1, $trend->max(fn ($point) => abs($point[$card['key']]))); @endphp
-                            <div class="spark flex-shrink-0 d-none d-sm-flex" aria-hidden="true" title="Last 6 months" style="--spark-color: {{ $card['key'] === 'profit' && $card['value'] < 0 ? 'var(--ds-danger)' : 'var(--series-'.$card['key'].')' }}">
+                            <div class="spark flex-shrink-0 d-none d-sm-flex" aria-hidden="true" title="{{ __('Last 6 months') }}" style="--spark-color: {{ $card['key'] === 'profit' && $card['value'] < 0 ? 'var(--ds-danger)' : 'var(--series-'.$card['key'].')' }}">
                                 @foreach($trend as $point)
                                     <span wire:key="spark-{{ $card['key'] }}-{{ $point['key'] }}" style="height: {{ round(max(0, $point[$card['key']]) / $sparkMax * 100, 1) }}%; animation-delay: {{ $loop->index * 50 }}ms"></span>
                                 @endforeach
@@ -130,11 +130,11 @@
                 <div class="card-body">
                     <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
                         <div>
-                            <h5 class="mb-1">Money in and out</h5>
-                            <small class="text-muted">Last 6 months · click a month to open it</small>
+                            <h5 class="mb-1">{{ __('Money in and out') }}</h5>
+                            <small class="text-muted">{{ __('Last 6 months · click a month to open it') }}</small>
                         </div>
-                        <div class="d-flex flex-wrap gap-3 small" aria-label="Legend">
-                            @foreach(['revenue' => 'Revenue', 'expenses' => 'Expenses', 'purchases' => 'Purchases'] as $measure => $measureLabel)
+                        <div class="d-flex flex-wrap gap-3 small" aria-label="{{ __('Legend') }}">
+                            @foreach(['revenue' => __('Revenue'), 'expenses' => __('Expenses'), 'purchases' => __('Purchases')] as $measure => $measureLabel)
                                 <span><span class="legend-swatch me-1" style="background: var(--series-{{ $measure }})"></span>{{ $measureLabel }}</span>
                             @endforeach
                         </div>
@@ -154,7 +154,7 @@
                                         wire:click="$set('month', '{{ $point['key'] }}')"
                                         class="trend-month {{ $point['key'] === $selected->format('Y-m') ? 'selected' : '' }}"
                                         style="animation-delay: {{ $loop->index * 70 }}ms"
-                                        aria-label="{{ $point['long'] }}: revenue {{ $money($point['revenue']) }}, expenses {{ $money($point['expenses']) }}, purchases {{ $money($point['purchases']) }}, profit {{ $signed($point['profit']) }}">
+                                        aria-label="{{ __(':long: revenue :revenue, expenses :expenses, purchases :purchases, profit :profit', ['long' => $point['long'], 'revenue' => $money($point['revenue']), 'expenses' => $money($point['expenses']), 'purchases' => $money($point['purchases']), 'profit' => $signed($point['profit'])]) }}">
                                     <span class="trend-bar revenue" style="height: {{ round($point['revenue'] / $trendTop * 100, 2) }}%"></span>
                                     <span class="trend-bar costs" style="height: {{ round($point['costs'] / $trendTop * 100, 2) }}%">
                                         @foreach(['purchases', 'expenses'] as $measure)
@@ -165,17 +165,17 @@
                                     </span>
                                     <span class="chart-tooltip">
                                         <span class="d-block text-muted mb-1">{{ $point['long'] }}</span>
-                                        @foreach(['revenue' => 'Revenue', 'expenses' => 'Expenses', 'purchases' => 'Purchases'] as $measure => $measureLabel)
+                                        @foreach(['revenue' => __('Revenue'), 'expenses' => __('Expenses'), 'purchases' => __('Purchases')] as $measure => $measureLabel)
                                             <span class="d-flex justify-content-between gap-3"><span class="text-muted"><span class="line-key me-1" style="background: var(--series-{{ $measure }})"></span>{{ $measureLabel }}</span><strong class="num">{{ $money($point[$measure]) }}</strong></span>
                                         @endforeach
-                                        <span class="d-flex justify-content-between gap-3 border-top mt-1 pt-1"><span class="text-muted">{{ $point['profit'] < 0 ? 'Loss' : 'Profit' }}</span><strong class="num">{{ $signed($point['profit']) }}</strong></span>
+                                        <span class="d-flex justify-content-between gap-3 border-top mt-1 pt-1"><span class="text-muted">{{ $point['profit'] < 0 ? __('Loss') : __('Profit') }}</span><strong class="num">{{ $signed($point['profit']) }}</strong></span>
                                     </span>
                                 </button>
                             @endforeach
                         </div>
                     </div>
                     <div class="trend-labels mt-2 position-relative">
-                        <span class="row-title small text-muted">Profit</span>
+                        <span class="row-title small text-muted">{{ __('Profit') }}</span>
                         @foreach($trend as $point)
                             <div wire:key="trend-label-{{ $point['key'] }}">
                                 <div class="small {{ $point['key'] === $selected->format('Y-m') ? 'fw-bold' : 'text-muted' }}">{{ $point['label'] }}</div>
@@ -187,10 +187,10 @@
                     </div>
 
                     <details class="table-view mt-3" wire:ignore.self>
-                        <summary>Show as a table</summary>
+                        <summary>{{ __('Show as a table') }}</summary>
                         <div class="table-responsive mt-2">
                             <table class="table table-sm mb-0">
-                                <thead><tr><th>Month</th><th class="text-end">Revenue</th><th class="text-end">Expenses</th><th class="text-end">Purchases</th><th class="text-end">Profit</th></tr></thead>
+                                <thead><tr><th>{{ __('Month') }}</th><th class="text-end">{{ __('Revenue') }}</th><th class="text-end">{{ __('Expenses') }}</th><th class="text-end">{{ __('Purchases') }}</th><th class="text-end">{{ __('Profit') }}</th></tr></thead>
                                 <tbody>
                                     @foreach($trend as $point)
                                         <tr wire:key="trend-row-{{ $point['key'] }}"><td>{{ $point['long'] }}</td><td class="text-end num">{{ $money($point['revenue']) }}</td><td class="text-end num">{{ $money($point['expenses']) }}</td><td class="text-end num">{{ $money($point['purchases']) }}</td><td class="text-end num">{{ $signed($point['profit']) }}</td></tr>
@@ -212,18 +212,18 @@
                         // In a loss month the costs are the bigger total, so the parts still add up to 100%
                         $whole = max($current['revenue'], $current['costs']);
                         $parts = collect([
-                            ['key' => 'expenses', 'label' => 'Expenses', 'amount' => $current['expenses']],
-                            ['key' => 'purchases', 'label' => 'Purchases', 'amount' => $current['purchases']],
-                            ['key' => 'profit', 'label' => 'Profit kept', 'amount' => max(0, $current['profit'])],
+                            ['key' => 'expenses', 'label' => __('Expenses'), 'amount' => $current['expenses']],
+                            ['key' => 'purchases', 'label' => __('Purchases'), 'amount' => $current['purchases']],
+                            ['key' => 'profit', 'label' => __('Profit kept'), 'amount' => max(0, $current['profit'])],
                         ])->reject(fn ($part) => $isLoss && $part['key'] === 'profit')
                             ->map(fn ($part) => $part + ['share' => $whole > 0 ? round($part['amount'] / $whole * 100, 1) : 0]);
                     @endphp
-                    <h5 class="mb-1">Where the money went</h5>
-                    <small class="text-muted d-block mb-4">{{ $isLoss ? 'Share of costs' : 'Share of revenue' }} in {{ $selected->format('F') }}</small>
+                    <h5 class="mb-1">{{ __('Where the money went') }}</h5>
+                    <small class="text-muted d-block mb-4">{{ $isLoss ? __('Share of costs in :month', ['month' => $selected->translatedFormat('F')]) : __('Share of revenue in :month', ['month' => $selected->translatedFormat('F')]) }}</small>
                     @if($whole <= 0)
                         <div class="text-center text-muted py-4 my-auto">
                             <i class="ti ti-chart-bar-off fs-1 d-block mb-2"></i>
-                            Nothing recorded in {{ $selected->format('F') }} yet.
+                            {{ __('Nothing recorded in :selected yet.', ['selected' => $selected->translatedFormat('F')]) }}
                         </div>
                     @else
                         <div class="split-bar mb-4" wire:key="split-{{ $selected->format('Y-m') }}" role="img" aria-label="{{ $parts->map(fn ($part) => $part['label'].' '.$money($part['amount']).', '.$part['share'].'%')->implode('; ') }}">
@@ -243,10 +243,10 @@
                         </div>
                         <div class="border-top mt-auto pt-3 d-flex justify-content-between align-items-center gap-2">
                             @if($isLoss)
-                                <span class="text-danger fw-semibold"><i class="ti ti-alert-triangle me-1"></i>Loss this month</span>
+                                <span class="text-danger fw-semibold"><i class="ti ti-alert-triangle me-1"></i>{{ __('Loss this month') }}</span>
                                 <span class="fs-4 fw-bold text-danger num">{{ $signed($current['profit']) }}</span>
                             @else
-                                <span class="text-muted">Profit margin</span>
+                                <span class="text-muted">{{ __('Profit margin') }}</span>
                                 <span class="fs-4 fw-bold">{{ $current['margin'] !== null ? $current['margin'].'%' : '–' }}</span>
                             @endif
                         </div>
@@ -272,25 +272,25 @@
         <div class="card-body">
             <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
                 <div>
-                    <h5 class="mb-1">Revenue by day</h5>
-                    <small class="text-muted">{{ $selected->format('F Y') }}{{ $isCurrentMonth ? ' up to today' : '' }}</small>
+                    <h5 class="mb-1">{{ __('Revenue by day') }}</h5>
+                    <small class="text-muted">{{ $selected->translatedFormat('F Y') }}{{ $isCurrentMonth ? ' '.__('up to today') : '' }}</small>
                 </div>
                 @if($current['revenue'] > 0)
                     <div class="d-flex gap-4">
-                        <div><small class="text-muted d-block">Best day</small><span class="fw-semibold">{{ $bestDay['label'] }} · {{ $money($bestDay['revenue']) }}</span></div>
-                        <div><small class="text-muted d-block">Average per day</small><span class="fw-semibold">{{ $money($daily->avg('revenue')) }}</span></div>
+                        <div><small class="text-muted d-block">{{ __('Best day') }}</small><span class="fw-semibold">{{ $bestDay['label'] }} · {{ $money($bestDay['revenue']) }}</span></div>
+                        <div><small class="text-muted d-block">{{ __('Average per day') }}</small><span class="fw-semibold">{{ $money($daily->avg('revenue')) }}</span></div>
                     </div>
                 @endif
             </div>
             @if($current['revenue'] <= 0)
                 <div class="text-center text-muted py-4">
                     <i class="ti ti-chart-line fs-1 d-block mb-2"></i>
-                    No revenue recorded in {{ $selected->format('F') }} yet.
+                    {{ __('No revenue recorded in :selected yet.', ['selected' => $selected->translatedFormat('F')]) }}
                 </div>
             @else
                 <div wire:key="daily-{{ $selected->format('Y-m') }}">
                     <div class="plot daily" tabindex="0" role="group"
-                         aria-label="Revenue by day. Use the left and right arrow keys to read each day."
+                         aria-label="{{ __('Revenue by day. Use the left and right arrow keys to read each day.') }}"
                          x-data="{
                             points: @js($dailyPoints),
                             active: null,
@@ -331,10 +331,10 @@
                     </div>
                 </div>
                 <details class="table-view mt-2" wire:ignore.self>
-                    <summary>Show days with revenue as a table</summary>
+                    <summary>{{ __('Show days with revenue as a table') }}</summary>
                     <div class="table-responsive mt-2">
                         <table class="table table-sm mb-0">
-                            <thead><tr><th>Day</th><th class="text-end">Revenue</th></tr></thead>
+                            <thead><tr><th>{{ __('Day') }}</th><th class="text-end">{{ __('Revenue') }}</th></tr></thead>
                             <tbody>
                                 @foreach($daily->where('revenue', '>', 0) as $point)
                                     <tr wire:key="daily-row-{{ $selected->format('Y-m') }}-{{ $point['day'] }}"><td>{{ $point['label'] }}</td><td class="text-end num">{{ $money($point['revenue']) }}</td></tr>
@@ -351,23 +351,23 @@
     <div class="card shadow-sm overflow-hidden" style="animation-delay: 380ms">
         <div class="card-header bg-transparent d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
             <div>
-                <h5 class="mb-1">Business locations</h5>
-                <small class="text-muted">{{ $activeLocations }} of {{ $businessCount }} active in {{ $selected->format('F') }}</small>
+                <h5 class="mb-1">{{ __('Business locations') }}</h5>
+                <small class="text-muted">{{ __(':active_locations of :count active in :selected', ['active_locations' => $activeLocations, 'count' => $businessCount, 'selected' => $selected->translatedFormat('F')]) }}</small>
             </div>
             <a href="{{ route('owner.reports.profitandloss') }}" class="btn btn-sm btn-outline-secondary">
-                <i class="ti ti-scale me-1"></i> Profit & Loss report
+                <i class="ti ti-scale me-1"></i> {{ __('Profit & Loss report') }}
             </a>
         </div>
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
                 <thead>
                     <tr>
-                        <th class="ps-4" style="width: 50px;">S/N</th>
-                        <th>Location</th>
-                        <th class="text-end">Revenue</th>
-                        <th class="text-end">Expenses</th>
-                        <th class="text-end">Purchases</th>
-                        <th class="text-end pe-4">Net Profit</th>
+                        <th class="ps-4" style="width: 50px;">{{ __('S/N') }}</th>
+                        <th>{{ __('Location') }}</th>
+                        <th class="text-end">{{ __('Revenue') }}</th>
+                        <th class="text-end">{{ __('Expenses') }}</th>
+                        <th class="text-end">{{ __('Purchases') }}</th>
+                        <th class="text-end pe-4">{{ __('Net Profit') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -381,7 +381,7 @@
                                     <div class="min-w-0">
                                         <div class="fw-semibold">{{ $location['name'] }}</div>
                                         <small class="text-muted">
-                                            {{ $location['type'] ? Str::of($location['type'])->replace('_', ' ')->title() : 'Business' }}
+                                            {{ $location['type'] ? Str::of($location['type'])->replace('_', ' ')->title() : __('Business') }}
                                             @if($location['address']) · {{ Str::limit($location['address'], 30) }}@endif
                                         </small>
                                     </div>
@@ -389,7 +389,7 @@
                             </td>
                             <td class="text-end">
                                 <div class="num fw-semibold">{{ $money($location['revenue']) }}</div>
-                                <div class="d-flex align-items-center justify-content-end gap-2" title="{{ $revenueShare }}% of all revenue">
+                                <div class="d-flex align-items-center justify-content-end gap-2" title="{{ __(':revenue_share% of all revenue', ['revenue_share' => $revenueShare]) }}">
                                     <div class="meter" style="width: 70px;"><span style="width: {{ $revenueShare }}%; background: var(--series-revenue);"></span></div>
                                     <small class="text-muted num" style="width: 32px;">{{ $revenueShare }}%</small>
                                 </div>
@@ -400,7 +400,7 @@
                                 <div class="num fw-bold {{ $location['profit'] < 0 ? 'text-danger' : ($location['profit'] > 0 ? 'text-success' : 'text-muted') }}">
                                     {{ $location['profit'] < 0 ? '−' : '' }}{{ $money(abs($location['profit'])) }}
                                 </div>
-                                <small class="text-muted">{{ $location['margin'] !== null ? $location['margin'].'% margin' : 'No revenue' }}</small>
+                                <small class="text-muted">{{ $location['margin'] !== null ? __(':percent% margin', ['percent' => $location['margin']]) : __('No revenue') }}</small>
                             </td>
                         </tr>
                     @endforeach
@@ -408,7 +408,7 @@
                 <tfoot class="table-light">
                     <tr class="fw-bold">
                         <td class="ps-4"></td>
-                        <td>All locations</td>
+                        <td>{{ __('All locations') }}</td>
                         <td class="text-end num">{{ $money($current['revenue']) }}</td>
                         <td class="text-end num">{{ $money($current['expenses']) }}</td>
                         <td class="text-end num">{{ $money($current['purchases']) }}</td>

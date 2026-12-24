@@ -116,10 +116,10 @@ class RatePlans extends Component
 
         if ($this->editMode) {
             RatePlan::findOrFail($this->ratePlanId)->update($data);
-            session()->flash('message', 'Rate plan updated successfully.');
+            session()->flash('message', __('Rate plan updated successfully.'));
         } else {
             RatePlan::create($data);
-            session()->flash('message', 'Rate plan created successfully.');
+            session()->flash('message', __('Rate plan created successfully.'));
         }
 
         $this->closeModal();
@@ -130,12 +130,12 @@ class RatePlans extends Component
         $ratePlan = RatePlan::findOrFail($id);
 
         if ($ratePlan->reservations()->exists()) {
-            session()->flash('error', 'Cannot delete rate plan with existing reservations.');
+            session()->flash('error', __('Cannot delete rate plan with existing reservations.'));
             return;
         }
 
         $ratePlan->delete();
-        session()->flash('message', 'Rate plan deleted successfully.');
+        session()->flash('message', __('Rate plan deleted successfully.'));
     }
 
     public function closeModal()

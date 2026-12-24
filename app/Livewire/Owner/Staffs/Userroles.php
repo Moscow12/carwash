@@ -217,7 +217,7 @@ class Userroles extends Component
         $existing = $this->editingId ? $this->findAssignment($this->editingId) : null;
 
         if ($this->editingId && ! $existing) {
-            session()->flash('error', 'Role assignment not found.');
+            session()->flash('error', __('Role assignment not found.'));
             $this->closeModal();
             return;
         }
@@ -231,9 +231,9 @@ class Userroles extends Component
             'outlet_id' => ['nullable', Rule::exists('pos_outlets', 'id')->where('business_id', $this->business_id)],
             'role' => 'required|in:owner,admin,manager,cashier,waiter,bartender,receptionist,housekeeping,kitchen,accountant,viewer',
         ], [
-            'business_id.in' => 'Choose one of your businesses.',
-            'user_id.in' => 'Choose someone who works at this business. Add them on the Staff page with a login first.',
-            'outlet_id.exists' => 'Choose an outlet of this business.',
+            'business_id.in' => __('Choose one of your businesses.'),
+            'user_id.in' => __('Choose someone who works at this business. Add them on the Staff page with a login first.'),
+            'outlet_id.exists' => __('Choose an outlet of this business.'),
         ]);
 
         try {
@@ -251,7 +251,7 @@ class Userroles extends Component
                 $roleAssignment = $existing;
                 if ($roleAssignment) {
                     $roleAssignment->update($data);
-                    session()->flash('message', 'User role updated successfully.');
+                    session()->flash('message', __('User role updated successfully.'));
                 }
             } else {
                 // Check for duplicate
@@ -262,13 +262,13 @@ class Userroles extends Component
                     ->exists();
 
                 if ($exists) {
-                    session()->flash('error', 'This user already has this role for the selected business/outlet.');
+                    session()->flash('error', __('This user already has this role for the selected business/outlet.'));
                     DB::rollBack();
                     return;
                 }
 
                 UserBusinessRole::create($data);
-                session()->flash('message', 'User role assigned successfully.');
+                session()->flash('message', __('User role assigned successfully.'));
             }
 
             DB::commit();
@@ -276,7 +276,7 @@ class Userroles extends Component
             $this->loadStats();
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Error saving user role: ' . $e->getMessage());
+            session()->flash('error', __('Error saving user role: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -288,7 +288,7 @@ class Userroles extends Component
                 'is_active' => !$roleAssignment->is_active,
             ]);
             $this->loadStats();
-            session()->flash('message', 'User role status updated.');
+            session()->flash('message', __('User role status updated.'));
         }
     }
 
@@ -299,10 +299,10 @@ class Userroles extends Component
             if ($roleAssignment) {
                 $roleAssignment->delete();
                 $this->loadStats();
-                session()->flash('message', 'User role removed successfully.');
+                session()->flash('message', __('User role removed successfully.'));
             }
         } catch (\Exception $e) {
-            session()->flash('error', 'Error deleting user role: ' . $e->getMessage());
+            session()->flash('error', __('Error deleting user role: :error', ['error' => $e->getMessage()]));
         }
     }
 

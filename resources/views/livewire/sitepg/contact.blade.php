@@ -4,9 +4,9 @@
         <div class="container position-relative">
             <div class="row align-items-center" style="min-height: 50vh;">
                 <div class="col-lg-8 mx-auto text-center">
-                    <h1 class="hero-title">Contact <span class="gradient-text">Us</span></h1>
+                    <h1 class="hero-title"><x-ui.accent-title :text="__('Contact *Us*')" /></h1>
                     <p class="hero-subtitle">
-                        Get in touch with us. We'd love to hear from you!
+                        {{ __('Get in touch with us. We\'d love to hear from you!') }}
                     </p>
                 </div>
             </div>
@@ -19,9 +19,9 @@
             <div class="row g-5">
                 <!-- Contact Info -->
                 <div class="col-lg-5">
-                    <h2 class="section-title mb-4">Get in <span class="gradient-text">Touch</span></h2>
+                    <h2 class="section-title mb-4"><x-ui.accent-title :text="__('Get in *Touch*')" /></h2>
                     <p class="text-muted mb-5">
-                        Have questions about BIMS or need support? Our team is here to help you get the most out of our business information management system.
+                        {{ __('Have questions about BIMS or need support? Our team is here to help you get the most out of our business information management system.') }}
                     </p>
 
                     <div class="d-flex mb-4">
@@ -29,8 +29,8 @@
                             <i class="fas fa-map-marker-alt"></i>
                         </div>
                         <div class="ms-4">
-                            <h5 class="fw-bold mb-1">Our Location</h5>
-                            <p class="text-muted mb-0">Dodoma, Tanzania</p>
+                            <h5 class="fw-bold mb-1">{{ __('Our Location') }}</h5>
+                            <p class="text-muted mb-0">{{ __('Dodoma, Tanzania') }}</p>
                         </div>
                     </div>
 
@@ -39,7 +39,7 @@
                             <i class="fas fa-phone"></i>
                         </div>
                         <div class="ms-4">
-                            <h5 class="fw-bold mb-1">Phone Number</h5>
+                            <h5 class="fw-bold mb-1">{{ __('Phone Number') }}</h5>
                             <p class="text-muted mb-0">+255 659 811 966</p>
                         </div>
                     </div>
@@ -49,7 +49,7 @@
                             <i class="fas fa-envelope"></i>
                         </div>
                         <div class="ms-4">
-                            <h5 class="fw-bold mb-1">Email Address</h5>
+                            <h5 class="fw-bold mb-1">{{ __('Email Address') }}</h5>
                             <p class="text-muted mb-0">info@techscales.co.tz</p>
                         </div>
                     </div>
@@ -59,14 +59,14 @@
                             <i class="fas fa-clock"></i>
                         </div>
                         <div class="ms-4">
-                            <h5 class="fw-bold mb-1">Business Hours</h5>
-                            <p class="text-muted mb-0">Mon - Sat: 8:00 AM - 6:00 PM</p>
+                            <h5 class="fw-bold mb-1">{{ __('Business Hours') }}</h5>
+                            <p class="text-muted mb-0">{{ __('Mon - Sat: 8:00 AM - 6:00 PM') }}</p>
                         </div>
                     </div>
 
                     <!-- Social Links -->
                     <div class="mt-5">
-                        <h5 class="fw-bold mb-3">Follow Us</h5>
+                        <h5 class="fw-bold mb-3">{{ __('Follow Us') }}</h5>
                         <div class="d-flex gap-2">
                             <a href="#" class="social-link" style="background: var(--bims-accent);">
                                 <i class="fab fa-facebook-f"></i>
@@ -87,7 +87,7 @@
                 <!-- Contact Form -->
                 <div class="col-lg-7">
                     <div class="feature-card p-4 p-lg-5">
-                        <h3 class="fw-bold mb-4">Send us a Message</h3>
+                        <h3 class="fw-bold mb-4">{{ __('Send us a Message') }}</h3>
 
                         @if (session()->has('success'))
                             <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -99,55 +99,55 @@
                         <form wire:submit.prevent="submit">
                             <div class="row g-3">
                                 <div class="col-md-6">
-                                    <label class="form-label fw-semibold">Full Name</label>
+                                    <label class="form-label fw-semibold">{{ __('Full Name') }}</label>
                                     <input type="text"
                                            wire:model="name"
                                            class="form-control form-control-site @error('name') is-invalid @enderror"
-                                           placeholder="Enter your name">
+                                           placeholder="{{ __('Enter your name') }}">
                                     @error('name')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label fw-semibold">Email Address</label>
+                                    <label class="form-label fw-semibold">{{ __('Email Address') }}</label>
                                     <input type="email"
                                            wire:model="email"
                                            class="form-control form-control-site @error('email') is-invalid @enderror"
-                                           placeholder="Enter your email">
+                                           placeholder="{{ __('Enter your email') }}">
                                     @error('email')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label fw-semibold">Phone Number</label>
+                                    <label class="form-label fw-semibold">{{ __('Phone Number') }}</label>
                                     <input type="tel"
                                            wire:model="phone"
                                            class="form-control form-control-site @error('phone') is-invalid @enderror"
-                                           placeholder="Enter your phone">
+                                           placeholder="{{ __('Enter your phone') }}">
                                     @error('phone')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label fw-semibold">Subject</label>
+                                    <label class="form-label fw-semibold">{{ __('Subject') }}</label>
                                     <input type="text"
                                            wire:model="subject"
                                            class="form-control form-control-site @error('subject') is-invalid @enderror"
-                                           placeholder="Enter subject">
+                                           placeholder="{{ __('Enter subject') }}">
                                     @error('subject')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
 
                                 <div class="col-12">
-                                    <label class="form-label fw-semibold">Message</label>
+                                    <label class="form-label fw-semibold">{{ __('Message') }}</label>
                                     <textarea wire:model="message"
                                               class="form-control form-control-site @error('message') is-invalid @enderror"
                                               rows="5"
-                                              placeholder="Write your message here..."></textarea>
+                                              placeholder="{{ __('Write your message here...') }}"></textarea>
                                     @error('message')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
@@ -156,10 +156,10 @@
                                 <div class="col-12">
                                     <button type="submit" class="btn btn-bims btn-lg w-100">
                                         <span wire:loading.remove wire:target="submit">
-                                            <i class="fas fa-paper-plane me-2"></i>Send Message
+                                            <i class="fas fa-paper-plane me-2"></i>{{ __('Send Message') }}
                                         </span>
                                         <span wire:loading wire:target="submit">
-                                            <i class="fas fa-spinner fa-spin me-2"></i>Sending...
+                                            <i class="fas fa-spinner fa-spin me-2"></i>{{ __('Sending...') }}
                                         </span>
                                     </button>
                                 </div>
@@ -175,8 +175,8 @@
     <section class="section-padding bg-light">
         <div class="container">
             <div class="text-center mb-5">
-                <h2 class="section-title">Find <span class="gradient-text">Us</span></h2>
-                <p class="section-subtitle">Visit our office in Dodoma, Tanzania</p>
+                <h2 class="section-title"><x-ui.accent-title :text="__('Find *Us*')" /></h2>
+                <p class="section-subtitle">{{ __('Visit our office in Dodoma, Tanzania') }}</p>
             </div>
 
             <div class="feature-card p-0 overflow-hidden">
@@ -197,8 +197,8 @@
     <section class="section-padding">
         <div class="container">
             <div class="text-center mb-5">
-                <h2 class="section-title">Frequently Asked <span class="gradient-text">Questions</span></h2>
-                <p class="section-subtitle">Quick answers to common questions</p>
+                <h2 class="section-title"><x-ui.accent-title :text="__('Frequently Asked *Questions*')" /></h2>
+                <p class="section-subtitle">{{ __('Quick answers to common questions') }}</p>
             </div>
 
             <div class="row justify-content-center">
@@ -207,12 +207,12 @@
                         <div class="accordion-item border-0 mb-3 feature-card p-0">
                             <h2 class="accordion-header">
                                 <button class="accordion-button fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
-                                    What is BIMS?
+                                    {{ __('What is BIMS?') }}
                                 </button>
                             </h2>
                             <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
                                 <div class="accordion-body text-muted">
-                                    BIMS (Business Information Management System) is a software platform for running hotels, restaurants, bars, shops, rental properties and carwashes. It covers sales, bookings, stock, staff, invoicing and analytics.
+                                    {{ __('BIMS (Business Information Management System) is a software platform for running hotels, restaurants, bars, shops, rental properties and carwashes. It covers sales, bookings, stock, staff, invoicing and analytics.') }}
                                 </div>
                             </div>
                         </div>
@@ -220,12 +220,12 @@
                         <div class="accordion-item border-0 mb-3 feature-card p-0">
                             <h2 class="accordion-header">
                                 <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
-                                    How can I get started with BIMS?
+                                    {{ __('How can I get started with BIMS?') }}
                                 </button>
                             </h2>
                             <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
                                 <div class="accordion-body text-muted">
-                                    Simply register for an account on our website. You'll get access to a free trial to explore all features. Our team will guide you through the setup process.
+                                    {{ __('Simply register for an account on our website. You\'ll get access to a free trial to explore all features. Our team will guide you through the setup process.') }}
                                 </div>
                             </div>
                         </div>
@@ -233,12 +233,12 @@
                         <div class="accordion-item border-0 mb-3 feature-card p-0">
                             <h2 class="accordion-header">
                                 <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
-                                    Do you provide customer support?
+                                    {{ __('Do you provide customer support?') }}
                                 </button>
                             </h2>
                             <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
                                 <div class="accordion-body text-muted">
-                                    Yes! We provide 24/7 customer support via phone, email, and live chat. Our dedicated team is always ready to help you with any questions or issues.
+                                    {{ __('Yes! We provide 24/7 customer support via phone, email, and live chat. Our dedicated team is always ready to help you with any questions or issues.') }}
                                 </div>
                             </div>
                         </div>
@@ -246,12 +246,12 @@
                         <div class="accordion-item border-0 feature-card p-0">
                             <h2 class="accordion-header">
                                 <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
-                                    Is BIMS suitable for small businesses?
+                                    {{ __('Is BIMS suitable for small businesses?') }}
                                 </button>
                             </h2>
                             <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
                                 <div class="accordion-body text-muted">
-                                    Absolutely! BIMS is designed to scale with your business. Whether you're running a single location or multiple branches, our system adapts to your needs.
+                                    {{ __('Absolutely! BIMS is designed to scale with your business. Whether you\'re running a single location or multiple branches, our system adapts to your needs.') }}
                                 </div>
                             </div>
                         </div>

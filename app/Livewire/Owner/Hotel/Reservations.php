@@ -256,12 +256,12 @@ class Reservations extends Component
         if ($this->editMode) {
             $reservation = Reservation::findOrFail($this->reservationId);
             $reservation->update($data);
-            session()->flash('message', 'Reservation updated successfully.');
+            session()->flash('message', __('Reservation updated successfully.'));
         } else {
             $data['reservation_no'] = 'RES-' . strtoupper(uniqid());
             $data['created_by'] = Auth::id();
             Reservation::create($data);
-            session()->flash('message', 'Reservation created successfully.');
+            session()->flash('message', __('Reservation created successfully.'));
         }
 
         $this->closeModal();
@@ -272,12 +272,12 @@ class Reservations extends Component
         $reservation = Reservation::findOrFail($id);
 
         if (in_array($reservation->status, ['checked_in', 'checked_out'])) {
-            session()->flash('error', 'Cannot cancel a reservation that is already checked-in or checked-out.');
+            session()->flash('error', __('Cannot cancel a reservation that is already checked-in or checked-out.'));
             return;
         }
 
         $reservation->update(['status' => 'cancelled']);
-        session()->flash('message', 'Reservation cancelled successfully.');
+        session()->flash('message', __('Reservation cancelled successfully.'));
     }
 
     public function confirmReservation($id)
@@ -285,12 +285,12 @@ class Reservations extends Component
         $reservation = Reservation::findOrFail($id);
 
         if ($reservation->status !== 'pending') {
-            session()->flash('error', 'Only pending reservations can be confirmed.');
+            session()->flash('error', __('Only pending reservations can be confirmed.'));
             return;
         }
 
         $reservation->update(['status' => 'confirmed']);
-        session()->flash('message', 'Reservation confirmed successfully.');
+        session()->flash('message', __('Reservation confirmed successfully.'));
     }
 
     public function closeModal()

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="UTF-8">
-    <title>Payment Result</title>
+    <title>{{ __('Payment Result') }}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <style>
         body { font-family: system-ui, -apple-system, sans-serif; background: #f5f6fa; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
@@ -20,23 +20,23 @@
     <div class="card">
         @if ($error)
             <div class="icon failed">&#10007;</div>
-            <h1>Payment Status Unavailable</h1>
+            <h1>{{ __('Payment Status Unavailable') }}</h1>
             <p>{{ $error }}</p>
         @elseif ($transaction && $transaction->status === 'completed')
             <div class="icon success">&#10003;</div>
-            <h1>Payment Successful</h1>
-            <p>Your subscription has been activated. Thank you!</p>
+            <h1>{{ __('Payment Successful') }}</h1>
+            <p>{{ __('Your subscription has been activated. Thank you!') }}</p>
         @elseif ($transaction && $transaction->status === 'failed')
             <div class="icon failed">&#10007;</div>
-            <h1>Payment Failed</h1>
-            <p>Your payment could not be completed. Please try again.</p>
+            <h1>{{ __('Payment Failed') }}</h1>
+            <p>{{ __('Your payment could not be completed. Please try again.') }}</p>
         @else
             <div class="icon pending">&#8987;</div>
-            <h1>Payment Pending</h1>
-            <p>We are still confirming your payment status.</p>
+            <h1>{{ __('Payment Pending') }}</h1>
+            <p>{{ __('We are still confirming your payment status.') }}</p>
         @endif
 
-        <a class="button" href="{{ route('owner.subscription') }}">Back to Subscription</a>
+        <a class="button" href="{{ route('owner.subscription') }}">{{ __('Back to Subscription') }}</a>
     </div>
 </body>
 </html>

@@ -17,11 +17,11 @@
     {{-- Header --}}
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h3 class="mb-1">Purchases</h3>
-            <p class="text-muted mb-0">Manage purchase orders from suppliers</p>
+            <h3 class="mb-1">{{ __('Purchases') }}</h3>
+            <p class="text-muted mb-0">{{ __('Manage purchase orders from suppliers') }}</p>
         </div>
         <button wire:click="openAddModal" class="btn btn-primary">
-            <i class="ti ti-plus me-1"></i> New Purchase
+            <i class="ti ti-plus me-1"></i> {{ __('New Purchase') }}
         </button>
     </div>
 
@@ -31,7 +31,7 @@
         <div class="col-12">
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-transparent py-2">
-                    <h6 class="mb-0 text-muted"><i class="ti ti-package me-1"></i> Purchase Status</h6>
+                    <h6 class="mb-0 text-muted"><i class="ti ti-package me-1"></i> {{ __('Purchase Status') }}</h6>
                 </div>
                 <div class="card-body py-3">
                     <div class="row g-3">
@@ -41,7 +41,7 @@
                                     <i class="ti ti-shopping-cart fs-5"></i>
                                 </div>
                                 <div>
-                                    <div class="text-muted small">Total</div>
+                                    <div class="text-muted small">{{ __('Total') }}</div>
                                     <div class="h5 mb-0">{{ number_format($stats['total']) }}</div>
                                 </div>
                             </div>
@@ -52,7 +52,7 @@
                                     <i class="ti ti-check fs-5"></i>
                                 </div>
                                 <div>
-                                    <div class="text-muted small">Received</div>
+                                    <div class="text-muted small">{{ __('Received') }}</div>
                                     <div class="h5 mb-0">{{ number_format($stats['received']) }}</div>
                                 </div>
                             </div>
@@ -63,7 +63,7 @@
                                     <i class="ti ti-clock fs-5"></i>
                                 </div>
                                 <div>
-                                    <div class="text-muted small">Pending</div>
+                                    <div class="text-muted small">{{ __('Pending') }}</div>
                                     <div class="h5 mb-0">{{ number_format($stats['pending']) }}</div>
                                 </div>
                             </div>
@@ -74,7 +74,7 @@
                                     <i class="ti ti-x fs-5"></i>
                                 </div>
                                 <div>
-                                    <div class="text-muted small">Canceled</div>
+                                    <div class="text-muted small">{{ __('Canceled') }}</div>
                                     <div class="h5 mb-0">{{ number_format($stats['canceled']) }}</div>
                                 </div>
                             </div>
@@ -88,7 +88,7 @@
         <div class="col-12">
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-transparent py-2">
-                    <h6 class="mb-0 text-muted"><i class="ti ti-cash me-1"></i> Payment Status</h6>
+                    <h6 class="mb-0 text-muted"><i class="ti ti-cash me-1"></i> {{ __('Payment Status') }}</h6>
                 </div>
                 <div class="card-body py-3">
                     <div class="row g-3">
@@ -98,7 +98,7 @@
                                     <i class="ti ti-circle-check fs-5"></i>
                                 </div>
                                 <div>
-                                    <div class="text-muted small">Paid ({{ number_format($stats['paid']) }})</div>
+                                    <div class="text-muted small">{{ __('Paid') }} ({{ number_format($stats['paid']) }})</div>
                                     <div class="h5 mb-0 text-success">TZS {{ number_format($stats['paid_value'], 0) }}</div>
                                 </div>
                             </div>
@@ -109,7 +109,7 @@
                                     <i class="ti ti-circle-x fs-5"></i>
                                 </div>
                                 <div>
-                                    <div class="text-muted small">Unpaid ({{ number_format($stats['unpaid']) }})</div>
+                                    <div class="text-muted small">{{ __('Unpaid') }} ({{ number_format($stats['unpaid']) }})</div>
                                     <div class="h5 mb-0 text-danger">TZS {{ number_format($stats['unpaid_value'], 0) }}</div>
                                 </div>
                             </div>
@@ -120,7 +120,7 @@
                                     <i class="ti ti-currency-dollar fs-5"></i>
                                 </div>
                                 <div>
-                                    <div class="text-muted small">Total Value (Received)</div>
+                                    <div class="text-muted small">{{ __('Total Value (Received)') }}</div>
                                     <div class="h5 mb-0">TZS {{ number_format($stats['total_value'], 0) }}</div>
                                 </div>
                             </div>
@@ -140,7 +140,7 @@
                         <span class="input-group-text bg-transparent border-end-0">
                             <i class="ti ti-search"></i>
                         </span>
-                        <input type="text" wire:model.live.debounce.300ms="search" class="form-control border-start-0 ps-0" placeholder="Search item or supplier...">
+                        <input type="text" wire:model.live.debounce.300ms="search" class="form-control border-start-0 ps-0" placeholder="{{ __('Search item or supplier...') }}">
                     </div>
                 </div>
                 <div class="col-md-2">
@@ -148,30 +148,30 @@
                         name="selectedBusiness"
                         :options="$ownerBusinesses"
                         wire:model.live="selectedBusiness"
-                        placeholder="All Businesses"
+                        :placeholder="__('All Businesses')"
                         wrapper="false"
                     />
                 </div>
                 <div class="col-md-2">
                     <x-forms.select2
                         name="purchaseStatusFilter"
-                        :options="[['id' => '', 'name' => 'All Purchase Status'], ['id' => 'received', 'name' => 'Received'], ['id' => 'pending', 'name' => 'Pending'], ['id' => 'canceled', 'name' => 'Canceled']]"
+                        :options="[['id' => '', 'name' => __('All Purchase Status')], ['id' => 'received', 'name' => __('Received')], ['id' => 'pending', 'name' => __('Pending')], ['id' => 'canceled', 'name' => __('Canceled')]]"
                         wire:model.live="purchaseStatusFilter"
-                        placeholder="All Purchase Status"
+                        :placeholder="__('All Purchase Status')"
                         wrapper="false"
                     />
                 </div>
                 <div class="col-md-2">
                     <x-forms.select2
                         name="paymentStatusFilter"
-                        :options="[['id' => '', 'name' => 'All Payment Status'], ['id' => 'paid', 'name' => 'Paid'], ['id' => 'unpaid', 'name' => 'Unpaid'], ['id' => 'pending', 'name' => 'Pending'], ['id' => 'refunded', 'name' => 'Refunded']]"
+                        :options="[['id' => '', 'name' => __('All Payment Status')], ['id' => 'paid', 'name' => __('Paid')], ['id' => 'unpaid', 'name' => __('Unpaid')], ['id' => 'pending', 'name' => __('Pending')], ['id' => 'refunded', 'name' => __('Refunded')]]"
                         wire:model.live="paymentStatusFilter"
-                        placeholder="All Payment Status"
+                        :placeholder="__('All Payment Status')"
                         wrapper="false"
                     />
                 </div>
                 <div class="col-md-3 text-end">
-                    <span class="text-muted small">{{ $purchases->total() }} purchase(s)</span>
+                    <span class="text-muted small">{{ __(':count purchase(s)', ['count' => $purchases->total()]) }}</span>
                 </div>
             </div>
         </div>
@@ -183,22 +183,22 @@
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th class="border-0">Date</th>
-                        <th class="border-0">Item</th>
-                        <th class="border-0">Supplier</th>
-                        <th class="border-0 text-end">Qty</th>
-                        <th class="border-0 text-end">Price</th>
-                        <th class="border-0 text-end">Total</th>
-                        <th class="border-0 text-center">Purchase</th>
-                        <th class="border-0 text-center">Payment</th>
-                        <th class="border-0 text-end" style="width: 100px;">Actions</th>
+                        <th class="border-0">{{ __('Date') }}</th>
+                        <th class="border-0">{{ __('Item') }}</th>
+                        <th class="border-0">{{ __('Supplier') }}</th>
+                        <th class="border-0 text-end">{{ __('Qty') }}</th>
+                        <th class="border-0 text-end">{{ __('Price') }}</th>
+                        <th class="border-0 text-end">{{ __('Total') }}</th>
+                        <th class="border-0 text-center">{{ __('Purchase') }}</th>
+                        <th class="border-0 text-center">{{ __('Payment') }}</th>
+                        <th class="border-0 text-end" style="width: 100px;">{{ __('Actions') }}</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($purchases as $purchase)
                     <tr>
                         <td>
-                            <div class="fw-medium">{{ $purchase->created_at->format('M d, Y') }}</div>
+                            <div class="fw-medium">{{ $purchase->created_at->translatedFormat('M d, Y') }}</div>
                             <small class="text-muted">{{ $purchase->created_at->format('h:i A') }}</small>
                         </td>
                         <td>
@@ -227,23 +227,23 @@
                         <td class="text-end">
                             <div class="fw-medium">TZS {{ number_format($purchase->total, 0) }}</div>
                             @if($purchase->discount > 0)
-                                <small class="text-success">-{{ number_format($purchase->discount, 0) }} disc</small>
+                                <small class="text-success">{{ __('-:count disc', ['count' => number_format($purchase->discount, 0)]) }}</small>
                             @endif
                         </td>
                         <td class="text-center">
                             <div class="dropdown">
                                 <button class="badge bg-{{ $purchase->purchase_status_badge_class }}-subtle text-{{ $purchase->purchase_status_badge_class }} border-0 dropdown-toggle" data-bs-toggle="dropdown">
-                                    {{ $purchase->purchase_status_label }}
+                                    {{ __($purchase->purchase_status_label) }}
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li><a class="dropdown-item" href="#" wire:click.prevent="updatePurchaseStatus('{{ $purchase->id }}', 'received')">
-                                        <i class="ti ti-check text-success me-2"></i> Received
+                                        <i class="ti ti-check text-success me-2"></i> {{ __('Received') }}
                                     </a></li>
                                     <li><a class="dropdown-item" href="#" wire:click.prevent="updatePurchaseStatus('{{ $purchase->id }}', 'pending')">
-                                        <i class="ti ti-clock text-warning me-2"></i> Pending
+                                        <i class="ti ti-clock text-warning me-2"></i> {{ __('Pending') }}
                                     </a></li>
                                     <li><a class="dropdown-item" href="#" wire:click.prevent="updatePurchaseStatus('{{ $purchase->id }}', 'canceled')">
-                                        <i class="ti ti-x text-danger me-2"></i> Canceled
+                                        <i class="ti ti-x text-danger me-2"></i> {{ __('Canceled') }}
                                     </a></li>
                                 </ul>
                             </div>
@@ -251,31 +251,31 @@
                         <td class="text-center">
                             <div class="dropdown">
                                 <button class="badge bg-{{ $purchase->payment_status_badge_class }}-subtle text-{{ $purchase->payment_status_badge_class }} border-0 dropdown-toggle" data-bs-toggle="dropdown">
-                                    {{ $purchase->payment_status_label }}
+                                    {{ __($purchase->payment_status_label) }}
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li><a class="dropdown-item" href="#" wire:click.prevent="updatePaymentStatus('{{ $purchase->id }}', 'paid')">
-                                        <i class="ti ti-circle-check text-success me-2"></i> Paid
+                                        <i class="ti ti-circle-check text-success me-2"></i> {{ __('Paid') }}
                                     </a></li>
                                     <li><a class="dropdown-item" href="#" wire:click.prevent="updatePaymentStatus('{{ $purchase->id }}', 'unpaid')">
-                                        <i class="ti ti-circle-x text-danger me-2"></i> Unpaid
+                                        <i class="ti ti-circle-x text-danger me-2"></i> {{ __('Unpaid') }}
                                     </a></li>
                                     <li><a class="dropdown-item" href="#" wire:click.prevent="updatePaymentStatus('{{ $purchase->id }}', 'pending')">
-                                        <i class="ti ti-clock text-warning me-2"></i> Pending
+                                        <i class="ti ti-clock text-warning me-2"></i> {{ __('Pending') }}
                                     </a></li>
                                     <li><hr class="dropdown-divider"></li>
                                     <li><a class="dropdown-item" href="#" wire:click.prevent="updatePaymentStatus('{{ $purchase->id }}', 'refunded')">
-                                        <i class="ti ti-arrow-back text-info me-2"></i> Refunded
+                                        <i class="ti ti-arrow-back text-info me-2"></i> {{ __('Refunded') }}
                                     </a></li>
                                 </ul>
                             </div>
                         </td>
                         <td class="text-end">
                             <div class="btn-group btn-group-sm">
-                                <button wire:click="openEditModal('{{ $purchase->id }}')" class="btn btn-outline-primary" title="Edit">
+                                <button wire:click="openEditModal('{{ $purchase->id }}')" class="btn btn-outline-primary" title="{{ __('Edit') }}">
                                     <i class="ti ti-edit"></i>
                                 </button>
-                                <button wire:click="deletePurchase('{{ $purchase->id }}')" wire:confirm="Are you sure you want to delete this purchase?" class="btn btn-outline-danger" title="Delete">
+                                <button wire:click="deletePurchase('{{ $purchase->id }}')" wire:confirm="{{ __('Are you sure you want to delete this purchase?') }}" class="btn btn-outline-danger" title="{{ __('Delete') }}">
                                     <i class="ti ti-trash"></i>
                                 </button>
                             </div>
@@ -287,10 +287,10 @@
                             <div class="avatar avatar-lg bg-light text-muted rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 64px; height: 64px;">
                                 <i class="ti ti-shopping-cart fs-1"></i>
                             </div>
-                            <h6 class="text-muted">No purchases found</h6>
-                            <p class="text-muted small mb-3">Start by creating your first purchase order</p>
+                            <h6 class="text-muted">{{ __('No purchases found') }}</h6>
+                            <p class="text-muted small mb-3">{{ __('Start by creating your first purchase order') }}</p>
                             <button wire:click="openAddModal" class="btn btn-primary btn-sm">
-                                <i class="ti ti-plus me-1"></i> New Purchase
+                                <i class="ti ti-plus me-1"></i> {{ __('New Purchase') }}
                             </button>
                         </td>
                     </tr>
@@ -313,7 +313,7 @@
                 <div class="modal-header border-0 pb-0">
                     <h5 class="modal-title">
                         <i class="ti ti-{{ $editMode ? 'edit' : 'plus' }} me-2"></i>
-                        {{ $editMode ? 'Edit Purchase' : 'New Purchase' }}
+                        {{ $editMode ? __('Edit Purchase') : __('New Purchase') }}
                     </h5>
                     <button type="button" class="btn-close" wire:click="closeModal"></button>
                 </div>
@@ -322,31 +322,31 @@
                         <div class="row g-3">
                             {{-- Item --}}
                             <div class="col-md-6">
-                                <label class="form-label">Product <span class="text-danger">*</span></label>
+                                <label class="form-label">{{ __('Product') }} <span class="text-danger">*</span></label>
                                 <x-forms.select2
                                     name="item_id"
-                                    :options="collect($availableItems)->map(fn($item) => ['id' => $item['id'], 'name' => $item['name'] . ' (Stock: ' . $this->getItemBalance($item['id']) . ')'])"
+                                    :options="collect($availableItems)->map(fn($item) => ['id' => $item['id'], 'name' => $item['name'] . ' ('.__('Stock').': ' . $this->getItemBalance($item['id']) . ')'])"
                                     wire:model="item_id"
-                                    placeholder="Select Product"
+                                    :placeholder="__('Select Product')"
                                     wrapper="false"
                                 />
                                 @error('item_id') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                                 @if(count($availableItems) === 0)
                                     <small class="text-warning">
                                         <i class="ti ti-alert-triangle me-1"></i>
-                                        No products found. Only items with type "product" can be purchased.
+                                        {{ __('No products found. Only items with type "product" can be purchased.') }}
                                     </small>
                                 @endif
                             </div>
 
                             {{-- Supplier --}}
                             <div class="col-md-6">
-                                <label class="form-label">Supplier <span class="text-danger">*</span></label>
+                                <label class="form-label">{{ __('Supplier') }} <span class="text-danger">*</span></label>
                                 <x-forms.select2
                                     name="supplier_id"
                                     :options="$availableSuppliers"
                                     wire:model="supplier_id"
-                                    placeholder="Select Supplier"
+                                    :placeholder="__('Select Supplier')"
                                     wrapper="false"
                                 />
                                 @error('supplier_id') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
@@ -354,14 +354,14 @@
 
                             {{-- Quantity --}}
                             <div class="col-md-4">
-                                <label class="form-label">Quantity <span class="text-danger">*</span></label>
+                                <label class="form-label">{{ __('Quantity') }} <span class="text-danger">*</span></label>
                                 <input type="number" wire:model="quantity" class="form-control @error('quantity') is-invalid @enderror" placeholder="0" min="0.01" step="0.01">
                                 @error('quantity') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
 
                             {{-- Price --}}
                             <div class="col-md-4">
-                                <label class="form-label">Unit Price <span class="text-danger">*</span></label>
+                                <label class="form-label">{{ __('Unit Price') }} <span class="text-danger">*</span></label>
                                 <div class="input-group">
                                     <span class="input-group-text">TZS</span>
                                     <input type="number" wire:model="price" class="form-control @error('price') is-invalid @enderror" placeholder="0" min="0" step="1">
@@ -371,7 +371,7 @@
 
                             {{-- Discount --}}
                             <div class="col-md-4">
-                                <label class="form-label">Discount</label>
+                                <label class="form-label">{{ __('Discount') }}</label>
                                 <div class="input-group">
                                     <span class="input-group-text">TZS</span>
                                     <input type="number" wire:model="discount" class="form-control" placeholder="0" min="0" step="1">
@@ -380,26 +380,26 @@
 
                             {{-- Purchase Status --}}
                             <div class="col-md-6">
-                                <label class="form-label">Purchase Status <span class="text-danger">*</span></label>
+                                <label class="form-label">{{ __('Purchase Status') }} <span class="text-danger">*</span></label>
                                 <x-forms.select2
                                     name="purchase_status"
-                                    :options="[['id' => 'pending', 'name' => 'Pending'], ['id' => 'received', 'name' => 'Received'], ['id' => 'canceled', 'name' => 'Canceled']]"
+                                    :options="[['id' => 'pending', 'name' => __('Pending')], ['id' => 'received', 'name' => __('Received')], ['id' => 'canceled', 'name' => __('Canceled')]]"
                                     wire:model="purchase_status"
                                     wrapper="false"
                                 />
                                 @error('purchase_status') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                                 <small class="text-muted">
                                     <i class="ti ti-info-circle me-1"></i>
-                                    "Received" updates stock balance
+                                    {{ __('"Received" updates stock balance') }}
                                 </small>
                             </div>
 
                             {{-- Payment Status --}}
                             <div class="col-md-6">
-                                <label class="form-label">Payment Status <span class="text-danger">*</span></label>
+                                <label class="form-label">{{ __('Payment Status') }} <span class="text-danger">*</span></label>
                                 <x-forms.select2
                                     name="payment_status"
-                                    :options="[['id' => 'unpaid', 'name' => 'Unpaid'], ['id' => 'paid', 'name' => 'Paid'], ['id' => 'pending', 'name' => 'Pending'], ['id' => 'refunded', 'name' => 'Refunded'], ['id' => 'canceled', 'name' => 'Canceled']]"
+                                    :options="[['id' => 'unpaid', 'name' => __('Unpaid')], ['id' => 'paid', 'name' => __('Paid')], ['id' => 'pending', 'name' => __('Pending')], ['id' => 'refunded', 'name' => __('Refunded')], ['id' => 'canceled', 'name' => __('Canceled')]]"
                                     wire:model="payment_status"
                                     wrapper="false"
                                 />
@@ -408,19 +408,19 @@
 
                             {{-- Notes --}}
                             <div class="col-12">
-                                <label class="form-label">Notes</label>
-                                <textarea wire:model="notes" class="form-control" rows="2" placeholder="Optional notes..."></textarea>
+                                <label class="form-label">{{ __('Notes') }}</label>
+                                <textarea wire:model="notes" class="form-control" rows="2" placeholder="{{ __('Optional notes...') }}"></textarea>
                             </div>
                         </div>
 
                         <div class="d-flex gap-2 pt-4">
-                            <button type="button" wire:click="closeModal" class="btn btn-light flex-fill">Cancel</button>
+                            <button type="button" wire:click="closeModal" class="btn btn-light flex-fill">{{ __('Cancel') }}</button>
                             <button type="submit" class="btn btn-primary flex-fill">
                                 <span wire:loading.remove wire:target="savePurchase">
-                                    <i class="ti ti-check me-1"></i> {{ $editMode ? 'Update' : 'Save' }}
+                                    <i class="ti ti-check me-1"></i> {{ $editMode ? __('Update') : __('Save') }}
                                 </span>
                                 <span wire:loading wire:target="savePurchase">
-                                    <span class="spinner-border spinner-border-sm me-1"></span> Saving...
+                                    <span class="spinner-border spinner-border-sm me-1"></span> {{ __('Saving...') }}
                                 </span>
                             </button>
                         </div>

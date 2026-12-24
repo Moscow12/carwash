@@ -34,7 +34,7 @@ class BusinessAccessMiddleware
                     ->exists();
 
                 if (!$hasAccess) {
-                    abort(403, 'You do not have access to this business.');
+                    abort(403, __('You do not have access to this business.'));
                 }
             }
         }

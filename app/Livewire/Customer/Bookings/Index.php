@@ -29,7 +29,7 @@ class Index extends Component
 
         if ($booking) {
             $booking->update(['status' => 'cancelled']);
-            session()->flash('success', 'Booking cancelled successfully.');
+            session()->flash('success', __('Booking cancelled successfully.'));
         }
     }
 

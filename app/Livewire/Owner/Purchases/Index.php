@@ -148,7 +148,7 @@ class Index extends Component
             ->first();
 
         if (!$item) {
-            session()->flash('error', 'Invalid item selected.');
+            session()->flash('error', __('Invalid item selected.'));
             return;
         }
 
@@ -180,7 +180,7 @@ class Index extends Component
                     $this->updateItemBalance($this->item_id, $difference, 'adjustment');
                 }
 
-                session()->flash('message', 'Purchase updated successfully.');
+                session()->flash('message', __('Purchase updated successfully.'));
             } else {
                 $purchase = purchase::create([
                     'item_id' => $this->item_id,
@@ -200,14 +200,14 @@ class Index extends Component
                     $this->updateItemBalance($this->item_id, $this->quantity, 'purchase');
                 }
 
-                session()->flash('message', 'Purchase created successfully.');
+                session()->flash('message', __('Purchase created successfully.'));
             }
 
             DB::commit();
             $this->closeModal();
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Error saving purchase: ' . $e->getMessage());
+            session()->flash('error', __('Error saving purchase: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -249,10 +249,10 @@ class Index extends Component
 
             $purchase->delete();
             DB::commit();
-            session()->flash('message', 'Purchase deleted successfully.');
+            session()->flash('message', __('Purchase deleted successfully.'));
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Error deleting purchase.');
+            session()->flash('error', __('Error deleting purchase.'));
         }
     }
 
@@ -277,10 +277,10 @@ class Index extends Component
             }
 
             DB::commit();
-            session()->flash('message', 'Purchase status updated.');
+            session()->flash('message', __('Purchase status updated.'));
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Error updating status.');
+            session()->flash('error', __('Error updating status.'));
         }
     }
 
@@ -290,7 +290,7 @@ class Index extends Component
         if (!$purchase) return;
 
         $purchase->update(['payment_status' => $status]);
-        session()->flash('message', 'Payment status updated.');
+        session()->flash('message', __('Payment status updated.'));
     }
 
     public function closeModal()

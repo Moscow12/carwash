@@ -73,10 +73,10 @@ class CDistricts extends Component
 
         if ($this->editMode) {
             districts::find($this->districtId)->update($data);
-            session()->flash('success', 'District updated successfully.');
+            session()->flash('success', __('District updated successfully.'));
         } else {
             districts::create($data);
-            session()->flash('success', 'District created successfully.');
+            session()->flash('success', __('District created successfully.'));
         }
 
         $this->closeModal();
@@ -85,7 +85,7 @@ class CDistricts extends Component
     public function delete($id)
     {
         districts::find($id)->delete();
-        session()->flash('success', 'District deleted successfully.');
+        session()->flash('success', __('District deleted successfully.'));
     }
 
     public function render()

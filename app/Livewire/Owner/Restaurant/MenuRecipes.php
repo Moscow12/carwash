@@ -113,15 +113,15 @@ class MenuRecipes extends Component
 
             if ($this->editMode && $this->recipeId) {
                 MenuItemRecipe::findOrFail($this->recipeId)->update($data);
-                session()->flash('message', 'Recipe ingredient updated successfully.');
+                session()->flash('message', __('Recipe ingredient updated successfully.'));
             } else {
                 MenuItemRecipe::create($data);
-                session()->flash('message', 'Recipe ingredient added successfully.');
+                session()->flash('message', __('Recipe ingredient added successfully.'));
             }
 
             $this->closeModal();
         } catch (\Exception $e) {
-            session()->flash('error', 'Operation failed: ' . $e->getMessage());
+            session()->flash('error', __('Operation failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -144,9 +144,9 @@ class MenuRecipes extends Component
     {
         try {
             MenuItemRecipe::findOrFail($id)->delete();
-            session()->flash('message', 'Recipe ingredient deleted successfully.');
+            session()->flash('message', __('Recipe ingredient deleted successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Delete failed: ' . $e->getMessage());
+            session()->flash('error', __('Delete failed: :error', ['error' => $e->getMessage()]));
         }
     }
 

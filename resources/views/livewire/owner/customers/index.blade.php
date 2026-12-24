@@ -19,17 +19,17 @@
     <!-- Header -->
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
-            <h4 class="mb-1">Customers</h4>
-            <p class="text-muted mb-0">See what customers bought, who owes you, and message them</p>
+            <h4 class="mb-1">{{ __('Customers') }}</h4>
+            <p class="text-muted mb-0">{{ __('See what customers bought, who owes you, and message them') }}</p>
         </div>
         <div class="d-flex flex-wrap gap-2">
             @can('send_customer_sms')
                 <button type="button" wire:click="messageAll" class="btn btn-outline-primary" @disabled($messageableCount === 0)>
-                    <i class="ti ti-message me-1"></i> SMS all ({{ number_format($messageableCount) }})
+                    <i class="ti ti-message me-1"></i> {{ __('SMS all') }} ({{ number_format($messageableCount) }})
                 </button>
             @endcan
             <button wire:click="openModal" class="btn btn-primary">
-                <i class="ti ti-plus me-1"></i> Add Customer
+                <i class="ti ti-plus me-1"></i> {{ __('Add Customer') }}
             </button>
         </div>
     </div>
@@ -52,8 +52,8 @@
     <!-- Summary -->
     <div class="row g-3 mb-4">
         @foreach([
-            ['label' => 'Customers', 'value' => number_format($totalCustomers), 'icon' => 'ti-users', 'tone' => 'primary'],
-            ['label' => 'Active', 'value' => number_format($activeCustomers), 'icon' => 'ti-user-check', 'tone' => 'success'],
+            ['label' => __('Customers'), 'value' => number_format($totalCustomers), 'icon' => 'ti-users', 'tone' => 'primary'],
+            ['label' => __('Active'), 'value' => number_format($activeCustomers), 'icon' => 'ti-user-check', 'tone' => 'success'],
         ] as $stat)
             <div class="col-6 col-xl-3">
                 <div class="card stat h-100"><div class="card-body d-flex justify-content-between align-items-center gap-2">
@@ -65,8 +65,8 @@
         <div class="col-sm-6 col-xl-3">
             <button type="button" wire:click="$toggle('debtOnly')" class="stat h-100 {{ $debtOnly ? 'active' : '' }}" aria-pressed="{{ $debtOnly ? 'true' : 'false' }}">
                 <span class="p-4 d-flex justify-content-between align-items-center gap-2">
-                    <span><span class="small text-muted d-block">Customers owing you</span><span class="fs-4 fw-bold">{{ number_format($owingCustomers) }}</span>
-                        <span class="small text-muted d-block">{{ $debtOnly ? 'Click to show everyone' : 'Click to show only them' }}</span></span>
+                    <span><span class="small text-muted d-block">{{ __('Customers owing you') }}</span><span class="fs-4 fw-bold">{{ number_format($owingCustomers) }}</span>
+                        <span class="small text-muted d-block">{{ $debtOnly ? __('Click to show everyone') : __('Click to show only them') }}</span></span>
                     <span class="stat-icon bg-danger-subtle text-danger"><i class="ti ti-user-exclamation fs-4"></i></span>
                 </span>
             </button>
@@ -74,11 +74,11 @@
         <div class="col-sm-6 col-xl-3">
             <div class="card stat h-100"><div class="card-body d-flex justify-content-between align-items-center gap-2">
                 <div>
-                    <div class="small text-muted">Total debt</div>
+                    <div class="small text-muted">{{ __('Total debt') }}</div>
                     <div class="fs-4 fw-bold num {{ $totalDebt > 0 ? 'text-danger' : '' }}">TZS {{ number_format($totalDebt) }}</div>
                     @can('send_customer_sms')
                         @if($owingCustomers > 0)
-                            <button type="button" wire:click="remindDebtors" class="btn btn-link btn-sm p-0 text-decoration-none"><i class="ti ti-message me-1"></i>Remind them by SMS</button>
+                            <button type="button" wire:click="remindDebtors" class="btn btn-link btn-sm p-0 text-decoration-none"><i class="ti ti-message me-1"></i>{{ __('Remind them by SMS') }}</button>
                         @endif
                     @endcan
                 </div>
@@ -92,14 +92,14 @@
         <div class="card-body">
             <div class="row g-3 align-items-end">
                 <div class="col-md-5">
-                    <label class="form-label small" for="customerSearch">Search</label>
-                    <input type="search" id="customerSearch" wire:model.live.debounce.300ms="search" class="form-control" placeholder="Name, phone or email">
+                    <label class="form-label small" for="customerSearch">{{ __('Search') }}</label>
+                    <input type="search" id="customerSearch" wire:model.live.debounce.300ms="search" class="form-control" placeholder="{{ __('Name, phone or email') }}">
                 </div>
                 <div class="col-sm-6 col-md-4">
-                    <label class="form-label small" for="customerBusiness">Business</label>
+                    <label class="form-label small" for="customerBusiness">{{ __('Business') }}</label>
                     <select id="customerBusiness" wire:model.live="selectedBusiness" class="form-select">
                         @if(count($businesses) !== 1)
-                            <option value="">All businesses</option>
+                            <option value="">{{ __('All businesses') }}</option>
                         @endif
                         @foreach($businesses as $id => $businessName)
                             <option value="{{ $id }}" wire:key="customer-business-{{ $id }}">{{ $businessName }}</option>
@@ -107,11 +107,11 @@
                     </select>
                 </div>
                 <div class="col-sm-6 col-md-3">
-                    <label class="form-label small" for="customerStatus">Status</label>
+                    <label class="form-label small" for="customerStatus">{{ __('Status') }}</label>
                     <select id="customerStatus" wire:model.live="statusFilter" class="form-select">
-                        <option value="">All</option>
-                        <option value="active">Active</option>
-                        <option value="inactive">Inactive</option>
+                        <option value="">{{ __('All') }}</option>
+                        <option value="active">{{ __('Active') }}</option>
+                        <option value="inactive">{{ __('Inactive') }}</option>
                     </select>
                 </div>
             </div>
@@ -130,24 +130,24 @@
                     <tr>
                         @can('send_customer_sms')
                             <th style="width: 44px;">
-                                <input type="checkbox" class="form-check-input" wire:key="page-check-{{ $customers->currentPage() }}-{{ $pageSelected ? 1 : 0 }}" @checked($pageSelected) x-on:change="$wire.togglePage(@js($pageIds), $event.target.checked)" aria-label="Select everyone on this page">
+                                <input type="checkbox" class="form-check-input" wire:key="page-check-{{ $customers->currentPage() }}-{{ $pageSelected ? 1 : 0 }}" @checked($pageSelected) x-on:change="$wire.togglePage(@js($pageIds), $event.target.checked)" aria-label="{{ __('Select everyone on this page') }}">
                             </th>
                         @endcan
-                        <th>Customer</th>
-                        <th>Contact</th>
-                        <th class="text-end">Debt</th>
-                        <th class="text-center">Status</th>
-                        <th class="text-end">Actions</th>
+                        <th>{{ __('Customer') }}</th>
+                        <th>{{ __('Contact') }}</th>
+                        <th class="text-end">{{ __('Debt') }}</th>
+                        <th class="text-center">{{ __('Status') }}</th>
+                        <th class="text-end">{{ __('Actions') }}</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($customers as $customer)
                         <tr wire:key="customer-{{ $customer->id }}" class="{{ in_array($customer->id, $selected, true) ? 'is-selected' : '' }}">
                             @can('send_customer_sms')
-                                <td><input type="checkbox" class="form-check-input" wire:model.live="selected" value="{{ $customer->id }}" aria-label="Select {{ $customer->name }}"></td>
+                                <td><input type="checkbox" class="form-check-input" wire:model.live="selected" value="{{ $customer->id }}" aria-label="{{ __('Select') }} {{ $customer->name }}"></td>
                             @endcan
                             <td>
-                                <button type="button" class="customer-link d-flex align-items-center gap-2" x-on:click="$dispatch('show-customer', { id: '{{ $customer->id }}' })" title="See history">
+                                <button type="button" class="customer-link d-flex align-items-center gap-2" x-on:click="$dispatch('show-customer', { id: '{{ $customer->id }}' })" title="{{ __('See history') }}">
                                     <span class="avatar-initials">{{ mb_strtoupper(mb_substr($customer->name, 0, 2)) }}</span>
                                     <span>
                                         <span class="fw-semibold d-block">{{ $customer->name }}</span>
@@ -156,7 +156,7 @@
                                 </button>
                             </td>
                             <td>
-                                <div class="num">{{ $customer->phone ?: 'No phone' }}</div>
+                                <div class="num">{{ $customer->phone ?: __('No phone') }}</div>
                                 @if($customer->email)<small class="text-muted">{{ $customer->email }}</small>@endif
                                 @if($customer->address)<small class="text-muted d-block">{{ Str::limit($customer->address, 30) }}</small>@endif
                             </td>
@@ -164,22 +164,22 @@
                                 @if($customer->debt > 0)
                                     <span class="fw-bold text-danger">TZS {{ number_format($customer->debt) }}</span>
                                 @else
-                                    <span class="text-muted">None</span>
+                                    <span class="text-muted">{{ __('None') }}</span>
                                 @endif
                             </td>
-                            <td class="text-center"><span class="badge bg-{{ $customer->status_badge_class }}">{{ ucfirst($customer->status) }}</span></td>
+                            <td class="text-center"><span class="badge bg-{{ $customer->status_badge_class }}">{{ __(ucfirst($customer->status)) }}</span></td>
                             <td class="text-end">
                                 <div class="btn-group btn-group-sm">
-                                    <button type="button" x-on:click="$dispatch('show-customer', { id: '{{ $customer->id }}' })" class="btn btn-outline-secondary" title="History" aria-label="History of {{ $customer->name }}"><i class="ti ti-history"></i></button>
+                                    <button type="button" x-on:click="$dispatch('show-customer', { id: '{{ $customer->id }}' })" class="btn btn-outline-secondary" title="{{ __('History') }}" aria-label="{{ __('History of') }} {{ $customer->name }}"><i class="ti ti-history"></i></button>
                                     @can('send_customer_sms')
-                                        <button type="button" x-on:click="$dispatch('compose-sms', { ids: ['{{ $customer->id }}'] })" class="btn btn-outline-primary" title="Send SMS" aria-label="Send SMS to {{ $customer->name }}"><i class="ti ti-message"></i></button>
+                                        <button type="button" x-on:click="$dispatch('compose-sms', { ids: ['{{ $customer->id }}'] })" class="btn btn-outline-primary" title="{{ __('Send SMS') }}" aria-label="{{ __('Send SMS to') }} {{ $customer->name }}"><i class="ti ti-message"></i></button>
                                     @endcan
-                                    <button type="button" wire:click="edit('{{ $customer->id }}')" class="btn btn-outline-secondary" title="Edit" aria-label="Edit {{ $customer->name }}"><i class="ti ti-edit"></i></button>
-                                    <button type="button" wire:click="toggleStatus('{{ $customer->id }}')" class="btn btn-outline-secondary" title="{{ $customer->status === 'active' ? 'Deactivate' : 'Activate' }}" aria-label="{{ $customer->status === 'active' ? 'Deactivate' : 'Activate' }} {{ $customer->name }}"><i class="ti ti-{{ $customer->status === 'active' ? 'user-off' : 'user-check' }}"></i></button>
+                                    <button type="button" wire:click="edit('{{ $customer->id }}')" class="btn btn-outline-secondary" title="{{ __('Edit') }}" aria-label="{{ __('Edit') }} {{ $customer->name }}"><i class="ti ti-edit"></i></button>
+                                    <button type="button" wire:click="toggleStatus('{{ $customer->id }}')" class="btn btn-outline-secondary" title="{{ $customer->status === 'active' ? __('Deactivate') : __('Activate') }}" aria-label="{{ $customer->status === 'active' ? __('Deactivate') : __('Activate') }} {{ $customer->name }}"><i class="ti ti-{{ $customer->status === 'active' ? 'user-off' : 'user-check' }}"></i></button>
                                     @if($customer->has_transactions)
-                                        <button type="button" class="btn btn-outline-secondary" disabled title="Has transactions, so can't be deleted. Deactivate instead." aria-label="{{ $customer->name }} has transactions and can't be deleted"><i class="ti ti-trash-off"></i></button>
+                                        <button type="button" class="btn btn-outline-secondary" disabled title="{{ __('Has transactions, so can\'t be deleted. Deactivate instead.') }}" aria-label="{{ __(':customer has transactions and can\'t be deleted', ['customer' => $customer->name]) }}"><i class="ti ti-trash-off"></i></button>
                                     @else
-                                        <button type="button" wire:click="delete('{{ $customer->id }}')" wire:confirm="Are you sure you want to delete this customer?" class="btn btn-outline-danger" title="Delete" aria-label="Delete {{ $customer->name }}"><i class="ti ti-trash"></i></button>
+                                        <button type="button" wire:click="delete('{{ $customer->id }}')" wire:confirm="{{ __('Are you sure you want to delete this customer?') }}" class="btn btn-outline-danger" title="{{ __('Delete') }}" aria-label="{{ __('Delete') }} {{ $customer->name }}"><i class="ti ti-trash"></i></button>
                                     @endif
                                 </div>
                             </td>
@@ -188,8 +188,8 @@
                         <tr>
                             <td colspan="6" class="text-center text-muted py-5">
                                 <i class="ti ti-users fs-1 d-block mb-2"></i>
-                                {{ $search || $statusFilter || $debtOnly ? 'No customers match your filters.' : 'No customers yet.' }}
-                                <div><button wire:click="openModal" class="btn btn-primary btn-sm mt-3"><i class="ti ti-plus me-1"></i> Add Customer</button></div>
+                                {{ $search || $statusFilter || $debtOnly ? __('No customers match your filters.') : __('No customers yet.') }}
+                                <div><button wire:click="openModal" class="btn btn-primary btn-sm mt-3"><i class="ti ti-plus me-1"></i> {{ __('Add Customer') }}</button></div>
                             </td>
                         </tr>
                     @endforelse
@@ -205,12 +205,12 @@
     @can('send_customer_sms')
         @if($selected !== [])
             <div class="selection-bar d-flex flex-wrap align-items-center gap-2 px-3 py-2 mt-3">
-                <strong class="me-auto">{{ number_format(count($selected)) }} {{ Str::plural('customer', count($selected)) }} selected</strong>
+                <strong class="me-auto">{{ trans_choice(':count customer selected|:count customers selected', count($selected)) }}</strong>
                 @if($messageableCount > count($selected))
-                    <button type="button" wire:click="selectAll" class="btn btn-sm btn-link text-white">Select all {{ number_format($messageableCount) }}{{ $statusFilter ? '' : ' active' }}</button>
+                    <button type="button" wire:click="selectAll" class="btn btn-sm btn-link text-white">{{ $statusFilter ? __('Select all :total', ['total' => number_format($messageableCount)]) : __('Select all :total active', ['total' => number_format($messageableCount)]) }}</button>
                 @endif
-                <button type="button" wire:click="clearSelection" class="btn btn-sm btn-link text-white">Clear</button>
-                <button type="button" wire:click="messageSelected" class="btn btn-light"><i class="ti ti-message me-1"></i> Send SMS</button>
+                <button type="button" wire:click="clearSelection" class="btn btn-sm btn-link text-white">{{ __('Clear') }}</button>
+                <button type="button" wire:click="messageSelected" class="btn btn-light"><i class="ti ti-message me-1"></i> {{ __('Send SMS') }}</button>
             </div>
         @endif
     @endcan
@@ -228,44 +228,44 @@
                     <div class="modal-header">
                         <h5 class="modal-title">
                             <i class="ti ti-user me-2"></i>
-                            {{ $editingId ? 'Edit Customer' : 'Add Customer' }}
+                            {{ $editingId ? __('Edit Customer') : __('Add Customer') }}
                         </h5>
                         <button type="button" class="btn-close" wire:click="closeModal"></button>
                     </div>
                     <div class="modal-body">
                         <div class="row g-3">
                             <div class="col-12">
-                                <label class="form-label">Name <span class="text-danger">*</span></label>
-                                <input type="text" wire:model="name" class="form-control @error('name') is-invalid @enderror" placeholder="Enter customer name">
+                                <label class="form-label">{{ __('Name') }} <span class="text-danger">*</span></label>
+                                <input type="text" wire:model="name" class="form-control @error('name') is-invalid @enderror" placeholder="{{ __('Enter customer name') }}">
                                 @error('name')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Phone <span class="text-danger">*</span></label>
-                                <input type="text" wire:model="phone" class="form-control @error('phone') is-invalid @enderror" placeholder="+255 xxx xxx xxx">
+                                <label class="form-label">{{ __('Phone') }} <span class="text-danger">*</span></label>
+                                <input type="text" wire:model="phone" class="form-control @error('phone') is-invalid @enderror" placeholder="+{{ __('255 xxx xxx xxx') }}">
                                 @error('phone')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Email</label>
+                                <label class="form-label">{{ __('Email') }}</label>
                                 <input type="email" wire:model="email" class="form-control @error('email') is-invalid @enderror" placeholder="email@example.com">
                                 @error('email')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
                             <div class="col-12">
-                                <label class="form-label">Address</label>
-                                <textarea wire:model="address" class="form-control" rows="2" placeholder="Enter address"></textarea>
+                                <label class="form-label">{{ __('Address') }}</label>
+                                <textarea wire:model="address" class="form-control" rows="2" placeholder="{{ __('Enter address') }}"></textarea>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Business <span class="text-danger">*</span></label>
+                                <label class="form-label">{{ __('Business') }} <span class="text-danger">*</span></label>
                                 <x-forms.select2
                                     name="business_id"
                                     :options="$businesses"
                                     wire:model="business_id"
-                                    placeholder="Select Business"
+                                    :placeholder="__('Select Business')"
                                     wrapper="false"
                                 />
                                 @error('business_id')
@@ -273,10 +273,10 @@
                                 @enderror
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Status</label>
+                                <label class="form-label">{{ __('Status') }}</label>
                                 <x-forms.select2
                                     name="status"
-                                    :options="[['id' => 'active', 'name' => 'Active'], ['id' => 'inactive', 'name' => 'Inactive']]"
+                                    :options="[['id' => 'active', 'name' => __('Active')], ['id' => 'inactive', 'name' => __('Inactive')]]"
                                     wire:model="status"
                                     wrapper="false"
                                 />
@@ -284,10 +284,10 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" wire:click="closeModal">Cancel</button>
+                        <button type="button" class="btn btn-secondary" wire:click="closeModal">{{ __('Cancel') }}</button>
                         <button type="button" class="btn btn-primary" wire:click="save">
                             <i class="ti ti-device-floppy me-1"></i>
-                            {{ $editingId ? 'Update' : 'Save' }}
+                            {{ $editingId ? __('Update') : __('Save') }}
                         </button>
                     </div>
                 </div>

@@ -2,26 +2,26 @@
     <!-- Page Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h4 class="mb-1 fw-bold">Countries Management</h4>
-            <nav aria-label="breadcrumb">
+            <h4 class="mb-1 fw-bold">{{ __('Countries Management') }}</h4>
+            <nav aria-label="{{ __('breadcrumb') }}">
                 <ol class="breadcrumb mb-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}" class="text-decoration-none">Dashboard</a></li>
-                    <li class="breadcrumb-item">Locations</li>
-                    <li class="breadcrumb-item active">Countries</li>
+                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}" class="text-decoration-none">{{ __('Dashboard') }}</a></li>
+                    <li class="breadcrumb-item">{{ __('Locations') }}</li>
+                    <li class="breadcrumb-item active">{{ __('Countries') }}</li>
                 </ol>
             </nav>
         </div>
         <div>
             <button wire:click="syncFromAPI" class="btn btn-success me-2" wire:loading.attr="disabled">
                 <span wire:loading.remove wire:target="syncFromAPI">
-                    <i class="ti ti-refresh me-1"></i>Sync from API
+                    <i class="ti ti-refresh me-1"></i>{{ __('Sync from API') }}
                 </span>
                 <span wire:loading wire:target="syncFromAPI">
-                    <span class="spinner-border spinner-border-sm me-1" role="status"></span>Syncing...
+                    <span class="spinner-border spinner-border-sm me-1" role="status"></span>{{ __('Syncing...') }}
                 </span>
             </button>
             <button wire:click="openModal" class="btn btn-primary">
-                <i class="ti ti-plus me-1"></i>Add Country
+                <i class="ti ti-plus me-1"></i>{{ __('Add Country') }}
             </button>
         </div>
     </div>
@@ -44,12 +44,12 @@
         <div class="card-header">
             <div class="row align-items-center">
                 <div class="col">
-                    <h5 class="card-title mb-0">All Countries</h5>
+                    <h5 class="card-title mb-0">{{ __('All Countries') }}</h5>
                 </div>
                 <div class="col-auto">
                     <div class="input-group input-group-sm" style="width: 250px;">
                         <span class="input-group-text bg-transparent"><i class="ti ti-search"></i></span>
-                        <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="Search countries...">
+                        <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="{{ __('Search countries...') }}">
                     </div>
                 </div>
             </div>
@@ -60,10 +60,10 @@
                     <thead class="bg-light">
                         <tr>
                             <th class="px-4 py-3">#</th>
-                            <th class="py-3">Name</th>
-                            <th class="py-3">Code</th>
-                            <th class="py-3">Short Code</th>
-                            <th class="py-3 text-end px-4">Actions</th>
+                            <th class="py-3">{{ __('Name') }}</th>
+                            <th class="py-3">{{ __('Code') }}</th>
+                            <th class="py-3">{{ __('Short Code') }}</th>
+                            <th class="py-3 text-end px-4">{{ __('Actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -84,7 +84,7 @@
                                     <button wire:click="edit('{{ $country->id }}')" class="btn btn-sm btn-outline-primary me-1">
                                         <i class="ti ti-edit"></i>
                                     </button>
-                                    <button wire:click="delete('{{ $country->id }}')" wire:confirm="Are you sure?" class="btn btn-sm btn-outline-danger">
+                                    <button wire:click="delete('{{ $country->id }}')" wire:confirm="{{ __('Are you sure?') }}" class="btn btn-sm btn-outline-danger">
                                         <i class="ti ti-trash"></i>
                                     </button>
                                 </td>
@@ -93,7 +93,7 @@
                             <tr>
                                 <td colspan="5" class="text-center py-4 text-muted">
                                     <i class="ti ti-world-off fs-1 d-block mb-2"></i>
-                                    No countries found
+                                    {{ __('No countries found') }}
                                 </td>
                             </tr>
                         @endforelse
@@ -111,32 +111,32 @@
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">{{ $editMode ? 'Edit Country' : 'Add New Country' }}</h5>
+                        <h5 class="modal-title">{{ $editMode ? __('Edit Country') : __('Add New Country') }}</h5>
                         <button type="button" class="btn-close" wire:click="closeModal"></button>
                     </div>
                     <form wire:submit.prevent="save">
                         <div class="modal-body">
                             <div class="mb-3">
-                                <label class="form-label">Name</label>
-                                <input type="text" wire:model="name" class="form-control @error('name') is-invalid @enderror" placeholder="e.g., Tanzania">
+                                <label class="form-label">{{ __('Name') }}</label>
+                                <input type="text" wire:model="name" class="form-control @error('name') is-invalid @enderror" placeholder="{{ __('e.g., Tanzania') }}">
                                 @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                             <div class="mb-3">
-                                <label class="form-label">Code</label>
-                                <input type="text" wire:model="code" class="form-control @error('code') is-invalid @enderror" placeholder="e.g., TZA">
+                                <label class="form-label">{{ __('Code') }}</label>
+                                <input type="text" wire:model="code" class="form-control @error('code') is-invalid @enderror" placeholder="{{ __('e.g., TZA') }}">
                                 @error('code')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                             <div class="mb-3">
-                                <label class="form-label">Short Code</label>
-                                <input type="text" wire:model="shortcode" class="form-control @error('shortcode') is-invalid @enderror" placeholder="e.g., TZ">
+                                <label class="form-label">{{ __('Short Code') }}</label>
+                                <input type="text" wire:model="shortcode" class="form-control @error('shortcode') is-invalid @enderror" placeholder="{{ __('e.g., TZ') }}">
                                 @error('shortcode')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" wire:click="closeModal">Cancel</button>
+                            <button type="button" class="btn btn-secondary" wire:click="closeModal">{{ __('Cancel') }}</button>
                             <button type="submit" class="btn btn-primary">
-                                <span wire:loading.remove wire:target="save">{{ $editMode ? 'Update' : 'Create' }}</span>
-                                <span wire:loading wire:target="save">Saving...</span>
+                                <span wire:loading.remove wire:target="save">{{ $editMode ? __('Update') : __('Create') }}</span>
+                                <span wire:loading wire:target="save">{{ __('Saving...') }}</span>
                             </button>
                         </div>
                     </form>

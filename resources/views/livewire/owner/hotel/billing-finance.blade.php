@@ -2,12 +2,12 @@
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h4 class="mb-1">Billing & Finance</h4>
-            <p class="text-muted mb-0">Manage folios, invoices, payments, and tax configuration</p>
+            <h4 class="mb-1">{{ __('Billing & Finance') }}</h4>
+            <p class="text-muted mb-0">{{ __('Manage folios, invoices, payments, and tax configuration') }}</p>
         </div>
         @if($activeTab === 'tax')
             <button wire:click="openTaxModal" class="btn btn-primary">
-                <i class="ti ti-plus me-1"></i> Add Tax
+                <i class="ti ti-plus me-1"></i> {{ __('Add Tax') }}
             </button>
         @endif
     </div>
@@ -31,7 +31,7 @@
     @if($hotels->count() > 1)
         <div class="card shadow-sm mb-4">
             <div class="card-body">
-                <label class="form-label">Select Hotel</label>
+                <label class="form-label">{{ __('Select Hotel') }}</label>
                 <select wire:model.live="selectedHotel" class="form-select">
                     @foreach($hotels as $hotel)
                         <option value="{{ $hotel->id }}">{{ $hotel->name }}</option>
@@ -52,7 +52,7 @@
                                 <i class="ti ti-file-invoice"></i>
                             </div>
                             <div>
-                                <h6 class="text-muted mb-1">Open Folios</h6>
+                                <h6 class="text-muted mb-1">{{ __('Open Folios') }}</h6>
                                 <h3 class="mb-0">{{ $stats['open_folios'] }}</h3>
                             </div>
                         </div>
@@ -67,7 +67,7 @@
                                 <i class="ti ti-currency-dollar"></i>
                             </div>
                             <div>
-                                <h6 class="text-muted mb-1">Total Balance</h6>
+                                <h6 class="text-muted mb-1">{{ __('Total Balance') }}</h6>
                                 <h3 class="mb-0">{{ number_format($stats['total_balance'], 2) }}</h3>
                             </div>
                         </div>
@@ -82,7 +82,7 @@
                                 <i class="ti ti-cash"></i>
                             </div>
                             <div>
-                                <h6 class="text-muted mb-1">Payments Today</h6>
+                                <h6 class="text-muted mb-1">{{ __('Payments Today') }}</h6>
                                 <h3 class="mb-0">{{ number_format($stats['payments_today'], 2) }}</h3>
                             </div>
                         </div>
@@ -97,7 +97,7 @@
                                 <i class="ti ti-chart-line"></i>
                             </div>
                             <div>
-                                <h6 class="text-muted mb-1">Revenue Today</h6>
+                                <h6 class="text-muted mb-1">{{ __('Revenue Today') }}</h6>
                                 <h3 class="mb-0">{{ number_format($stats['revenue_today'], 2) }}</h3>
                             </div>
                         </div>
@@ -112,28 +112,28 @@
                 <button class="nav-link {{ $activeTab === 'folios' ? 'active' : '' }}"
                         wire:click="switchTab('folios')"
                         type="button">
-                    <i class="ti ti-file-invoice me-1"></i> Folios
+                    <i class="ti ti-file-invoice me-1"></i> {{ __('Folios') }}
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link {{ $activeTab === 'invoices' ? 'active' : '' }}"
                         wire:click="switchTab('invoices')"
                         type="button">
-                    <i class="ti ti-receipt me-1"></i> Invoices
+                    <i class="ti ti-receipt me-1"></i> {{ __('Invoices') }}
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link {{ $activeTab === 'payments' ? 'active' : '' }}"
                         wire:click="switchTab('payments')"
                         type="button">
-                    <i class="ti ti-cash me-1"></i> Payments
+                    <i class="ti ti-cash me-1"></i> {{ __('Payments') }}
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link {{ $activeTab === 'tax' ? 'active' : '' }}"
                         wire:click="switchTab('tax')"
                         type="button">
-                    <i class="ti ti-percentage me-1"></i> Tax Configuration
+                    <i class="ti ti-percentage me-1"></i> {{ __('Tax Configuration') }}
                 </button>
             </li>
         </ul>
@@ -147,16 +147,16 @@
                     <div class="card-body">
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label class="form-label">Search</label>
-                                <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="Search by folio number or guest...">
+                                <label class="form-label">{{ __('Search') }}</label>
+                                <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="{{ __('Search by folio number or guest...') }}">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Status</label>
+                                <label class="form-label">{{ __('Status') }}</label>
                                 <select wire:model.live="statusFilter" class="form-select">
-                                    <option value="">All Status</option>
-                                    <option value="open">Open</option>
-                                    <option value="closed">Closed</option>
-                                    <option value="settled">Settled</option>
+                                    <option value="">{{ __('All Status') }}</option>
+                                    <option value="open">{{ __('Open') }}</option>
+                                    <option value="closed">{{ __('Closed') }}</option>
+                                    <option value="settled">{{ __('Settled') }}</option>
                                 </select>
                             </div>
                         </div>
@@ -170,13 +170,13 @@
                             <table class="table table-hover align-middle">
                                 <thead>
                                     <tr>
-                                        <th>Folio No.</th>
-                                        <th>Guest</th>
-                                        <th>Charges</th>
-                                        <th>Payments</th>
-                                        <th>Balance</th>
-                                        <th>Status</th>
-                                        <th>Actions</th>
+                                        <th>{{ __('Folio No.') }}</th>
+                                        <th>{{ __('Guest') }}</th>
+                                        <th>{{ __('Charges') }}</th>
+                                        <th>{{ __('Payments') }}</th>
+                                        <th>{{ __('Balance') }}</th>
+                                        <th>{{ __('Status') }}</th>
+                                        <th>{{ __('Actions') }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -188,7 +188,7 @@
                                                     <div>{{ $folio->guest->full_name }}</div>
                                                     <small class="text-muted">{{ $folio->guest->email }}</small>
                                                 @else
-                                                    <span class="text-muted">No Guest</span>
+                                                    <span class="text-muted">{{ __('No Guest') }}</span>
                                                 @endif
                                             </td>
                                             <td><span class="text-danger">{{ number_format($folio->total_charges, 2) }}</span></td>
@@ -197,7 +197,7 @@
                                                 @if($folio->balance > 0)
                                                     <span class="badge bg-warning">{{ number_format($folio->balance, 2) }}</span>
                                                 @elseif($folio->balance < 0)
-                                                    <span class="badge bg-info">{{ number_format(abs($folio->balance), 2) }} CR</span>
+                                                    <span class="badge bg-info">{{ __(':balance CR', ['balance' => number_format(abs($folio->balance), 2)]) }}</span>
                                                 @else
                                                     <span class="badge bg-success">0.00</span>
                                                 @endif
@@ -211,25 +211,25 @@
                                                     ];
                                                 @endphp
                                                 <span class="badge bg-{{ $statusColors[$folio->status] ?? 'secondary' }}">
-                                                    {{ ucfirst($folio->status) }}
+                                                    {{ __(ucfirst($folio->status)) }}
                                                 </span>
                                             </td>
                                             <td>
                                                 <div class="btn-group" role="group">
                                                     <button wire:click="viewFolio('{{ $folio->id }}')"
                                                             class="btn btn-sm btn-outline-primary"
-                                                            title="View Details">
+                                                            title="{{ __('View Details') }}">
                                                         <i class="ti ti-eye"></i>
                                                     </button>
                                                     @if($folio->status === 'open')
                                                         <button wire:click="openChargeModal('{{ $folio->id }}')"
                                                                 class="btn btn-sm btn-outline-danger"
-                                                                title="Add Charge">
+                                                                title="{{ __('Add Charge') }}">
                                                             <i class="ti ti-plus"></i>
                                                         </button>
                                                         <button wire:click="openPaymentModal('{{ $folio->id }}')"
                                                                 class="btn btn-sm btn-outline-success"
-                                                                title="Record Payment">
+                                                                title="{{ __('Record Payment') }}">
                                                             <i class="ti ti-cash"></i>
                                                         </button>
                                                     @endif
@@ -240,7 +240,7 @@
                                         <tr>
                                             <td colspan="7" class="text-center py-5">
                                                 <i class="ti ti-file-invoice fs-1 text-muted"></i>
-                                                <p class="text-muted mt-2">No folios found</p>
+                                                <p class="text-muted mt-2">{{ __('No folios found') }}</p>
                                             </td>
                                         </tr>
                                     @endforelse
@@ -264,28 +264,28 @@
                             <table class="table table-hover align-middle">
                                 <thead>
                                     <tr>
-                                        <th>Invoice No.</th>
-                                        <th>Folio</th>
-                                        <th>Amount</th>
-                                        <th>Date</th>
-                                        <th>Status</th>
-                                        <th>Actions</th>
+                                        <th>{{ __('Invoice No.') }}</th>
+                                        <th>{{ __('Folio') }}</th>
+                                        <th>{{ __('Amount') }}</th>
+                                        <th>{{ __('Date') }}</th>
+                                        <th>{{ __('Status') }}</th>
+                                        <th>{{ __('Actions') }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     @forelse($invoices as $invoice)
                                         <tr>
                                             <td><span class="badge bg-primary">{{ $invoice->invoice_no }}</span></td>
-                                            <td>{{ $invoice->folio->folio_no ?? 'N/A' }}</td>
+                                            <td>{{ $invoice->folio->folio_no ?? __('N/A') }}</td>
                                             <td>{{ number_format($invoice->amount, 2) }}</td>
-                                            <td>{{ $invoice->created_at->format('M d, Y') }}</td>
+                                            <td>{{ $invoice->created_at->translatedFormat('M d, Y') }}</td>
                                             <td>
                                                 <span class="badge bg-{{ $invoice->status === 'paid' ? 'success' : 'warning' }}">
-                                                    {{ ucfirst($invoice->status) }}
+                                                    {{ __(ucfirst($invoice->status)) }}
                                                 </span>
                                             </td>
                                             <td>
-                                                <button class="btn btn-sm btn-outline-primary" title="Print">
+                                                <button class="btn btn-sm btn-outline-primary" title="{{ __('Print') }}">
                                                     <i class="ti ti-printer"></i>
                                                 </button>
                                             </td>
@@ -294,7 +294,7 @@
                                         <tr>
                                             <td colspan="6" class="text-center py-5">
                                                 <i class="ti ti-receipt fs-1 text-muted"></i>
-                                                <p class="text-muted mt-2">No invoices found</p>
+                                                <p class="text-muted mt-2">{{ __('No invoices found') }}</p>
                                             </td>
                                         </tr>
                                     @endforelse
@@ -317,19 +317,19 @@
                             <table class="table table-hover align-middle">
                                 <thead>
                                     <tr>
-                                        <th>Date</th>
-                                        <th>Folio</th>
-                                        <th>Amount</th>
-                                        <th>Method</th>
-                                        <th>Reference</th>
-                                        <th>Actions</th>
+                                        <th>{{ __('Date') }}</th>
+                                        <th>{{ __('Folio') }}</th>
+                                        <th>{{ __('Amount') }}</th>
+                                        <th>{{ __('Method') }}</th>
+                                        <th>{{ __('Reference') }}</th>
+                                        <th>{{ __('Actions') }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     @forelse($payments as $payment)
                                         <tr>
-                                            <td>{{ $payment->paid_at->format('M d, Y H:i') }}</td>
-                                            <td>{{ $payment->folio->folio_no ?? 'N/A' }}</td>
+                                            <td>{{ $payment->paid_at->translatedFormat('M d, Y H:i') }}</td>
+                                            <td>{{ $payment->folio->folio_no ?? __('N/A') }}</td>
                                             <td><span class="text-success fw-bold">{{ number_format($payment->amount, 2) }}</span></td>
                                             <td>
                                                 @php
@@ -341,14 +341,14 @@
                                                     ];
                                                 @endphp
                                                 <span class="badge bg-{{ $methodColors[$payment->payment_method] ?? 'secondary' }}">
-                                                    {{ ucfirst(str_replace('_', ' ', $payment->payment_method)) }}
+                                                    {{ __(ucfirst(str_replace('_', ' ', $payment->payment_method))) }}
                                                 </span>
                                             </td>
                                             <td>
                                                 <small>{{ $payment->reference ?? '-' }}</small>
                                             </td>
                                             <td>
-                                                <button class="btn btn-sm btn-outline-primary" title="Print Receipt">
+                                                <button class="btn btn-sm btn-outline-primary" title="{{ __('Print Receipt') }}">
                                                     <i class="ti ti-printer"></i>
                                                 </button>
                                             </td>
@@ -357,7 +357,7 @@
                                         <tr>
                                             <td colspan="6" class="text-center py-5">
                                                 <i class="ti ti-cash fs-1 text-muted"></i>
-                                                <p class="text-muted mt-2">No payments found</p>
+                                                <p class="text-muted mt-2">{{ __('No payments found') }}</p>
                                             </td>
                                         </tr>
                                     @endforelse
@@ -380,10 +380,10 @@
                             <table class="table table-hover align-middle">
                                 <thead>
                                     <tr>
-                                        <th>Tax Name</th>
-                                        <th>Rate (%)</th>
-                                        <th>Status</th>
-                                        <th>Actions</th>
+                                        <th>{{ __('Tax Name') }}</th>
+                                        <th>{{ __('Rate (%)') }}</th>
+                                        <th>{{ __('Status') }}</th>
+                                        <th>{{ __('Actions') }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -393,20 +393,20 @@
                                             <td><span class="badge bg-info">{{ $tax->rate }}%</span></td>
                                             <td>
                                                 <span class="badge bg-{{ $tax->status === 'active' ? 'success' : 'secondary' }}">
-                                                    {{ ucfirst($tax->status) }}
+                                                    {{ __(ucfirst($tax->status)) }}
                                                 </span>
                                             </td>
                                             <td>
                                                 <div class="btn-group" role="group">
                                                     <button wire:click="editTax('{{ $tax->id }}')"
                                                             class="btn btn-sm btn-outline-primary"
-                                                            title="Edit">
+                                                            title="{{ __('Edit') }}">
                                                         <i class="ti ti-edit"></i>
                                                     </button>
                                                     <button wire:click="deleteTax('{{ $tax->id }}')"
-                                                            wire:confirm="Are you sure you want to delete this tax?"
+                                                            wire:confirm="{{ __('Are you sure you want to delete this tax?') }}"
                                                             class="btn btn-sm btn-outline-danger"
-                                                            title="Delete">
+                                                            title="{{ __('Delete') }}">
                                                         <i class="ti ti-trash"></i>
                                                     </button>
                                                 </div>
@@ -416,7 +416,7 @@
                                         <tr>
                                             <td colspan="4" class="text-center py-5">
                                                 <i class="ti ti-percentage fs-1 text-muted"></i>
-                                                <p class="text-muted mt-2">No tax configurations found. Click "Add Tax" to create one.</p>
+                                                <p class="text-muted mt-2">{{ __('No tax configurations found. Click "Add Tax" to create one.') }}</p>
                                             </td>
                                         </tr>
                                     @endforelse
@@ -431,8 +431,8 @@
         <div class="card shadow-sm">
             <div class="card-body text-center py-5">
                 <i class="ti ti-bed fs-1 text-muted"></i>
-                <h5 class="mt-3">No Hotel Selected</h5>
-                <p class="text-muted">Please select a hotel to manage billing</p>
+                <h5 class="mt-3">{{ __('No Hotel Selected') }}</h5>
+                <p class="text-muted">{{ __('Please select a hotel to manage billing') }}</p>
             </div>
         </div>
     @endif
@@ -445,7 +445,7 @@
                     <div class="modal-header">
                         <h5 class="modal-title">
                             <i class="ti ti-file-invoice me-2"></i>
-                            Folio Details - {{ $selectedFolio->folio_no }}
+                            {{ __('Folio Details') }} - {{ $selectedFolio->folio_no }}
                         </h5>
                         <button type="button" class="btn-close" wire:click="closeModal"></button>
                     </div>
@@ -454,10 +454,10 @@
                         @if($selectedFolio->guest)
                             <div class="card mb-3">
                                 <div class="card-body">
-                                    <h6 class="text-primary">Guest Information</h6>
-                                    <p class="mb-1"><strong>Name:</strong> {{ $selectedFolio->guest->full_name }}</p>
-                                    <p class="mb-1"><strong>Email:</strong> {{ $selectedFolio->guest->email }}</p>
-                                    <p class="mb-0"><strong>Phone:</strong> {{ $selectedFolio->guest->phone }}</p>
+                                    <h6 class="text-primary">{{ __('Guest Information') }}</h6>
+                                    <p class="mb-1"><strong>{{ __('Name') }}:</strong> {{ $selectedFolio->guest->full_name }}</p>
+                                    <p class="mb-1"><strong>{{ __('Email') }}:</strong> {{ $selectedFolio->guest->email }}</p>
+                                    <p class="mb-0"><strong>{{ __('Phone') }}:</strong> {{ $selectedFolio->guest->phone }}</p>
                                 </div>
                             </div>
                         @endif
@@ -465,29 +465,29 @@
                         <!-- Charges -->
                         <div class="card mb-3">
                             <div class="card-header">
-                                <h6 class="mb-0">Charges</h6>
+                                <h6 class="mb-0">{{ __('Charges') }}</h6>
                             </div>
                             <div class="card-body">
                                 <table class="table table-sm">
                                     <thead>
                                         <tr>
-                                            <th>Date</th>
-                                            <th>Type</th>
-                                            <th>Description</th>
-                                            <th>Amount</th>
+                                            <th>{{ __('Date') }}</th>
+                                            <th>{{ __('Type') }}</th>
+                                            <th>{{ __('Description') }}</th>
+                                            <th>{{ __('Amount') }}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         @forelse($selectedFolio->charges as $charge)
                                             <tr>
-                                                <td>{{ $charge->charge_date->format('M d, Y') }}</td>
-                                                <td><span class="badge bg-secondary">{{ ucfirst($charge->charge_type) }}</span></td>
+                                                <td>{{ $charge->charge_date->translatedFormat('M d, Y') }}</td>
+                                                <td><span class="badge bg-secondary">{{ __(ucfirst($charge->charge_type)) }}</span></td>
                                                 <td>{{ $charge->description }}</td>
                                                 <td>{{ number_format($charge->amount, 2) }}</td>
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="4" class="text-center text-muted">No charges</td>
+                                                <td colspan="4" class="text-center text-muted">{{ __('No charges') }}</td>
                                             </tr>
                                         @endforelse
                                     </tbody>
@@ -498,29 +498,29 @@
                         <!-- Payments -->
                         <div class="card mb-3">
                             <div class="card-header">
-                                <h6 class="mb-0">Payments</h6>
+                                <h6 class="mb-0">{{ __('Payments') }}</h6>
                             </div>
                             <div class="card-body">
                                 <table class="table table-sm">
                                     <thead>
                                         <tr>
-                                            <th>Date</th>
-                                            <th>Method</th>
-                                            <th>Reference</th>
-                                            <th>Amount</th>
+                                            <th>{{ __('Date') }}</th>
+                                            <th>{{ __('Method') }}</th>
+                                            <th>{{ __('Reference') }}</th>
+                                            <th>{{ __('Amount') }}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         @forelse($selectedFolio->payments as $payment)
                                             <tr>
-                                                <td>{{ $payment->paid_at->format('M d, Y H:i') }}</td>
-                                                <td><span class="badge bg-success">{{ ucfirst(str_replace('_', ' ', $payment->payment_method)) }}</span></td>
+                                                <td>{{ $payment->paid_at->translatedFormat('M d, Y H:i') }}</td>
+                                                <td><span class="badge bg-success">{{ __(ucfirst(str_replace('_', ' ', $payment->payment_method))) }}</span></td>
                                                 <td>{{ $payment->reference ?? '-' }}</td>
                                                 <td>{{ number_format($payment->amount, 2) }}</td>
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="4" class="text-center text-muted">No payments</td>
+                                                <td colspan="4" class="text-center text-muted">{{ __('No payments') }}</td>
                                             </tr>
                                         @endforelse
                                     </tbody>
@@ -533,13 +533,13 @@
                             <div class="card-body">
                                 <div class="row">
                                     <div class="col-md-4">
-                                        <p class="mb-1"><strong>Total Charges:</strong> <span class="text-danger">{{ number_format($selectedFolio->total_charges, 2) }}</span></p>
+                                        <p class="mb-1"><strong>{{ __('Total Charges') }}:</strong> <span class="text-danger">{{ number_format($selectedFolio->total_charges, 2) }}</span></p>
                                     </div>
                                     <div class="col-md-4">
-                                        <p class="mb-1"><strong>Total Payments:</strong> <span class="text-success">{{ number_format($selectedFolio->total_payments, 2) }}</span></p>
+                                        <p class="mb-1"><strong>{{ __('Total Payments') }}:</strong> <span class="text-success">{{ number_format($selectedFolio->total_payments, 2) }}</span></p>
                                     </div>
                                     <div class="col-md-4">
-                                        <p class="mb-1"><strong>Balance:</strong>
+                                        <p class="mb-1"><strong>{{ __('Balance') }}:</strong>
                                             <span class="badge bg-{{ $selectedFolio->balance > 0 ? 'warning' : 'success' }}">
                                                 {{ number_format($selectedFolio->balance, 2) }}
                                             </span>
@@ -550,7 +550,7 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" wire:click="closeModal">Close</button>
+                        <button type="button" class="btn btn-secondary" wire:click="closeModal">{{ __('Close') }}</button>
                     </div>
                 </div>
             </div>
@@ -563,48 +563,48 @@
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">Add Charge to {{ $selectedFolio->folio_no }}</h5>
+                        <h5 class="modal-title">{{ __('Add Charge to') }} {{ $selectedFolio->folio_no }}</h5>
                         <button type="button" class="btn-close" wire:click="closeModal"></button>
                     </div>
                     <div class="modal-body">
                         <form wire:submit.prevent="addCharge">
                             <div class="mb-3">
-                                <label class="form-label">Charge Type <span class="text-danger">*</span></label>
+                                <label class="form-label">{{ __('Charge Type') }} <span class="text-danger">*</span></label>
                                 <select wire:model="charge_type" class="form-select @error('charge_type') is-invalid @enderror">
-                                    <option value="room">Room</option>
-                                    <option value="restaurant">Restaurant</option>
-                                    <option value="bar">Bar</option>
-                                    <option value="minibar">Minibar</option>
-                                    <option value="laundry">Laundry</option>
-                                    <option value="telephone">Telephone</option>
-                                    <option value="spa">Spa</option>
-                                    <option value="other">Other</option>
+                                    <option value="room">{{ __('Room') }}</option>
+                                    <option value="restaurant">{{ __('Restaurant') }}</option>
+                                    <option value="bar">{{ __('Bar') }}</option>
+                                    <option value="minibar">{{ __('Minibar') }}</option>
+                                    <option value="laundry">{{ __('Laundry') }}</option>
+                                    <option value="telephone">{{ __('Telephone') }}</option>
+                                    <option value="spa">{{ __('Spa') }}</option>
+                                    <option value="other">{{ __('Other') }}</option>
                                 </select>
                                 @error('charge_type')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label">Description <span class="text-danger">*</span></label>
+                                <label class="form-label">{{ __('Description') }} <span class="text-danger">*</span></label>
                                 <input type="text" wire:model="charge_description" class="form-control @error('charge_description') is-invalid @enderror">
                                 @error('charge_description')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label">Amount <span class="text-danger">*</span></label>
+                                <label class="form-label">{{ __('Amount') }} <span class="text-danger">*</span></label>
                                 <input type="number" wire:model="charge_amount" class="form-control @error('charge_amount') is-invalid @enderror" step="0.01" min="0">
                                 @error('charge_amount')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label">Date</label>
+                                <label class="form-label">{{ __('Date') }}</label>
                                 <input type="date" wire:model="charge_date" class="form-control">
                             </div>
                         </form>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" wire:click="closeModal">Cancel</button>
+                        <button type="button" class="btn btn-secondary" wire:click="closeModal">{{ __('Cancel') }}</button>
                         <button type="button" class="btn btn-primary" wire:click="addCharge">
-                            <i class="ti ti-plus me-1"></i> Add Charge
+                            <i class="ti ti-plus me-1"></i> {{ __('Add Charge') }}
                         </button>
                     </div>
                 </div>
@@ -618,41 +618,41 @@
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">Record Payment for {{ $selectedFolio->folio_no }}</h5>
+                        <h5 class="modal-title">{{ __('Record Payment for') }} {{ $selectedFolio->folio_no }}</h5>
                         <button type="button" class="btn-close" wire:click="closeModal"></button>
                     </div>
                     <div class="modal-body">
                         <div class="alert alert-info">
-                            <strong>Balance Due:</strong> {{ number_format($selectedFolio->balance, 2) }}
+                            <strong>{{ __('Balance Due') }}:</strong> {{ number_format($selectedFolio->balance, 2) }}
                         </div>
                         <form wire:submit.prevent="recordPayment">
                             <div class="mb-3">
-                                <label class="form-label">Amount <span class="text-danger">*</span></label>
+                                <label class="form-label">{{ __('Amount') }} <span class="text-danger">*</span></label>
                                 <input type="number" wire:model="payment_amount" class="form-control @error('payment_amount') is-invalid @enderror" step="0.01" min="0">
                                 @error('payment_amount')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label">Payment Method <span class="text-danger">*</span></label>
+                                <label class="form-label">{{ __('Payment Method') }} <span class="text-danger">*</span></label>
                                 <select wire:model="payment_method" class="form-select @error('payment_method') is-invalid @enderror">
-                                    <option value="cash">Cash</option>
-                                    <option value="card">Card</option>
-                                    <option value="bank_transfer">Bank Transfer</option>
-                                    <option value="mobile_money">Mobile Money</option>
+                                    <option value="cash">{{ __('Cash') }}</option>
+                                    <option value="card">{{ __('Card') }}</option>
+                                    <option value="bank_transfer">{{ __('Bank Transfer') }}</option>
+                                    <option value="mobile_money">{{ __('Mobile Money') }}</option>
                                 </select>
                                 @error('payment_method')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label">Reference</label>
-                                <input type="text" wire:model="payment_reference" class="form-control" placeholder="Transaction reference...">
+                                <label class="form-label">{{ __('Reference') }}</label>
+                                <input type="text" wire:model="payment_reference" class="form-control" placeholder="{{ __('Transaction reference...') }}">
                             </div>
                         </form>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" wire:click="closeModal">Cancel</button>
+                        <button type="button" class="btn btn-secondary" wire:click="closeModal">{{ __('Cancel') }}</button>
                         <button type="button" class="btn btn-success" wire:click="recordPayment">
-                            <i class="ti ti-cash me-1"></i> Record Payment
+                            <i class="ti ti-cash me-1"></i> {{ __('Record Payment') }}
                         </button>
                     </div>
                 </div>
@@ -668,38 +668,38 @@
                     <div class="modal-header">
                         <h5 class="modal-title">
                             <i class="ti ti-percentage me-2"></i>
-                            {{ $editMode ? 'Edit Tax' : 'Add Tax' }}
+                            {{ $editMode ? __('Edit Tax') : __('Add Tax') }}
                         </h5>
                         <button type="button" class="btn-close" wire:click="closeModal"></button>
                     </div>
                     <div class="modal-body">
                         <form wire:submit.prevent="saveTax">
                             <div class="mb-3">
-                                <label class="form-label">Tax Name <span class="text-danger">*</span></label>
-                                <input type="text" wire:model="tax_name" class="form-control @error('tax_name') is-invalid @enderror" placeholder="e.g., VAT, Service Charge">
+                                <label class="form-label">{{ __('Tax Name') }} <span class="text-danger">*</span></label>
+                                <input type="text" wire:model="tax_name" class="form-control @error('tax_name') is-invalid @enderror" placeholder="{{ __('e.g., VAT, Service Charge') }}">
                                 @error('tax_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label">Rate (%) <span class="text-danger">*</span></label>
+                                <label class="form-label">{{ __('Rate (%)') }} <span class="text-danger">*</span></label>
                                 <input type="number" wire:model="tax_rate" class="form-control @error('tax_rate') is-invalid @enderror" step="0.01" min="0" max="100">
                                 @error('tax_rate')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label">Status <span class="text-danger">*</span></label>
+                                <label class="form-label">{{ __('Status') }} <span class="text-danger">*</span></label>
                                 <select wire:model="tax_status" class="form-select">
-                                    <option value="active">Active</option>
-                                    <option value="inactive">Inactive</option>
+                                    <option value="active">{{ __('Active') }}</option>
+                                    <option value="inactive">{{ __('Inactive') }}</option>
                                 </select>
                             </div>
                         </form>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" wire:click="closeModal">Cancel</button>
+                        <button type="button" class="btn btn-secondary" wire:click="closeModal">{{ __('Cancel') }}</button>
                         <button type="button" class="btn btn-primary" wire:click="saveTax">
                             <i class="ti ti-device-floppy me-1"></i>
-                            {{ $editMode ? 'Update Tax' : 'Save Tax' }}
+                            {{ $editMode ? __('Update Tax') : __('Save Tax') }}
                         </button>
                     </div>
                 </div>

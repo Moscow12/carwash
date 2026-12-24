@@ -3,7 +3,7 @@
         {{-- Background Image with Overlay --}}
         <div class="position-absolute top-0 start-0 w-100 h-100" style="z-index: 0;">
             <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2000"
-                 alt="Background"
+                 alt="{{ __('Background') }}"
                  class="w-100 h-100 object-fit-cover">
             <div class="position-absolute top-0 start-0 w-100 h-100"
                  style="background: linear-gradient(135deg, rgba(13, 110, 253, 0.85) 0%, rgba(108, 117, 125, 0.85) 100%);"></div>
@@ -15,6 +15,7 @@
                 <div class="col-12 col-sm-10 col-md-8 col-lg-5 col-xl-4">
                     <div class="card border-0 shadow-lg" style="backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.95); border-radius: 20px;">
                     <div class="card-body p-4 p-sm-5">
+                        <div class="text-end mb-2"><x-ui.language-switcher /></div>
                         {{-- Logo & Branding --}}
                         <div class="text-center mb-4 mb-sm-5">
                             <div class="d-inline-flex align-items-center justify-content-center mb-3"
@@ -25,9 +26,9 @@
                                     <path d="M5 17h-2v-6l2 -5h9l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0h-6m-6 -6h15m-6 0v-5"></path>
                                 </svg>
                             </div>
-                            <h2 class="fw-bold mb-2" style="color: #212529; font-size: clamp(1.5rem, 4vw, 2rem);">Welcome Back</h2>
-                            <p class="text-muted mb-1" style="font-size: clamp(0.95rem, 2.5vw, 1.1rem);">Sign in to your account</p>
-                            <p class="text-primary fw-semibold mb-0" style="font-size: clamp(0.85rem, 2vw, 0.95rem);">Business Management System</p>
+                            <h2 class="fw-bold mb-2" style="color: #212529; font-size: clamp(1.5rem, 4vw, 2rem);">{{ __('Welcome Back') }}</h2>
+                            <p class="text-muted mb-1" style="font-size: clamp(0.95rem, 2.5vw, 1.1rem);">{{ __('Sign in to your account') }}</p>
+                            <p class="text-primary fw-semibold mb-0" style="font-size: clamp(0.85rem, 2vw, 0.95rem);">{{ __('Business Management System') }}</p>
                         </div>
 
                         {{-- Error Messages --}}
@@ -60,13 +61,13 @@
                                         <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
                                         <polyline points="22,6 12,13 2,6"></polyline>
                                     </svg>
-                                    Email Address
+                                    {{ __('Email Address') }}
                                 </label>
                                 <input type="email"
                                        name="email"
                                        value="{{ old('email') }}"
                                        class="form-control form-control-lg @error('email') is-invalid @enderror"
-                                       placeholder="Enter your email"
+                                       placeholder="{{ __('Enter your email') }}"
                                        style="border-radius: 12px; border: 2px solid #e9ecef; padding: 0.75rem 1rem; font-size: clamp(0.95rem, 2.5vw, 1rem); transition: all 0.3s;"
                                        onfocus="this.style.borderColor='#0d6efd'; this.style.boxShadow='0 0 0 0.2rem rgba(13, 110, 253, 0.15)'"
                                        onblur="this.style.borderColor='#e9ecef'; this.style.boxShadow='none'"
@@ -84,14 +85,14 @@
                                         <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                                         <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                                     </svg>
-                                    Password
+                                    {{ __('Password') }}
                                 </label>
                                 <div class="position-relative" x-data="{ showPassword: false }">
                                     <input :type="showPassword ? 'text' : 'password'"
                                            type="password"
                                            name="password"
                                            class="form-control form-control-lg @error('password') is-invalid @enderror"
-                                           placeholder="Enter your password"
+                                           placeholder="{{ __('Enter your password') }}"
                                            autocomplete="current-password"
                                            style="border-radius: 12px; border: 2px solid #e9ecef; padding: 0.75rem 3rem 0.75rem 1rem; font-size: clamp(0.95rem, 2.5vw, 1rem); transition: all 0.3s;"
                                            onfocus="this.style.borderColor='#0d6efd'; this.style.boxShadow='0 0 0 0.2rem rgba(13, 110, 253, 0.15)'"
@@ -101,9 +102,9 @@
                                             class="btn btn-link position-absolute top-50 end-0 translate-middle-y text-muted p-0 me-3 border-0 shadow-none"
                                             style="z-index: 5; line-height: 0;"
                                             @click="showPassword = !showPassword"
-                                            :aria-label="showPassword ? 'Hide password' : 'Show password'"
-                                            :title="showPassword ? 'Hide password' : 'Show password'"
-                                            aria-label="Show password">
+                                            :aria-label="showPassword ? @js(__('Hide password')) : @js(__('Show password'))"
+                                            :title="showPassword ? @js(__('Hide password')) : @js(__('Show password'))"
+                                            aria-label="{{ __('Show password') }}">
                                         <svg x-show="!showPassword" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                             <circle cx="12" cy="12" r="3"></circle>
@@ -130,11 +131,11 @@
                                            id="remember"
                                            style="border-radius: 4px; width: 18px; height: 18px;">
                                     <label class="form-check-label ms-1" for="remember" style="color: #6c757d; font-size: clamp(0.875rem, 2vw, 0.95rem);">
-                                        Remember me
+                                        {{ __('Remember me') }}
                                     </label>
                                 </div>
                                 <a href="#" class="text-decoration-none" style="color: #0d6efd; font-size: clamp(0.875rem, 2vw, 0.95rem); font-weight: 500;">
-                                    Forgot Password?
+                                    {{ __('Forgot Password?') }}
                                 </a>
                             </div>
 
@@ -149,7 +150,7 @@
                                     <polyline points="10 17 15 12 10 7"></polyline>
                                     <line x1="15" y1="12" x2="3" y2="12"></line>
                                 </svg>
-                                Sign In
+                                {{ __('Sign In') }}
                             </button>
                         </form>
 
@@ -157,13 +158,13 @@
                         <div class="position-relative my-4">
                             <hr class="text-muted">
                             <span class="position-absolute top-50 start-50 translate-middle px-3 bg-white text-muted" style="font-size: 0.85rem;">
-                                Powered by
+                                {{ __('Powered by') }}
                             </span>
                         </div>
 
                         {{-- Company Info --}}
                         <div class="text-center">
-                            <p class="mb-2 fw-bold" style="color: #212529; font-size: clamp(0.95rem, 2.5vw, 1rem);">TechScales Company Limited</p>
+                            <p class="mb-2 fw-bold" style="color: #212529; font-size: clamp(0.95rem, 2.5vw, 1rem);">{{ __('TechScales Company Limited') }}</p>
                             <div class="d-flex flex-column flex-sm-row justify-content-center align-items-center gap-2 gap-sm-3 text-muted" style="font-size: clamp(0.8rem, 2vw, 0.9rem);">
                                 <span class="d-flex align-items-center">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-1">
@@ -187,7 +188,7 @@
                     {{-- Additional Info --}}
                     <div class="text-center mt-3 mt-sm-4">
                         <p class="text-white mb-0" style="font-size: clamp(0.8rem, 2vw, 0.9rem); text-shadow: 0 2px 4px rgba(0,0,0,0.3);">
-                            © {{ date('Y') }} TechScales. All rights reserved.
+                            {{ __('© :date TechScales. All rights reserved.', ['date' => date('Y')]) }}
                         </p>
                     </div>
                 </div>

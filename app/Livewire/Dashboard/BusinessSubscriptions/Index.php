@@ -70,7 +70,7 @@ class Index extends Component
 
         BusinessSubscription::getForBusiness($business->id)->assignPlan($plan);
 
-        session()->flash('success', "Plan assigned to {$business->name}.");
+        session()->flash('success', __('Plan assigned to :business.', ['business' => $business->name]));
         $this->closeManage();
     }
 
@@ -83,7 +83,7 @@ class Index extends Component
         $subscription = BusinessSubscription::getForBusiness($business->id);
 
         if (!$subscription->plan) {
-            session()->flash('error', 'This business has no plan assigned yet — assign one first.');
+            session()->flash('error', __('This business has no plan assigned yet — assign one first.'));
             return;
         }
 
@@ -91,7 +91,7 @@ class Index extends Component
             $subscription->extend();
         }
 
-        session()->flash('success', "Subscription extended for {$business->name}. New expiry: " . $subscription->expires_at->format('Y-m-d') . '.');
+        session()->flash('success', __('Subscription extended for :business. New expiry: :expires_at.', ['business' => $business->name, 'expires_at' => $subscription->expires_at->format('Y-m-d')]));
         $this->closeManage();
     }
 
@@ -106,7 +106,7 @@ class Index extends Component
         $processor = new SubscriptionPaymentProcessor(PesapalClient::forActiveEnvironment());
         $processor->recordManualPayment($business, $plan);
 
-        session()->flash('success', "Manual payment recorded and subscription activated for {$business->name}.");
+        session()->flash('success', __('Manual payment recorded and subscription activated for :business.', ['business' => $business->name]));
         $this->closeManage();
     }
 
@@ -158,7 +158,7 @@ class Index extends Component
             return $this->redirect($response['redirect_url'], navigate: false);
         } catch (PesapalException $e) {
             $transaction->update(['status' => 'failed']);
-            session()->flash('error', 'Could not start Pesapal payment: ' . $e->getMessage());
+            session()->flash('error', __('Could not start Pesapal payment: :error', ['error' => $e->getMessage()]));
         }
     }
 

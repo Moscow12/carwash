@@ -40,9 +40,11 @@ class EnsureActiveSubscription
         if ($subscription->isActive()) {
             if ($subscription->isExpiringSoon() && !$request->routeIs('owner.subscription')) {
                 $days = $subscription->daysUntilExpiry();
-                $when = $days === 0 ? 'today' : 'in ' . $days . ' ' . str('day')->plural($days);
+                $date = ['date' => $subscription->expires_at->translatedFormat('M j, Y')];
 
-                session()->flash('subscription_warning', "Your subscription expires {$when} ({$subscription->expires_at->format('M j, Y')}). Renew now to avoid interruption.");
+                session()->flash('subscription_warning', $days === 0
+                    ? __('Your subscription expires today (:date). Renew now to avoid interruption.', $date)
+                    : trans_choice('Your subscription expires in :count day (:date). Renew now to avoid interruption.|Your subscription expires in :count days (:date). Renew now to avoid interruption.', $days, $date));
             }
 
             return $next($request);
@@ -50,10 +52,10 @@ class EnsureActiveSubscription
 
         // Staff who can't manage billing would only hit a 403 on the subscription page, so tell them who can fix it
         if (! $user->can('manage_subscription')) {
-            abort(403, 'Your business subscription has lapsed. Please ask the business owner to renew it.');
+            abort(403, __('Your business subscription has lapsed. Please ask the business owner to renew it.'));
         }
 
-        session()->flash('error', 'Your business subscription has lapsed. Please renew to continue.');
+        session()->flash('error', __('Your business subscription has lapsed. Please renew to continue.'));
 
         return redirect()->route('owner.subscription');
     }

@@ -19,10 +19,7 @@
 
     <!-- Navbar nav -->
     <ul class="list-unstyled d-flex align-items-center mb-0 gap-2">
-      {{-- Only the rental pages are translated so far --}}
-      @if(auth()->check() && request()->routeIs('owner.rental.*'))
-        <li><x-ui.language-switcher /></li>
-      @endif
+      <li><x-ui.language-switcher /></li>
       <!-- Light dark mode-->
       <li>
         @if(View::exists('components.ui.theme-switcher'))
@@ -42,25 +39,25 @@
                 @auth
                   <h4 class="mb-0 fs-5">{{ Auth::user()->name }}</h4>
                   <p class="mb-0 text-secondary small">{{ Auth::user()->email }}</p>
-                  <span class="badge bg-success mt-1">{{ ucfirst(Auth::user()->role) }}</span>
+                  <span class="badge bg-success mt-1">{{ __(ucfirst(Auth::user()->role)) }}</span>
                 @else
-                  <h4 class="mb-0 fs-5">Guest</h4>
+                  <h4 class="mb-0 fs-5">{{ __('Guest') }}</h4>
                 @endauth
               </div>
             </div>
             <div class="p-3 d-flex flex-column gap-1">
               <a href="{{ route('owner.dashboard') }}" class="dropdown-item d-flex align-items-center gap-2">
                 <span><i class="ti ti-home-2 fs-5"></i></span>
-                <span>Dashboard</span>
+                <span>{{ __('Dashboard') }}</span>
               </a>
               <a href="{{ route('owner.profile') }}" class="dropdown-item d-flex align-items-center gap-2">
                 <span><i class="ti ti-user fs-5"></i></span>
-                <span>My Profile</span>
+                <span>{{ __('My Profile') }}</span>
               </a>
               @if(auth()->user()?->canAccessRoute('owner.businesses'))
                 <a href="{{ route('owner.businesses') }}" class="dropdown-item d-flex align-items-center gap-2">
                   <span><i class="ti ti-car-garage fs-5"></i></span>
-                  <span>My Businesses</span>
+                  <span>{{ __('My Businesses') }}</span>
                 </a>
               @endif
             </div>
@@ -70,7 +67,7 @@
                   @csrf
                   <button type="submit" class="dropdown-item d-flex align-items-center gap-2 text-danger">
                     <span><i class="ti ti-logout fs-5"></i></span>
-                    <span>Logout</span>
+                    <span>{{ __('Logout') }}</span>
                   </button>
                 </form>
               @endauth

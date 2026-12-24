@@ -168,7 +168,7 @@ class Dashboard extends Component
 
             return [
                 'day' => $day,
-                'label' => $date->format('D, j M'),
+                'label' => $date->translatedFormat('D, j M'),
                 'revenue' => (float) ($retail[$key] ?? 0) + (float) ($ledger[$key] ?? 0),
             ];
         });
@@ -238,7 +238,7 @@ class Dashboard extends Component
         $trend = collect(range(self::TREND_MONTHS - 1, 0))->map(function (int $monthsBack) use ($selected, $sumMonth) {
             $month = $selected->copy()->subMonths($monthsBack);
 
-            return ['key' => $month->format('Y-m'), 'label' => $month->format('M'), 'long' => $month->format('F Y')]
+            return ['key' => $month->format('Y-m'), 'label' => $month->translatedFormat('M'), 'long' => $month->translatedFormat('F Y')]
                 + $this->withProfit($sumMonth($month->format('Y-m')));
         });
         $trendTicks = $this->axisTicks(max((float) $trend->max('revenue'), (float) $trend->max('costs')));

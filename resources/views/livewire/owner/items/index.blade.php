@@ -1,18 +1,18 @@
 <div>
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3 class="mb-0">Items & Services</h3>
+        <h3 class="mb-0">{{ __('Items & Services') }}</h3>
     </div>
 
     <div class="card border-0 shadow-sm">
         <div class="card-header bg-transparent">
             <div class="row align-items-center g-3">
                 <div class="col-md-4">
-                    <input type="text" wire:model.live="search" class="form-control" placeholder="Search items...">
+                    <input type="text" wire:model.live="search" class="form-control" placeholder="{{ __('Search items...') }}">
                 </div>
                 <div class="col-md-4">
                     <x-forms.select2
                         name="selectedBusiness"
-                        placeholder="All Businesses"
+                        :placeholder="__('All Businesses')"
                         :options="$businesses->pluck('name', 'id')"
                         wire:model.live="selectedBusiness"
                         wrapper="false"
@@ -25,24 +25,24 @@
                 <table class="table table-hover mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th>Name</th>
-                            <th>Type</th>
-                            <th>Selling Price</th>
-                            <th>Business</th>
-                            <th>Status</th>
-                            <th>Actions</th>
+                            <th>{{ __('Name') }}</th>
+                            <th>{{ __('Type') }}</th>
+                            <th>{{ __('Selling Price') }}</th>
+                            <th>{{ __('Business') }}</th>
+                            <th>{{ __('Status') }}</th>
+                            <th>{{ __('Actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse($items as $item)
                         <tr>
                             <td>{{ $item->name }}</td>
-                            <td><span class="badge bg-info">{{ $item->type }}</span></td>
+                            <td><span class="badge bg-info">{{ __($item->type) }}</span></td>
                             <td>{{ number_format($item->selling_price) }}</td>
                             <td>{{ $item->business->name ?? '-' }}</td>
                             <td>
                                 <span class="badge bg-{{ $item->status === 'active' ? 'success' : 'secondary' }}">
-                                    {{ ucfirst($item->status) }}
+                                    {{ __(ucfirst($item->status)) }}
                                 </span>
                             </td>
                             <td>
@@ -52,7 +52,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="6" class="text-center py-4">No items found</td>
+                            <td colspan="6" class="text-center py-4">{{ __('No items found') }}</td>
                         </tr>
                         @endforelse
                     </tbody>

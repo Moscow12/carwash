@@ -39,7 +39,7 @@
     </div>
 
     <!-- Services -->
-    <h4 class="mb-3">Available Services</h4>
+    <h4 class="mb-3">{{ __('Available Services') }}</h4>
     <div class="row g-4">
         @forelse($services as $service)
         <div class="col-md-6 col-lg-4">
@@ -53,7 +53,7 @@
                     <div class="d-flex justify-content-between align-items-center">
                         <span class="fs-5 fw-bold text-primary">{{ number_format($service->selling_price) }} TZS</span>
                         <button wire:click="openBookingModal('{{ $service->id }}')" class="btn btn-primary btn-sm">
-                            Book Now
+                            {{ __('Book Now') }}
                         </button>
                     </div>
                 </div>
@@ -64,8 +64,8 @@
             <div class="card border-0 shadow-sm">
                 <div class="card-body text-center py-5">
                     <i class="ti ti-tools fs-1 text-muted mb-3"></i>
-                    <h5>No services available</h5>
-                    <p class="text-muted">This carwash hasn't added any services yet</p>
+                    <h5>{{ __('No services available') }}</h5>
+                    <p class="text-muted">{{ __('This carwash hasn\'t added any services yet') }}</p>
                 </div>
             </div>
         </div>
@@ -75,15 +75,15 @@
     <!-- Contact Info -->
     <div class="card border-0 shadow-sm mt-4">
         <div class="card-header bg-transparent">
-            <h5 class="mb-0">Contact Information</h5>
+            <h5 class="mb-0">{{ __('Contact Information') }}</h5>
         </div>
         <div class="card-body">
             <div class="row">
                 <div class="col-md-6">
-                    <p><strong>Representative:</strong> {{ $business->resentative_name }}</p>
-                    <p><strong>Phone:</strong> {{ $business->resentative_phone }}</p>
+                    <p><strong>{{ __('Representative') }}:</strong> {{ $business->resentative_name }}</p>
+                    <p><strong>{{ __('Phone') }}:</strong> {{ $business->resentative_phone }}</p>
                     @if($business->email)
-                    <p><strong>Email:</strong> {{ $business->email }}</p>
+                    <p><strong>{{ __('Email') }}:</strong> {{ $business->email }}</p>
                     @endif
                 </div>
                 <div class="col-md-6">
@@ -113,27 +113,27 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Book Service</h5>
+                    <h5 class="modal-title">{{ __('Book Service') }}</h5>
                     <button type="button" class="btn-close" wire:click="closeBookingModal"></button>
                 </div>
                 <div class="modal-body">
                     <form wire:submit="createBooking">
                         <div class="mb-3">
-                            <label class="form-label">Booking Date & Time</label>
+                            <label class="form-label">{{ __('Booking Date & Time') }}</label>
                             <input type="datetime-local" wire:model="bookingDate" class="form-control" required>
                             @error('bookingDate') <span class="text-danger small">{{ $message }}</span> @enderror
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Plate Number (Optional)</label>
-                            <input type="text" wire:model="plateNumber" class="form-control" placeholder="e.g., T 123 ABC">
+                            <label class="form-label">{{ __('Plate Number (Optional)') }}</label>
+                            <input type="text" wire:model="plateNumber" class="form-control" placeholder="{{ __('e.g., T 123 ABC') }}">
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Notes (Optional)</label>
-                            <textarea wire:model="notes" class="form-control" rows="3" placeholder="Any special requests..."></textarea>
+                            <label class="form-label">{{ __('Notes (Optional)') }}</label>
+                            <textarea wire:model="notes" class="form-control" rows="3" placeholder="{{ __('Any special requests...') }}"></textarea>
                         </div>
                         <div class="d-flex justify-content-end gap-2">
-                            <button type="button" class="btn btn-secondary" wire:click="closeBookingModal">Cancel</button>
-                            <button type="submit" class="btn btn-primary">Confirm Booking</button>
+                            <button type="button" class="btn btn-secondary" wire:click="closeBookingModal">{{ __('Cancel') }}</button>
+                            <button type="submit" class="btn btn-primary">{{ __('Confirm Booking') }}</button>
                         </div>
                     </form>
                 </div>

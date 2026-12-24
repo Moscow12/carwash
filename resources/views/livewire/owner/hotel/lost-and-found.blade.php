@@ -2,11 +2,11 @@
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h4 class="mb-1">Lost & Found</h4>
-            <p class="text-muted mb-0">Track and manage lost and found items</p>
+            <h4 class="mb-1">{{ __('Lost & Found') }}</h4>
+            <p class="text-muted mb-0">{{ __('Track and manage lost and found items') }}</p>
         </div>
         <button wire:click="openModal" class="btn btn-primary">
-            <i class="ti ti-plus me-1"></i> Log New Item
+            <i class="ti ti-plus me-1"></i> {{ __('Log New Item') }}
         </button>
     </div>
 
@@ -29,7 +29,7 @@
     @if($hotels->count() > 1)
         <div class="card shadow-sm mb-4">
             <div class="card-body">
-                <label class="form-label">Select Hotel</label>
+                <label class="form-label">{{ __('Select Hotel') }}</label>
                 <select wire:model.live="selectedHotel" class="form-select">
                     @foreach($hotels as $hotel)
                         <option value="{{ $hotel->id }}">{{ $hotel->name }}</option>
@@ -50,7 +50,7 @@
                                 <i class="ti ti-inbox"></i>
                             </div>
                             <div>
-                                <h6 class="text-muted mb-1">Total Items</h6>
+                                <h6 class="text-muted mb-1">{{ __('Total Items') }}</h6>
                                 <h3 class="mb-0">{{ $stats['total'] }}</h3>
                             </div>
                         </div>
@@ -65,7 +65,7 @@
                                 <i class="ti ti-search"></i>
                             </div>
                             <div>
-                                <h6 class="text-muted mb-1">Unclaimed</h6>
+                                <h6 class="text-muted mb-1">{{ __('Unclaimed') }}</h6>
                                 <h3 class="mb-0">{{ $stats['found'] }}</h3>
                             </div>
                         </div>
@@ -80,7 +80,7 @@
                                 <i class="ti ti-user-check"></i>
                             </div>
                             <div>
-                                <h6 class="text-muted mb-1">Claimed</h6>
+                                <h6 class="text-muted mb-1">{{ __('Claimed') }}</h6>
                                 <h3 class="mb-0">{{ $stats['claimed'] }}</h3>
                             </div>
                         </div>
@@ -95,7 +95,7 @@
                                 <i class="ti ti-trash"></i>
                             </div>
                             <div>
-                                <h6 class="text-muted mb-1">Disposed</h6>
+                                <h6 class="text-muted mb-1">{{ __('Disposed') }}</h6>
                                 <h3 class="mb-0">{{ $stats['disposed'] }}</h3>
                             </div>
                         </div>
@@ -109,30 +109,30 @@
             <div class="card-body">
                 <div class="row g-3">
                     <div class="col-md-4">
-                        <label class="form-label">Search</label>
-                        <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="Search item name, location...">
+                        <label class="form-label">{{ __('Search') }}</label>
+                        <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="{{ __('Search item name, location...') }}">
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label">Category</label>
+                        <label class="form-label">{{ __('Category') }}</label>
                         <select wire:model.live="filterCategory" class="form-select">
-                            <option value="">All Categories</option>
-                            <option value="electronics">Electronics</option>
-                            <option value="clothing">Clothing</option>
-                            <option value="jewelry">Jewelry</option>
-                            <option value="documents">Documents</option>
-                            <option value="personal_items">Personal Items</option>
-                            <option value="luggage">Luggage</option>
-                            <option value="other">Other</option>
+                            <option value="">{{ __('All Categories') }}</option>
+                            <option value="electronics">{{ __('Electronics') }}</option>
+                            <option value="clothing">{{ __('Clothing') }}</option>
+                            <option value="jewelry">{{ __('Jewelry') }}</option>
+                            <option value="documents">{{ __('Documents') }}</option>
+                            <option value="personal_items">{{ __('Personal Items') }}</option>
+                            <option value="luggage">{{ __('Luggage') }}</option>
+                            <option value="other">{{ __('Other') }}</option>
                         </select>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label">Status</label>
+                        <label class="form-label">{{ __('Status') }}</label>
                         <select wire:model.live="filterStatus" class="form-select">
-                            <option value="">All Status</option>
-                            <option value="found">Found</option>
-                            <option value="claimed">Claimed</option>
-                            <option value="disposed">Disposed</option>
-                            <option value="donated">Donated</option>
+                            <option value="">{{ __('All Status') }}</option>
+                            <option value="found">{{ __('Found') }}</option>
+                            <option value="claimed">{{ __('Claimed') }}</option>
+                            <option value="disposed">{{ __('Disposed') }}</option>
+                            <option value="donated">{{ __('Donated') }}</option>
                         </select>
                     </div>
                 </div>
@@ -142,7 +142,7 @@
         <!-- Items List -->
         <div class="card shadow-sm">
             <div class="card-header">
-                <h6 class="mb-0">Lost & Found Items</h6>
+                <h6 class="mb-0">{{ __('Lost & Found Items') }}</h6>
             </div>
             <div class="card-body">
                 @if($items->count() > 0)
@@ -150,13 +150,13 @@
                         <table class="table table-hover align-middle">
                             <thead>
                                 <tr>
-                                    <th>Item</th>
-                                    <th>Category</th>
-                                    <th>Found Date</th>
-                                    <th>Location</th>
-                                    <th>Guest</th>
-                                    <th>Status</th>
-                                    <th>Actions</th>
+                                    <th>{{ __('Item') }}</th>
+                                    <th>{{ __('Category') }}</th>
+                                    <th>{{ __('Found Date') }}</th>
+                                    <th>{{ __('Location') }}</th>
+                                    <th>{{ __('Guest') }}</th>
+                                    <th>{{ __('Status') }}</th>
+                                    <th>{{ __('Actions') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -192,14 +192,14 @@
                                             @endphp
                                             <span class="badge bg-light text-dark">
                                                 <i class="ti ti-{{ $categoryIcons[$item->category] ?? 'box' }} me-1"></i>
-                                                {{ ucfirst(str_replace('_', ' ', $item->category)) }}
+                                                {{ __(ucfirst(str_replace('_', ' ', $item->category))) }}
                                             </span>
                                         </td>
-                                        <td>{{ $item->found_date->format('M d, Y') }}</td>
+                                        <td>{{ $item->found_date->translatedFormat('M d, Y') }}</td>
                                         <td>
                                             <div>{{ $item->found_location }}</div>
                                             @if($item->room)
-                                                <small class="text-muted">Room: {{ $item->room->number }}</small>
+                                                <small class="text-muted">{{ __('Room') }}: {{ $item->room->number }}</small>
                                             @endif
                                         </td>
                                         <td>
@@ -207,7 +207,7 @@
                                                 <div>{{ $item->claimedByGuest->full_name }}</div>
                                                 <small class="text-muted">{{ $item->claimedByGuest->phone }}</small>
                                             @else
-                                                <span class="text-muted">Unknown</span>
+                                                <span class="text-muted">{{ __('Unknown') }}</span>
                                             @endif
                                         </td>
                                         <td>
@@ -220,24 +220,24 @@
                                                 ];
                                             @endphp
                                             <span class="badge bg-{{ $statusColors[$item->status] ?? 'secondary' }}">
-                                                {{ ucfirst($item->status) }}
+                                                {{ __(ucfirst($item->status)) }}
                                             </span>
                                         </td>
                                         <td>
                                             <div class="btn-group" role="group">
                                                 <button wire:click="editItem('{{ $item->id }}')"
-                                                        class="btn btn-sm btn-outline-primary" title="Edit">
+                                                        class="btn btn-sm btn-outline-primary" title="{{ __('Edit') }}">
                                                     <i class="ti ti-edit"></i>
                                                 </button>
                                                 @if($item->status === 'found')
                                                     <button wire:click="updateItemStatus('{{ $item->id }}', 'claimed')"
-                                                            class="btn btn-sm btn-outline-success" title="Mark as Claimed">
+                                                            class="btn btn-sm btn-outline-success" title="{{ __('Mark as Claimed') }}">
                                                         <i class="ti ti-check"></i>
                                                     </button>
                                                 @endif
                                                 <button wire:click="deleteItem('{{ $item->id }}')"
-                                                        onclick="return confirm('Are you sure you want to delete this item?')"
-                                                        class="btn btn-sm btn-outline-danger" title="Delete">
+                                                        onclick="return confirm(@js(__('Are you sure you want to delete this item?')))"
+                                                        class="btn btn-sm btn-outline-danger" title="{{ __('Delete') }}">
                                                     <i class="ti ti-trash"></i>
                                                 </button>
                                             </div>
@@ -247,7 +247,7 @@
                                     <tr>
                                         <td colspan="7" class="text-center py-5">
                                             <i class="ti ti-inbox-off fs-1 text-muted"></i>
-                                            <p class="text-muted mt-2">No items found</p>
+                                            <p class="text-muted mt-2">{{ __('No items found') }}</p>
                                         </td>
                                     </tr>
                                 @endforelse
@@ -262,17 +262,17 @@
                 @else
                     <div class="text-center py-5">
                         <i class="ti ti-inbox-off fs-1 text-muted"></i>
-                        <h5 class="mt-3">No Lost & Found Items</h5>
-                        <p class="text-muted">Start logging found items to track and return them to guests</p>
+                        <h5 class="mt-3">{{ __('No Lost & Found Items') }}</h5>
+                        <p class="text-muted">{{ __('Start logging found items to track and return them to guests') }}</p>
                         <button wire:click="openModal" class="btn btn-primary mt-2">
-                            <i class="ti ti-plus me-1"></i> Log First Item
+                            <i class="ti ti-plus me-1"></i> {{ __('Log First Item') }}
                         </button>
                     </div>
 
                     <!-- Information Cards -->
                     <div class="row g-3 mt-4">
                         <div class="col-12">
-                            <h6 class="text-primary mb-3">Common Lost & Found Categories:</h6>
+                            <h6 class="text-primary mb-3">{{ __('Common Lost & Found Categories') }}:</h6>
                         </div>
                         <div class="col-md-4">
                             <div class="d-flex align-items-start">
@@ -280,8 +280,8 @@
                                     <i class="ti ti-device-mobile"></i>
                                 </div>
                                 <div>
-                                    <h6>Electronics</h6>
-                                    <small class="text-muted">Phones, chargers, laptops, cameras, headphones</small>
+                                    <h6>{{ __('Electronics') }}</h6>
+                                    <small class="text-muted">{{ __('Phones, chargers, laptops, cameras, headphones') }}</small>
                                 </div>
                             </div>
                         </div>
@@ -291,8 +291,8 @@
                                     <i class="ti ti-shirt"></i>
                                 </div>
                                 <div>
-                                    <h6>Clothing</h6>
-                                    <small class="text-muted">Jackets, hats, scarves, shoes, accessories</small>
+                                    <h6>{{ __('Clothing') }}</h6>
+                                    <small class="text-muted">{{ __('Jackets, hats, scarves, shoes, accessories') }}</small>
                                 </div>
                             </div>
                         </div>
@@ -302,8 +302,8 @@
                                     <i class="ti ti-diamond"></i>
                                 </div>
                                 <div>
-                                    <h6>Jewelry</h6>
-                                    <small class="text-muted">Rings, necklaces, watches, bracelets</small>
+                                    <h6>{{ __('Jewelry') }}</h6>
+                                    <small class="text-muted">{{ __('Rings, necklaces, watches, bracelets') }}</small>
                                 </div>
                             </div>
                         </div>
@@ -313,8 +313,8 @@
                                     <i class="ti ti-file-text"></i>
                                 </div>
                                 <div>
-                                    <h6>Documents</h6>
-                                    <small class="text-muted">Passports, IDs, credit cards, tickets</small>
+                                    <h6>{{ __('Documents') }}</h6>
+                                    <small class="text-muted">{{ __('Passports, IDs, credit cards, tickets') }}</small>
                                 </div>
                             </div>
                         </div>
@@ -324,8 +324,8 @@
                                     <i class="ti ti-briefcase"></i>
                                 </div>
                                 <div>
-                                    <h6>Personal Items</h6>
-                                    <small class="text-muted">Keys, wallets, sunglasses, books</small>
+                                    <h6>{{ __('Personal Items') }}</h6>
+                                    <small class="text-muted">{{ __('Keys, wallets, sunglasses, books') }}</small>
                                 </div>
                             </div>
                         </div>
@@ -335,8 +335,8 @@
                                     <i class="ti ti-luggage"></i>
                                 </div>
                                 <div>
-                                    <h6>Luggage</h6>
-                                    <small class="text-muted">Suitcases, bags, backpacks</small>
+                                    <h6>{{ __('Luggage') }}</h6>
+                                    <small class="text-muted">{{ __('Suitcases, bags, backpacks') }}</small>
                                 </div>
                             </div>
                         </div>
@@ -348,22 +348,22 @@
         <!-- Information Panel -->
         <div class="card shadow-sm mt-4">
             <div class="card-body">
-                <h6 class="text-primary mb-3"><i class="ti ti-info-circle me-2"></i>Lost & Found Best Practices</h6>
+                <h6 class="text-primary mb-3"><i class="ti ti-info-circle me-2"></i>{{ __('Lost & Found Best Practices') }}</h6>
                 <div class="row">
                     <div class="col-md-6">
                         <ul class="mb-0">
-                            <li>Log items immediately when found</li>
-                            <li>Take photos of valuable items</li>
-                            <li>Record exact location and date found</li>
-                            <li>Link to guest profile when possible</li>
+                            <li>{{ __('Log items immediately when found') }}</li>
+                            <li>{{ __('Take photos of valuable items') }}</li>
+                            <li>{{ __('Record exact location and date found') }}</li>
+                            <li>{{ __('Link to guest profile when possible') }}</li>
                         </ul>
                     </div>
                     <div class="col-md-6">
                         <ul class="mb-0">
-                            <li>Store items securely in designated area</li>
-                            <li>Contact guests about valuable items</li>
-                            <li>Follow local laws for item disposal</li>
-                            <li>Maintain items for minimum 90 days</li>
+                            <li>{{ __('Store items securely in designated area') }}</li>
+                            <li>{{ __('Contact guests about valuable items') }}</li>
+                            <li>{{ __('Follow local laws for item disposal') }}</li>
+                            <li>{{ __('Maintain items for minimum 90 days') }}</li>
                         </ul>
                     </div>
                 </div>
@@ -373,8 +373,8 @@
         <div class="card shadow-sm">
             <div class="card-body text-center py-5">
                 <i class="ti ti-bed fs-1 text-muted"></i>
-                <h5 class="mt-3">No Hotel Selected</h5>
-                <p class="text-muted">Please select a hotel to manage lost & found items</p>
+                <h5 class="mt-3">{{ __('No Hotel Selected') }}</h5>
+                <p class="text-muted">{{ __('Please select a hotel to manage lost & found items') }}</p>
             </div>
         </div>
     @endif
@@ -387,7 +387,7 @@
                     <div class="modal-header">
                         <h5 class="modal-title">
                             <i class="ti ti-{{ $editMode ? 'edit' : 'plus' }} me-2"></i>
-                            {{ $editMode ? 'Edit' : 'Log' }} Lost & Found Item
+                            {{ $editMode ? __('Edit') : __('Log') }} {{ __('Lost & Found Item') }}
                         </h5>
                         <button type="button" class="btn-close" wire:click="closeModal"></button>
                     </div>
@@ -395,57 +395,57 @@
                         <form wire:submit.prevent="save">
                             <div class="row g-3">
                                 <div class="col-md-6">
-                                    <label class="form-label">Category <span class="text-danger">*</span></label>
+                                    <label class="form-label">{{ __('Category') }} <span class="text-danger">*</span></label>
                                     <select wire:model="category" class="form-select @error('category') is-invalid @enderror">
-                                        <option value="electronics">📱 Electronics</option>
-                                        <option value="clothing">👕 Clothing</option>
-                                        <option value="jewelry">💍 Jewelry</option>
-                                        <option value="documents">📄 Documents</option>
-                                        <option value="personal_items">🔑 Personal Items</option>
-                                        <option value="luggage">🧳 Luggage</option>
-                                        <option value="other">📦 Other</option>
+                                        <option value="electronics">📱 {{ __('Electronics') }}</option>
+                                        <option value="clothing">👕 {{ __('Clothing') }}</option>
+                                        <option value="jewelry">💍 {{ __('Jewelry') }}</option>
+                                        <option value="documents">📄 {{ __('Documents') }}</option>
+                                        <option value="personal_items">🔑 {{ __('Personal Items') }}</option>
+                                        <option value="luggage">🧳 {{ __('Luggage') }}</option>
+                                        <option value="other">📦 {{ __('Other') }}</option>
                                     </select>
                                     @error('category')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">Item Name <span class="text-danger">*</span></label>
-                                    <input type="text" wire:model="item_name" class="form-control @error('item_name') is-invalid @enderror" placeholder="e.g., iPhone 13 Pro">
+                                    <label class="form-label">{{ __('Item Name') }} <span class="text-danger">*</span></label>
+                                    <input type="text" wire:model="item_name" class="form-control @error('item_name') is-invalid @enderror" placeholder="{{ __('e.g., iPhone 13 Pro') }}">
                                     @error('item_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
                                 <div class="col-12">
-                                    <label class="form-label">Description <span class="text-danger">*</span></label>
-                                    <textarea wire:model="description" class="form-control @error('description') is-invalid @enderror" rows="3" placeholder="Detailed description of the item, color, brand, distinctive features..."></textarea>
+                                    <label class="form-label">{{ __('Description') }} <span class="text-danger">*</span></label>
+                                    <textarea wire:model="description" class="form-control @error('description') is-invalid @enderror" rows="3" placeholder="{{ __('Detailed description of the item, color, brand, distinctive features...') }}"></textarea>
                                     @error('description')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">Date Found <span class="text-danger">*</span></label>
+                                    <label class="form-label">{{ __('Date Found') }} <span class="text-danger">*</span></label>
                                     <input type="date" wire:model="found_date" class="form-control @error('found_date') is-invalid @enderror">
                                     @error('found_date')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">Location Found <span class="text-danger">*</span></label>
-                                    <input type="text" wire:model="found_location" class="form-control @error('found_location') is-invalid @enderror" placeholder="e.g., Room 205, Lobby, Restaurant">
+                                    <label class="form-label">{{ __('Location Found') }} <span class="text-danger">*</span></label>
+                                    <input type="text" wire:model="found_location" class="form-control @error('found_location') is-invalid @enderror" placeholder="{{ __('e.g., Room 205, Lobby, Restaurant') }}">
                                     @error('found_location')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">Room (if applicable)</label>
+                                    <label class="form-label">{{ __('Room (if applicable)') }}</label>
                                     <select wire:model="room_id" class="form-select">
-                                        <option value="">-- Not in a room --</option>
+                                        <option value="">-- {{ __('Not in a room') }} --</option>
                                         @foreach($rooms as $room)
-                                            <option value="{{ $room->id }}">Room {{ $room->number }}</option>
+                                            <option value="{{ $room->id }}">{{ __('Room') }} {{ $room->number }}</option>
                                         @endforeach
                                     </select>
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">Associated Guest (if known)</label>
+                                    <label class="form-label">{{ __('Associated Guest (if known)') }}</label>
                                     <select wire:model="guest_id" class="form-select">
-                                        <option value="">-- Unknown Guest --</option>
+                                        <option value="">-- {{ __('Unknown Guest') }} --</option>
                                         @foreach($guests as $guest)
                                             <option value="{{ $guest->id }}">{{ $guest->full_name }} - {{ $guest->email }}</option>
                                         @endforeach
@@ -453,48 +453,48 @@
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">Status <span class="text-danger">*</span></label>
+                                    <label class="form-label">{{ __('Status') }} <span class="text-danger">*</span></label>
                                     <select wire:model="status" class="form-select @error('status') is-invalid @enderror">
-                                        <option value="found">🔍 Found - Unclaimed</option>
-                                        <option value="claimed">✅ Claimed - Returned to owner</option>
-                                        <option value="disposed">🗑️ Disposed</option>
-                                        <option value="donated">❤️ Donated</option>
+                                        <option value="found">🔍 {{ __('Found - Unclaimed') }}</option>
+                                        <option value="claimed">✅ {{ __('Claimed - Returned to owner') }}</option>
+                                        <option value="disposed">🗑️ {{ __('Disposed') }}</option>
+                                        <option value="donated">❤️ {{ __('Donated') }}</option>
                                     </select>
                                     @error('status')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">Photo of Item</label>
+                                    <label class="form-label">{{ __('Photo of Item') }}</label>
                                     <input type="file" wire:model="photo" class="form-control @error('photo') is-invalid @enderror" accept=".jpg,.jpeg,.png,.pdf">
                                     @error('photo')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                                    <small class="text-muted">Max 5MB (JPG, PNG, PDF)</small>
+                                    <small class="text-muted">{{ __('Max 5MB (JPG, PNG, PDF)') }}</small>
 
                                     @if($photo)
                                         <div class="mt-2 alert alert-success">
                                             <i class="ti ti-check me-2"></i>
-                                            File selected: {{ $photo->getClientOriginalName() }}
+                                            {{ __('File selected') }}: {{ $photo->getClientOriginalName() }}
                                         </div>
                                     @endif
                                 </div>
 
                                 <div class="col-12">
-                                    <label class="form-label">Internal Notes</label>
-                                    <textarea wire:model="notes" class="form-control" rows="2" placeholder="Any additional notes for staff..."></textarea>
+                                    <label class="form-label">{{ __('Internal Notes') }}</label>
+                                    <textarea wire:model="notes" class="form-control" rows="2" placeholder="{{ __('Any additional notes for staff...') }}"></textarea>
                                 </div>
                             </div>
 
                             <div class="alert alert-info mt-3">
                                 <i class="ti ti-info-circle me-2"></i>
-                                <small><strong>Tip:</strong> Take a photo and record all distinctive features to help identify the rightful owner.</small>
+                                <small><strong>{{ __('Tip') }}:</strong> {{ __('Take a photo and record all distinctive features to help identify the rightful owner.') }}</small>
                             </div>
                         </form>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" wire:click="closeModal">
-                            <i class="ti ti-x me-1"></i> Cancel
+                            <i class="ti ti-x me-1"></i> {{ __('Cancel') }}
                         </button>
                         <button type="button" class="btn btn-primary" wire:click="save">
-                            <i class="ti ti-device-floppy me-1"></i> {{ $editMode ? 'Update' : 'Log' }} Item
+                            <i class="ti ti-device-floppy me-1"></i> {{ $editMode ? __('Update') : __('Log') }} {{ __('Item') }}
                         </button>
                     </div>
                 </div>

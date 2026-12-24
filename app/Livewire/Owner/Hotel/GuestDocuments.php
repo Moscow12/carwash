@@ -109,10 +109,10 @@ class GuestDocuments extends Component
                 ]);
             }
 
-            session()->flash('message', 'Document uploaded successfully.');
+            session()->flash('message', __('Document uploaded successfully.'));
             $this->closeModal();
         } catch (\Exception $e) {
-            session()->flash('error', 'Upload failed: ' . $e->getMessage());
+            session()->flash('error', __('Upload failed: :error', ['error' => $e->getMessage()]));
         }
     }
 

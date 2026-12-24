@@ -158,7 +158,7 @@ class Uploaditems extends Component
         // Verify business ownership
         $businessIds = Auth::user()->assignedBusinesses()->pluck('id');
         if (! $businessIds->contains($this->business_id)) {
-            session()->flash('error', 'Invalid business selected.');
+            session()->flash('error', __('Invalid business selected.'));
 
             return;
         }
@@ -171,7 +171,7 @@ class Uploaditems extends Component
         $handle = fopen($path, 'r');
 
         if ($handle === false) {
-            session()->flash('error', 'Unable to read the file.');
+            session()->flash('error', __('Unable to read the file.'));
 
             return;
         }
@@ -180,7 +180,7 @@ class Uploaditems extends Component
 
         if ($header === false) {
             fclose($handle);
-            session()->flash('error', 'The file is empty.');
+            session()->flash('error', __('The file is empty.'));
 
             return;
         }
@@ -192,7 +192,7 @@ class Uploaditems extends Component
 
         if ($missingColumns->isNotEmpty()) {
             fclose($handle);
-            session()->flash('error', 'Missing required column(s): '.$missingColumns->implode(', ').'. Please use the latest template.');
+            session()->flash('error', __('Missing required column(s): :missing_columns. Please use the latest template.', ['missing_columns' => $missingColumns->implode(', ')]));
 
             return;
         }
@@ -232,7 +232,7 @@ class Uploaditems extends Component
         fclose($handle);
 
         if (empty($this->parsedItems)) {
-            session()->flash('error', 'No valid data found in the file.');
+            session()->flash('error', __('No valid data found in the file.'));
 
             return;
         }
@@ -371,14 +371,14 @@ class Uploaditems extends Component
     public function importItems()
     {
         if (empty($this->parsedItems)) {
-            session()->flash('error', 'No items to import.');
+            session()->flash('error', __('No items to import.'));
 
             return;
         }
 
         $businessIds = Auth::user()->assignedBusinesses()->pluck('id');
         if (! $businessIds->contains($this->business_id)) {
-            session()->flash('error', 'Invalid business selected.');
+            session()->flash('error', __('Invalid business selected.'));
 
             return;
         }
@@ -438,10 +438,10 @@ class Uploaditems extends Component
         $this->loadUnits();
 
         if ($this->successCount > 0) {
-            session()->flash('message', "{$this->successCount} item(s) imported successfully.");
+            session()->flash('message', __(':success_count item(s) imported successfully.', ['success_count' => $this->successCount]));
         }
         if ($this->errorCount > 0) {
-            session()->flash('warning', "{$this->errorCount} item(s) failed to import.");
+            session()->flash('warning', __(':error_count item(s) failed to import.', ['error_count' => $this->errorCount]));
         }
     }
 

@@ -2,15 +2,15 @@
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h4 class="mb-1">Front Desk Dashboard</h4>
-            <p class="text-muted mb-0">Overview of hotel operations</p>
+            <h4 class="mb-1">{{ __('Front Desk Dashboard') }}</h4>
+            <p class="text-muted mb-0">{{ __('Overview of hotel operations') }}</p>
         </div>
         <div class="d-flex gap-2">
             <button wire:click="$refresh" class="btn btn-outline-primary btn-sm">
-                <i class="ti ti-refresh me-1"></i> Refresh
+                <i class="ti ti-refresh me-1"></i> {{ __('Refresh') }}
             </button>
             <a href="{{ route('owner.hotel.reservations') }}" class="btn btn-primary btn-sm">
-                <i class="ti ti-plus me-1"></i> New Reservation
+                <i class="ti ti-plus me-1"></i> {{ __('New Reservation') }}
             </a>
         </div>
     </div>
@@ -21,9 +21,9 @@
             <div class="card-body">
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <label class="form-label">Select Hotel</label>
+                        <label class="form-label">{{ __('Select Hotel') }}</label>
                         <select wire:model.live="selectedHotel" class="form-select">
-                            <option value="">-- Select Hotel --</option>
+                            <option value="">-- {{ __('Select Hotel') }} --</option>
                             @foreach($hotels as $hotel)
                                 <option value="{{ $hotel->id }}">{{ $hotel->name }}</option>
                             @endforeach
@@ -31,12 +31,12 @@
                     </div>
                     @if($branches->count() > 0)
                         <div class="col-md-6">
-                            <label class="form-label">Select Branch</label>
+                            <label class="form-label">{{ __('Select Branch') }}</label>
                             <select wire:model.live="selectedBranch" class="form-select">
-                                <option value="">All Branches</option>
+                                <option value="">{{ __('All Branches') }}</option>
                                 @foreach($branches as $branch)
                                     <option value="{{ $branch->id }}">
-                                        {{ $branch->name }} {{ $branch->is_main ? '(Main)' : '' }}
+                                        {{ $branch->name }} {{ $branch->is_main ? ('('.__('Main').')') : '' }}
                                     </option>
                                 @endforeach
                             </select>
@@ -61,9 +61,9 @@
                                 </div>
                             </div>
                             <div class="flex-grow-1 ms-3">
-                                <h6 class="text-muted mb-1">Occupancy Rate</h6>
+                                <h6 class="text-muted mb-1">{{ __('Occupancy Rate') }}</h6>
                                 <h2 class="mb-0">{{ $occupancyRate }}%</h2>
-                                <small class="text-muted">{{ $occupiedRooms }}/{{ $totalRooms }} rooms</small>
+                                <small class="text-muted">{{ __(':occupied_rooms/:total_rooms rooms', ['occupied_rooms' => $occupiedRooms, 'total_rooms' => $totalRooms]) }}</small>
                             </div>
                         </div>
                         <div class="progress mt-3" style="height: 6px;">
@@ -84,9 +84,9 @@
                                 </div>
                             </div>
                             <div class="flex-grow-1 ms-3">
-                                <h6 class="text-muted mb-1">Available Rooms</h6>
+                                <h6 class="text-muted mb-1">{{ __('Available Rooms') }}</h6>
                                 <h2 class="mb-0">{{ $availableRooms }}</h2>
-                                <small class="text-success"><i class="ti ti-check-circle"></i> Ready to assign</small>
+                                <small class="text-success"><i class="ti ti-check-circle"></i> {{ __('Ready to assign') }}</small>
                             </div>
                         </div>
                     </div>
@@ -104,9 +104,9 @@
                                 </div>
                             </div>
                             <div class="flex-grow-1 ms-3">
-                                <h6 class="text-muted mb-1">Arrivals Today</h6>
+                                <h6 class="text-muted mb-1">{{ __('Arrivals Today') }}</h6>
                                 <h2 class="mb-0">{{ $checkingInToday }}</h2>
-                                <small class="text-info"><i class="ti ti-calendar-event"></i> Expected check-ins</small>
+                                <small class="text-info"><i class="ti ti-calendar-event"></i> {{ __('Expected check-ins') }}</small>
                             </div>
                         </div>
                     </div>
@@ -124,9 +124,9 @@
                                 </div>
                             </div>
                             <div class="flex-grow-1 ms-3">
-                                <h6 class="text-muted mb-1">Departures Today</h6>
+                                <h6 class="text-muted mb-1">{{ __('Departures Today') }}</h6>
                                 <h2 class="mb-0">{{ $checkingOutToday }}</h2>
-                                <small class="text-warning"><i class="ti ti-calendar-x"></i> Expected check-outs</small>
+                                <small class="text-warning"><i class="ti ti-calendar-x"></i> {{ __('Expected check-outs') }}</small>
                             </div>
                         </div>
                     </div>
@@ -139,17 +139,17 @@
             <div class="col-xl-8">
                 <div class="card shadow-sm">
                     <div class="card-header bg-white">
-                        <h5 class="mb-0"><i class="ti ti-layout-grid me-2"></i>Room Status Overview</h5>
+                        <h5 class="mb-0"><i class="ti ti-layout-grid me-2"></i>{{ __('Room Status Overview') }}</h5>
                     </div>
                     <div class="card-body">
                         <div class="row g-3">
                             @php
                                 $statusConfig = [
-                                    'available' => ['color' => 'success', 'icon' => 'ti-check-circle', 'label' => 'Available'],
-                                    'occupied' => ['color' => 'danger', 'icon' => 'ti-user-check', 'label' => 'Occupied'],
-                                    'cleaning' => ['color' => 'warning', 'icon' => 'ti-vacuum-cleaner', 'label' => 'Cleaning'],
-                                    'maintenance' => ['color' => 'info', 'icon' => 'ti-tool', 'label' => 'Maintenance'],
-                                    'out_of_order' => ['color' => 'dark', 'icon' => 'ti-x-circle', 'label' => 'Out of Order'],
+                                    'available' => ['color' => 'success', 'icon' => 'ti-check-circle', 'label' => __('Available')],
+                                    'occupied' => ['color' => 'danger', 'icon' => 'ti-user-check', 'label' => __('Occupied')],
+                                    'cleaning' => ['color' => 'warning', 'icon' => 'ti-vacuum-cleaner', 'label' => __('Cleaning')],
+                                    'maintenance' => ['color' => 'info', 'icon' => 'ti-tool', 'label' => __('Maintenance')],
+                                    'out_of_order' => ['color' => 'dark', 'icon' => 'ti-x-circle', 'label' => __('Out of Order')],
                                 ];
                             @endphp
                             @foreach($statusConfig as $status => $config)
@@ -172,7 +172,7 @@
                         </div>
                         <div class="mt-3 text-center">
                             <a href="{{ route('owner.hotel.room-status') }}" class="btn btn-outline-primary btn-sm">
-                                <i class="ti ti-eye me-1"></i> View Detailed Room Status
+                                <i class="ti ti-eye me-1"></i> {{ __('View Detailed Room Status') }}
                             </a>
                         </div>
                     </div>
@@ -183,12 +183,12 @@
             <div class="col-xl-4">
                 <div class="card shadow-sm">
                     <div class="card-header bg-white">
-                        <h5 class="mb-0"><i class="ti ti-chart-bar me-2"></i>Quick Stats</h5>
+                        <h5 class="mb-0"><i class="ti ti-chart-bar me-2"></i>{{ __('Quick Stats') }}</h5>
                     </div>
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
                             <div>
-                                <p class="text-muted mb-0">Pending Reservations</p>
+                                <p class="text-muted mb-0">{{ __('Pending Reservations') }}</p>
                                 <h4 class="mb-0">{{ $pendingReservations }}</h4>
                             </div>
                             <div class="avatar bg-warning text-white">
@@ -197,7 +197,7 @@
                         </div>
                         <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
                             <div>
-                                <p class="text-muted mb-0">Total Rooms</p>
+                                <p class="text-muted mb-0">{{ __('Total Rooms') }}</p>
                                 <h4 class="mb-0">{{ $totalRooms }}</h4>
                             </div>
                             <div class="avatar bg-primary text-white">
@@ -206,7 +206,7 @@
                         </div>
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
-                                <p class="text-muted mb-0">Occupied Rooms</p>
+                                <p class="text-muted mb-0">{{ __('Occupied Rooms') }}</p>
                                 <h4 class="mb-0">{{ $occupiedRooms }}</h4>
                             </div>
                             <div class="avatar bg-danger text-white">
@@ -224,7 +224,7 @@
             <div class="col-lg-6">
                 <div class="card shadow-sm">
                     <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0"><i class="ti ti-login text-info me-2"></i>Today's Arrivals</h5>
+                        <h5 class="mb-0"><i class="ti ti-login text-info me-2"></i>{{ __('Today\'s Arrivals') }}</h5>
                         <span class="badge bg-info">{{ count($upcomingArrivals) }}</span>
                     </div>
                     <div class="card-body p-0">
@@ -236,30 +236,30 @@
                                     </div>
                                 </div>
                                 <div class="flex-grow-1 ms-3">
-                                    <h6 class="mb-0">{{ $arrival['guest']['full_name'] ?? 'N/A' }}</h6>
+                                    <h6 class="mb-0">{{ $arrival['guest']['full_name'] ?? __('N/A') }}</h6>
                                     <small class="text-muted">
-                                        <i class="ti ti-bed me-1"></i>{{ $arrival['room_type']['name'] ?? 'N/A' }}
-                                        | <i class="ti ti-calendar me-1"></i>{{ $arrival['total_nights'] ?? 0 }} night(s)
+                                        <i class="ti ti-bed me-1"></i>{{ $arrival['room_type']['name'] ?? __('N/A') }}
+                                        | <i class="ti ti-calendar me-1"></i>{{ __(':total_nights night(s)', ['total_nights' => $arrival['total_nights'] ?? 0]) }}
                                     </small>
                                 </div>
                                 <div class="flex-shrink-0">
                                     <button wire:click="quickCheckIn('{{ $arrival['id'] }}')"
                                             class="btn btn-sm btn-outline-info">
-                                        <i class="ti ti-login"></i> Check-In
+                                        <i class="ti ti-login"></i> {{ __('Check-In') }}
                                     </button>
                                 </div>
                             </div>
                         @empty
                             <div class="text-center py-4">
                                 <i class="ti ti-inbox fs-1 text-muted"></i>
-                                <p class="text-muted mt-2">No arrivals today</p>
+                                <p class="text-muted mt-2">{{ __('No arrivals today') }}</p>
                             </div>
                         @endforelse
                     </div>
                     @if(count($upcomingArrivals) > 0)
                         <div class="card-footer bg-white text-center">
                             <a href="{{ route('owner.hotel.reservations') }}" class="text-decoration-none">
-                                View All Reservations <i class="ti ti-arrow-right"></i>
+                                {{ __('View All Reservations') }} <i class="ti ti-arrow-right"></i>
                             </a>
                         </div>
                     @endif
@@ -270,7 +270,7 @@
             <div class="col-lg-6">
                 <div class="card shadow-sm">
                     <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0"><i class="ti ti-logout text-warning me-2"></i>Today's Departures</h5>
+                        <h5 class="mb-0"><i class="ti ti-logout text-warning me-2"></i>{{ __('Today\'s Departures') }}</h5>
                         <span class="badge bg-warning">{{ count($upcomingDepartures) }}</span>
                     </div>
                     <div class="card-body p-0">
@@ -282,30 +282,30 @@
                                     </div>
                                 </div>
                                 <div class="flex-grow-1 ms-3">
-                                    <h6 class="mb-0">{{ $departure['guest']['full_name'] ?? 'N/A' }}</h6>
+                                    <h6 class="mb-0">{{ $departure['guest']['full_name'] ?? __('N/A') }}</h6>
                                     <small class="text-muted">
-                                        <i class="ti ti-door me-1"></i>Room {{ $departure['room_allocation']['room']['number'] ?? 'N/A' }}
-                                        | <i class="ti ti-bed me-1"></i>{{ $departure['room_type']['name'] ?? 'N/A' }}
+                                        <i class="ti ti-door me-1"></i>{{ __('Room') }} {{ $departure['room_allocation']['room']['number'] ?? __('N/A') }}
+                                        | <i class="ti ti-bed me-1"></i>{{ $departure['room_type']['name'] ?? __('N/A') }}
                                     </small>
                                 </div>
                                 <div class="flex-shrink-0">
                                     <button wire:click="quickCheckOut('{{ $departure['id'] }}')"
                                             class="btn btn-sm btn-outline-warning">
-                                        <i class="ti ti-logout"></i> Check-Out
+                                        <i class="ti ti-logout"></i> {{ __('Check-Out') }}
                                     </button>
                                 </div>
                             </div>
                         @empty
                             <div class="text-center py-4">
                                 <i class="ti ti-inbox fs-1 text-muted"></i>
-                                <p class="text-muted mt-2">No departures today</p>
+                                <p class="text-muted mt-2">{{ __('No departures today') }}</p>
                             </div>
                         @endforelse
                     </div>
                     @if(count($upcomingDepartures) > 0)
                         <div class="card-footer bg-white text-center">
                             <a href="{{ route('owner.hotel.checkout') }}" class="text-decoration-none">
-                                View All Check-Outs <i class="ti ti-arrow-right"></i>
+                                {{ __('View All Check-Outs') }} <i class="ti ti-arrow-right"></i>
                             </a>
                         </div>
                     @endif
@@ -316,7 +316,7 @@
             <div class="col-12">
                 <div class="card shadow-sm">
                     <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0"><i class="ti ti-history text-success me-2"></i>Recent Check-Ins (Last 24h)</h5>
+                        <h5 class="mb-0"><i class="ti ti-history text-success me-2"></i>{{ __('Recent Check-Ins (Last 24h)') }}</h5>
                         <span class="badge bg-success">{{ count($recentCheckIns) }}</span>
                     </div>
                     <div class="card-body p-0">
@@ -330,10 +330,10 @@
                                 <div class="flex-grow-1 ms-3">
                                     <div class="d-flex justify-content-between align-items-start">
                                         <div>
-                                            <h6 class="mb-0">{{ $checkIn['guest']['full_name'] ?? 'N/A' }}</h6>
+                                            <h6 class="mb-0">{{ $checkIn['guest']['full_name'] ?? __('N/A') }}</h6>
                                             <small class="text-muted">
-                                                <i class="ti ti-bed me-1"></i>{{ $checkIn['room_type']['name'] ?? 'N/A' }}
-                                                | <i class="ti ti-calendar me-1"></i>{{ $checkIn['total_nights'] ?? 0 }} night(s)
+                                                <i class="ti ti-bed me-1"></i>{{ $checkIn['room_type']['name'] ?? __('N/A') }}
+                                                | <i class="ti ti-calendar me-1"></i>{{ __(':total_nights night(s)', ['total_nights' => $checkIn['total_nights'] ?? 0]) }}
                                             </small>
                                         </div>
                                         <small class="text-muted">
@@ -343,13 +343,13 @@
                                     </div>
                                 </div>
                                 <div class="flex-shrink-0">
-                                    <span class="badge bg-success-subtle text-success">Checked In</span>
+                                    <span class="badge bg-success-subtle text-success">{{ __('Checked In') }}</span>
                                 </div>
                             </div>
                         @empty
                             <div class="text-center py-4">
                                 <i class="ti ti-inbox fs-1 text-muted"></i>
-                                <p class="text-muted mt-2">No recent check-ins</p>
+                                <p class="text-muted mt-2">{{ __('No recent check-ins') }}</p>
                             </div>
                         @endforelse
                     </div>
@@ -361,10 +361,10 @@
         <div class="card shadow-sm">
             <div class="card-body text-center py-5">
                 <i class="ti ti-bed fs-1 text-muted"></i>
-                <h5 class="mt-3">No Hotel Selected</h5>
-                <p class="text-muted">Please select a hotel to view the front desk dashboard</p>
+                <h5 class="mt-3">{{ __('No Hotel Selected') }}</h5>
+                <p class="text-muted">{{ __('Please select a hotel to view the front desk dashboard') }}</p>
                 <a href="{{ route('owner.hotels') }}" class="btn btn-primary">
-                    <i class="ti ti-plus me-1"></i> Add Hotel
+                    <i class="ti ti-plus me-1"></i> {{ __('Add Hotel') }}
                 </a>
             </div>
         </div>

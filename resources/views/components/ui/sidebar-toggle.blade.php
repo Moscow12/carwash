@@ -40,7 +40,7 @@
                 <path d="M4 4l0 16" />
             </svg>
             <div id="collapseMessage" class="d-none">
-                <span class="small">Collapse</span>
+                <span class="small">{{ __('Collapse') }}</span>
             </div>
         </span>
     </a>

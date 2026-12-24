@@ -1,5 +1,5 @@
 {{-- Document footer shown on every printed page. --}}
 <div class="doc-footer">
-    <span>Printed {{ now()->format('d M Y H:i') }} by {{ auth()->user()?->name }}</span>
-    <span>Powered by Tech Scales Co. Ltd</span>
+    <span>{{ __('Printed :format by :user', ['format' => now()->translatedFormat('d M Y H:i'), 'user' => auth()->user()?->name]) }}</span>
+    <span>{{ __('Powered by Tech Scales Co. Ltd') }}</span>
 </div>

@@ -38,7 +38,7 @@ class EnsureModuleAccess
         }
 
         $label = ucfirst($modules[0] ?? 'this');
-        session()->flash('error', "Your business doesn't have access to the {$label} module. Contact your administrator.");
+        session()->flash('error', __('Your business doesn\'t have access to the :label module. Contact your administrator.', ['label' => $label]));
 
         return redirect()->route('owner.dashboard');
     }

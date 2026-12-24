@@ -19,9 +19,9 @@
                     </div>
 
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" wire:click="$set('showModal', false)">close</button>
+                        <button type="button" class="btn btn-secondary" wire:click="$set('showModal', false)">{{ __('close') }}</button>
                         <button type="submit" class="btn btn-primary">
-                            {{ $modalMode === 'edit' ? 'Update' : 'Save' }}
+                            {{ $modalMode === 'edit' ? __('Update') : __('Save') }}
                         </button>
                     </div>
                 </form>

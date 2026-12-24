@@ -93,10 +93,10 @@ class RoomAvailability extends Component
             // This is a placeholder for bulk availability/price update logic
             // In a real implementation, you would update availability records
 
-            session()->flash('message', 'Availability updated successfully for the selected period.');
+            session()->flash('message', __('Availability updated successfully for the selected period.'));
             $this->closeBulkUpdateModal();
         } catch (\Exception $e) {
-            session()->flash('error', 'Update failed: ' . $e->getMessage());
+            session()->flash('error', __('Update failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -207,7 +207,7 @@ class RoomAvailability extends Component
             'roomTypes' => $roomTypes,
             'calendarData' => $calendarData,
             'stats' => $stats,
-            'monthName' => Carbon::create($this->currentYear, $this->currentMonth, 1)->format('F Y'),
+            'monthName' => Carbon::create($this->currentYear, $this->currentMonth, 1)->translatedFormat('F Y'),
         ]);
     }
 }

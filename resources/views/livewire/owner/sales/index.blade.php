@@ -2,12 +2,12 @@
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h4 class="mb-1">Sales</h4>
-            <p class="text-muted mb-0">View and manage all sales transactions</p>
+            <h4 class="mb-1">{{ __('Sales') }}</h4>
+            <p class="text-muted mb-0">{{ __('View and manage all sales transactions') }}</p>
         </div>
         <div class="d-flex gap-2">
             <a href="{{ route('owner.posscreen') }}" class="btn btn-primary">
-                <i class="ti ti-plus me-1"></i> New Sale (POS)
+                <i class="ti ti-plus me-1"></i> {{ __('New Sale (POS)') }}
             </a>
         </div>
     </div>
@@ -33,9 +33,9 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <p class="mb-1 opacity-75 small">Total Sales</p>
+                            <p class="mb-1 opacity-75 small">{{ __('Total Sales') }}</p>
                             <h3 class="mb-0">{{ number_format($totalSales) }}</h3>
-                            <small class="opacity-75">transactions</small>
+                            <small class="opacity-75">{{ __('transactions') }}</small>
                         </div>
                         <div class="bg-white bg-opacity-25 rounded-circle p-3">
                             <i class="ti ti-receipt fs-4"></i>
@@ -49,9 +49,9 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <p class="mb-1 opacity-75 small">Total Revenue</p>
+                            <p class="mb-1 opacity-75 small">{{ __('Total Revenue') }}</p>
                             <h3 class="mb-0">TZS {{ number_format($totalRevenue, 2) }}</h3>
-                            <small class="opacity-75">expected</small>
+                            <small class="opacity-75">{{ __('expected') }}</small>
                         </div>
                         <div class="bg-white bg-opacity-25 rounded-circle p-3">
                             <i class="ti ti-currency-dollar fs-4"></i>
@@ -65,9 +65,9 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <p class="mb-1 opacity-75 small">Paid Amount</p>
+                            <p class="mb-1 opacity-75 small">{{ __('Paid Amount') }}</p>
                             <h3 class="mb-0">TZS {{ number_format($paidSales, 2) }}</h3>
-                            <small class="opacity-75">collected</small>
+                            <small class="opacity-75">{{ __('collected') }}</small>
                         </div>
                         <div class="bg-white bg-opacity-25 rounded-circle p-3">
                             <i class="ti ti-check fs-4"></i>
@@ -81,9 +81,9 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <p class="mb-1 opacity-75 small">Unpaid Amount</p>
+                            <p class="mb-1 opacity-75 small">{{ __('Unpaid Amount') }}</p>
                             <h3 class="mb-0">TZS {{ number_format($unpaidSales, 2) }}</h3>
-                            <small class="opacity-75">{{ $unpaidSalesCount + $partialSalesCount }} pending</small>
+                            <small class="opacity-75">{{ __(':count pending', ['count' => $unpaidSalesCount + $partialSalesCount]) }}</small>
                         </div>
                         <div class="bg-white bg-opacity-25 rounded-circle p-3">
                             <i class="ti ti-clock fs-4"></i>
@@ -99,43 +99,43 @@
         <div class="card-body">
             <div class="row g-3 align-items-end">
                 <div class="col-md-2">
-                    <label class="form-label">Business</label>
+                    <label class="form-label">{{ __('Business') }}</label>
                     <select wire:model.live="selectedBusiness" class="form-select">
-                        <option value="">All Businesses</option>
+                        <option value="">{{ __('All Businesses') }}</option>
                         @foreach($businesses as $business)
                             <option value="{{ $business->id }}">{{ $business->name }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label">Sale Status</label>
+                    <label class="form-label">{{ __('Sale Status') }}</label>
                     <select wire:model.live="saleStatusFilter" class="form-select">
-                        <option value="">All Status</option>
-                        <option value="completed">Completed</option>
-                        <option value="pending">Pending</option>
-                        <option value="canceled">Canceled</option>
+                        <option value="">{{ __('All Status') }}</option>
+                        <option value="completed">{{ __('Completed') }}</option>
+                        <option value="pending">{{ __('Pending') }}</option>
+                        <option value="canceled">{{ __('Canceled') }}</option>
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label">Payment Status</label>
+                    <label class="form-label">{{ __('Payment Status') }}</label>
                     <select wire:model.live="paymentStatusFilter" class="form-select">
-                        <option value="">All Status</option>
-                        <option value="paid">Paid</option>
-                        <option value="unpaid">Unpaid</option>
-                        <option value="partial">Partial</option>
+                        <option value="">{{ __('All Status') }}</option>
+                        <option value="paid">{{ __('Paid') }}</option>
+                        <option value="unpaid">{{ __('Unpaid') }}</option>
+                        <option value="partial">{{ __('Partial') }}</option>
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small">From Date</label>
+                    <label class="form-label small">{{ __('From Date') }}</label>
                     <input type="date" wire:model.live="dateFrom" class="form-control">
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small">To Date</label>
+                    <label class="form-label small">{{ __('To Date') }}</label>
                     <input type="date" wire:model.live="dateTo" class="form-control">
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small">Search</label>
-                    <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="Customer, plate...">
+                    <label class="form-label small">{{ __('Search') }}</label>
+                    <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="{{ __('Customer, plate...') }}">
                 </div>
             </div>
         </div>
@@ -145,22 +145,22 @@
     <div class="card border-0 shadow-sm">
         <div class="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div class="d-flex align-items-center gap-2">
-                <label class="mb-0 small text-muted">Show</label>
+                <label class="mb-0 small text-muted">{{ __('Show') }}</label>
                 <select wire:model.live="perPage" class="form-select form-select-sm" style="width: auto;">
                     <option value="25">25</option>
                     <option value="50">50</option>
                     <option value="100">100</option>
                     <option value="250">250</option>
-                    <option value="all">All</option>
+                    <option value="all">{{ __('All') }}</option>
                 </select>
-                <label class="mb-0 small text-muted">entries</label>
+                <label class="mb-0 small text-muted">{{ __('entries') }}</label>
             </div>
             <div class="d-flex align-items-center gap-3">
                 <span class="text-muted small">
-                    Showing {{ $sales->firstItem() ?? 0 }} to {{ $sales->lastItem() ?? 0 }} of {{ $sales->total() }} transactions
+                    {{ __('Showing :first_item to :last_item of :count transactions', ['first_item' => $sales->firstItem() ?? 0, 'last_item' => $sales->lastItem() ?? 0, 'count' => $sales->total()]) }}
                 </span>
-                <a href="{{ route('owner.sales.print', array_filter($this->listFilters())) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary" title="Opens a printable report of all sales matching these filters">
-                    <i class="ti ti-printer me-1"></i> Print report
+                <a href="{{ route('owner.sales.print', array_filter($this->listFilters())) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary" title="{{ __('Opens a printable report of all sales matching these filters') }}">
+                    <i class="ti ti-printer me-1"></i> {{ __('Print report') }}
                 </a>
             </div>
         </div>
@@ -169,16 +169,16 @@
                 <table class="table table-hover table-striped mb-0">
                     <thead class="table-light position-sticky top-0" style="z-index: 1;">
                         <tr>
-                            <th style="width: 60px;">S/N</th>
-                            <th>Invoice</th>
-                            <th>Date</th>
-                            <th>Customer</th>
-                            <th>Items</th>
-                            <th class="text-end">Total</th>
-                            <th class="text-end">Paid</th>
-                            <th class="text-end">Unpaid</th>
-                            <th class="text-center">Status</th>
-                            <th class="text-center">Actions</th>
+                            <th style="width: 60px;">{{ __('S/N') }}</th>
+                            <th>{{ __('Invoice') }}</th>
+                            <th>{{ __('Date') }}</th>
+                            <th>{{ __('Customer') }}</th>
+                            <th>{{ __('Items') }}</th>
+                            <th class="text-end">{{ __('Total') }}</th>
+                            <th class="text-end">{{ __('Paid') }}</th>
+                            <th class="text-end">{{ __('Unpaid') }}</th>
+                            <th class="text-center">{{ __('Status') }}</th>
+                            <th class="text-center">{{ __('Actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -192,10 +192,10 @@
                                 <td>
                                     <span class="fw-medium text-primary">{{ $sale->invoice_number }}</span>
                                     <br>
-                                    <small class="text-muted">{{ $sale->sale_type }}</small>
+                                    <small class="text-muted">{{ __($sale->sale_type) }}</small>
                                 </td>
                                 <td class="text-nowrap">
-                                    {{ $sale->sale_date ? $sale->sale_date->format('M d, Y') : '-' }}
+                                    {{ $sale->sale_date ? $sale->sale_date->translatedFormat('M d, Y') : '-' }}
                                     <br>
                                     <small class="text-muted">{{ $sale->sale_date ? $sale->sale_date->format('H:i') : '' }}</small>
                                 </td>
@@ -205,7 +205,7 @@
                                         <br>
                                         <small class="text-muted">{{ $sale->customer->phone ?? '' }}</small>
                                     @else
-                                        <span class="text-muted">Walk-in</span>
+                                        <span class="text-muted">{{ __('Walk-in') }}</span>
                                     @endif
                                 </td>
                                 <td>
@@ -223,28 +223,28 @@
                                 </td>
                                 <td class="text-center">
                                     <span class="badge bg-{{ $sale->sale_status_badge_class }} mb-1">
-                                        {{ ucfirst($sale->sale_status) }}
+                                        {{ __(ucfirst($sale->sale_status)) }}
                                     </span>
                                     <br>
                                     <span class="badge bg-{{ $sale->payment_status_badge_class }}">
-                                        {{ ucfirst($sale->payment_status) }}
+                                        {{ __(ucfirst($sale->payment_status)) }}
                                     </span>
                                 </td>
                                 <td class="text-center">
                                     <div class="btn-group btn-group-sm">
-                                        <button wire:click="viewSale('{{ $sale->id }}')" class="btn btn-outline-primary" title="View Details">
+                                        <button wire:click="viewSale('{{ $sale->id }}')" class="btn btn-outline-primary" title="{{ __('View Details') }}">
                                             <i class="ti ti-eye"></i>
                                         </button>
-                                        <button wire:click="showReceipt('{{ $sale->id }}')" class="btn btn-outline-info" title="Print Receipt">
+                                        <button wire:click="showReceipt('{{ $sale->id }}')" class="btn btn-outline-info" title="{{ __('Print Receipt') }}">
                                             <i class="ti ti-printer"></i>
                                         </button>
                                         @if($sale->payment_status === 'unpaid' || $sale->payment_status === 'partial')
-                                            <button wire:click="openAddPaymentModal('{{ $sale->id }}')" class="btn btn-outline-success" title="Add Payment">
+                                            <button wire:click="openAddPaymentModal('{{ $sale->id }}')" class="btn btn-outline-success" title="{{ __('Add Payment') }}">
                                                 <i class="ti ti-cash"></i>
                                             </button>
                                         @endif
                                         @if($sale->sale_status !== 'canceled')
-                                            <button wire:click="cancelSale('{{ $sale->id }}')" wire:confirm="Are you sure you want to cancel this sale?" class="btn btn-outline-danger" title="Cancel Sale">
+                                            <button wire:click="cancelSale('{{ $sale->id }}')" wire:confirm="{{ __('Are you sure you want to cancel this sale?') }}" class="btn btn-outline-danger" title="{{ __('Cancel Sale') }}">
                                                 <i class="ti ti-x"></i>
                                             </button>
                                         @endif
@@ -256,7 +256,7 @@
                                 <td colspan="10" class="text-center py-5">
                                     <div class="text-muted">
                                         <i class="ti ti-receipt-off fs-1 d-block mb-2"></i>
-                                        No sales found for the selected filters
+                                        {{ __('No sales found for the selected filters') }}
                                     </div>
                                 </td>
                             </tr>
@@ -266,7 +266,7 @@
                         <tfoot class="table-light position-sticky bottom-0" style="z-index: 1;">
                             @if($sales->total() > $sales->count())
                                 <tr class="small">
-                                    <td colspan="5" class="text-end text-muted">Page subtotal ({{ $sales->count() }} {{ Str::plural('sale', $sales->count()) }})</td>
+                                    <td colspan="5" class="text-end text-muted">{{ __('Page subtotal') }} ({{ trans_choice(':count sale|:count sales', $sales->count()) }})</td>
                                     <td class="text-end text-nowrap">TZS {{ number_format($pageTotals['total'], 2) }}</td>
                                     <td class="text-end text-nowrap text-success">TZS {{ number_format($pageTotals['paid'], 2) }}</td>
                                     <td class="text-end text-nowrap {{ $pageTotals['unpaid'] > 0 ? 'text-danger' : 'text-muted' }}">TZS {{ number_format($pageTotals['unpaid'], 2) }}</td>
@@ -274,7 +274,7 @@
                                 </tr>
                             @endif
                             <tr class="fw-bold">
-                                <td colspan="5" class="text-end">Total ({{ number_format($grandTotals['count']) }} {{ Str::plural('sale', $grandTotals['count']) }})</td>
+                                <td colspan="5" class="text-end">{{ __('Total') }} ({{ trans_choice(':count sale|:count sales', $grandTotals['count']) }})</td>
                                 <td class="text-end text-nowrap">TZS {{ number_format($grandTotals['total'], 2) }}</td>
                                 <td class="text-end text-nowrap text-success">TZS {{ number_format($grandTotals['paid'], 2) }}</td>
                                 <td class="text-end text-nowrap {{ $grandTotals['unpaid'] > 0 ? 'text-danger' : 'text-muted' }}">TZS {{ number_format($grandTotals['unpaid'], 2) }}</td>
@@ -287,7 +287,7 @@
         </div>
         <div class="card-footer bg-transparent d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div class="text-muted small">
-                Total: {{ $sales->total() }} transactions
+                {{ __('Total: :count transactions', ['count' => $sales->total()]) }}
             </div>
             @if($sales->hasPages())
                 {{ $sales->links() }}
@@ -303,7 +303,7 @@
                     <div class="modal-header">
                         <h5 class="modal-title">
                             <i class="ti ti-receipt me-2"></i>
-                            Sale Details - {{ $selectedSale['invoice_number'] ?? 'INV-' . strtoupper(substr($selectedSale['id'], 0, 8)) }}
+                            {{ __('Sale Details') }} - {{ $selectedSale['invoice_number'] ?? (__('INV').'-') . strtoupper(substr($selectedSale['id'], 0, 8)) }}
                         </h5>
                         <button type="button" class="btn-close" wire:click="closeDetailsModal"></button>
                     </div>
@@ -311,21 +311,21 @@
                         <!-- Sale Info -->
                         <div class="row mb-4">
                             <div class="col-md-6">
-                                <p class="mb-1"><strong>Date:</strong> {{ \Carbon\Carbon::parse($selectedSale['sale_date'])->format('M d, Y H:i') }}</p>
-                                <p class="mb-1"><strong>Type:</strong> {{ ucfirst($selectedSale['sale_type'] ?? '-') }}</p>
-                                <p class="mb-1"><strong>Customer:</strong> {{ $selectedSale['customer']['name'] ?? 'Walk-in Customer' }}</p>
+                                <p class="mb-1"><strong>{{ __('Date') }}:</strong> {{ \Carbon\Carbon::parse($selectedSale['sale_date'])->translatedFormat('M d, Y H:i') }}</p>
+                                <p class="mb-1"><strong>{{ __('Type') }}:</strong> {{ __(ucfirst($selectedSale['sale_type'] ?? '-')) }}</p>
+                                <p class="mb-1"><strong>{{ __('Customer') }}:</strong> {{ $selectedSale['customer']['name'] ?? __('Walk-in Customer') }}</p>
                             </div>
                             <div class="col-md-6 text-md-end">
                                 <p class="mb-1">
-                                    <strong>Sale Status:</strong>
+                                    <strong>{{ __('Sale Status') }}:</strong>
                                     <span class="badge bg-{{ $selectedSale['sale_status'] === 'completed' ? 'success' : ($selectedSale['sale_status'] === 'pending' ? 'warning' : 'danger') }}">
-                                        {{ ucfirst($selectedSale['sale_status']) }}
+                                        {{ __(ucfirst($selectedSale['sale_status'])) }}
                                     </span>
                                 </p>
                                 <p class="mb-1">
-                                    <strong>Payment:</strong>
+                                    <strong>{{ __('Payment') }}:</strong>
                                     <span class="badge bg-{{ $selectedSale['payment_status'] === 'paid' ? 'success' : ($selectedSale['payment_status'] === 'partial' ? 'warning' : 'danger') }}">
-                                        {{ ucfirst($selectedSale['payment_status']) }}
+                                        {{ __(ucfirst($selectedSale['payment_status'])) }}
                                     </span>
                                 </p>
                             </div>
@@ -336,7 +336,7 @@
                             <div class="col-md-4">
                                 <div class="card bg-primary text-white border-0">
                                     <div class="card-body py-2">
-                                        <div class="small opacity-75">Total Amount</div>
+                                        <div class="small opacity-75">{{ __('Total Amount') }}</div>
                                         <div class="fs-5 fw-bold">TZS {{ number_format($selectedSale['total_amount'], 2) }}</div>
                                     </div>
                                 </div>
@@ -344,7 +344,7 @@
                             <div class="col-md-4">
                                 <div class="card bg-success text-white border-0">
                                     <div class="card-body py-2">
-                                        <div class="small opacity-75">Paid Amount</div>
+                                        <div class="small opacity-75">{{ __('Paid Amount') }}</div>
                                         <div class="fs-5 fw-bold">TZS {{ number_format($selectedSalePaidAmount, 2) }}</div>
                                     </div>
                                 </div>
@@ -352,7 +352,7 @@
                             <div class="col-md-4">
                                 <div class="card bg-{{ $selectedSaleUnpaidAmount > 0 ? 'danger' : 'secondary' }} text-white border-0">
                                     <div class="card-body py-2">
-                                        <div class="small opacity-75">Unpaid Amount</div>
+                                        <div class="small opacity-75">{{ __('Unpaid Amount') }}</div>
                                         <div class="fs-5 fw-bold">TZS {{ number_format($selectedSaleUnpaidAmount, 2) }}</div>
                                     </div>
                                 </div>
@@ -360,18 +360,18 @@
                         </div>
 
                         <!-- Items Table -->
-                        <h6 class="mb-3"><i class="ti ti-package me-1"></i> Items</h6>
+                        <h6 class="mb-3"><i class="ti ti-package me-1"></i> {{ __('Items') }}</h6>
                         <div class="table-responsive mb-4">
                             <table class="table table-sm table-bordered">
                                 <thead class="table-light">
                                     <tr>
-                                        <th style="width: 50px;">S/N</th>
-                                        <th>Item</th>
-                                        <th>Plate Number</th>
-                                        <th class="text-center">Qty</th>
-                                        <th class="text-end">Price</th>
-                                        <th class="text-end">Discount</th>
-                                        <th class="text-end">Total</th>
+                                        <th style="width: 50px;">{{ __('S/N') }}</th>
+                                        <th>{{ __('Item') }}</th>
+                                        <th>{{ __('Plate Number') }}</th>
+                                        <th class="text-center">{{ __('Qty') }}</th>
+                                        <th class="text-end">{{ __('Price') }}</th>
+                                        <th class="text-end">{{ __('Discount') }}</th>
+                                        <th class="text-end">{{ __('Total') }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -389,7 +389,7 @@
                                 </tbody>
                                 <tfoot class="table-light">
                                     <tr>
-                                        <td colspan="6" class="text-end fw-bold">Total Amount:</td>
+                                        <td colspan="6" class="text-end fw-bold">{{ __('Total Amount') }}:</td>
                                         <td class="text-end fw-bold text-primary">TZS {{ number_format($selectedSale['total_amount']) }}</td>
                                     </tr>
                                 </tfoot>
@@ -397,25 +397,25 @@
                         </div>
 
                         <!-- Payment History -->
-                        <h6 class="mb-3"><i class="ti ti-cash me-1"></i> Payment History</h6>
+                        <h6 class="mb-3"><i class="ti ti-cash me-1"></i> {{ __('Payment History') }}</h6>
                         @if(count($selectedSalePayments) > 0)
                             <div class="table-responsive mb-3">
                                 <table class="table table-sm table-bordered">
                                     <thead class="table-light">
                                         <tr>
-                                            <th>Date</th>
-                                            <th>Payment Method</th>
-                                            <th class="text-end">Amount</th>
-                                            <th>Note</th>
+                                            <th>{{ __('Date') }}</th>
+                                            <th>{{ __('Payment Method') }}</th>
+                                            <th class="text-end">{{ __('Amount') }}</th>
+                                            <th>{{ __('Note') }}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         @foreach($selectedSalePayments as $payment)
                                             <tr>
-                                                <td>{{ \Carbon\Carbon::parse($payment['payment_date'])->format('M d, Y') }}</td>
+                                                <td>{{ \Carbon\Carbon::parse($payment['payment_date'])->translatedFormat('M d, Y') }}</td>
                                                 <td>
                                                     <span class="badge bg-info">
-                                                        {{ $payment['payment_method']['name'] ?? 'N/A' }}
+                                                        {{ $payment['payment_method']['name'] ?? __('N/A') }}
                                                     </span>
                                                 </td>
                                                 <td class="text-end text-success fw-bold">TZS {{ number_format($payment['amount'], 2) }}</td>
@@ -425,7 +425,7 @@
                                     </tbody>
                                     <tfoot class="table-light">
                                         <tr>
-                                            <td colspan="2" class="text-end fw-bold">Total Paid:</td>
+                                            <td colspan="2" class="text-end fw-bold">{{ __('Total Paid') }}:</td>
                                             <td class="text-end fw-bold text-success">TZS {{ number_format($selectedSalePaidAmount, 2) }}</td>
                                             <td></td>
                                         </tr>
@@ -435,13 +435,13 @@
                         @else
                             <div class="alert alert-warning mb-3">
                                 <i class="ti ti-alert-circle me-2"></i>
-                                No payments recorded yet.
+                                {{ __('No payments recorded yet.') }}
                             </div>
                         @endif
 
                         @if($selectedSale['notes'])
                             <div class="mt-3">
-                                <strong>Notes:</strong>
+                                <strong>{{ __('Notes') }}:</strong>
                                 <p class="text-muted mb-0">{{ $selectedSale['notes'] }}</p>
                             </div>
                         @endif
@@ -449,12 +449,12 @@
                     <div class="modal-footer">
                         @if($selectedSaleUnpaidAmount > 0)
                             <button type="button" class="btn btn-success" wire:click="openAddPaymentModal('{{ $selectedSale['id'] }}')">
-                                <i class="ti ti-cash me-1"></i> Add Payment
+                                <i class="ti ti-cash me-1"></i> {{ __('Add Payment') }}
                             </button>
                         @endif
-                        <button type="button" class="btn btn-secondary" wire:click="closeDetailsModal">Close</button>
+                        <button type="button" class="btn btn-secondary" wire:click="closeDetailsModal">{{ __('Close') }}</button>
                         <a href="{{ route('owner.sales.invoice', $selectedSale['id']) }}" target="_blank" rel="noopener" class="btn btn-primary">
-                            <i class="ti ti-printer me-1"></i> Print Invoice
+                            <i class="ti ti-printer me-1"></i> {{ __('Print Invoice') }}
                         </a>
                     </div>
                 </div>
@@ -469,7 +469,7 @@
                 <div class="modal-content border-0 shadow">
                     <div class="modal-header bg-success text-white">
                         <h5 class="modal-title">
-                            <i class="ti ti-cash me-2"></i> Add Payment
+                            <i class="ti ti-cash me-2"></i> {{ __('Add Payment') }}
                         </h5>
                         <button type="button" class="btn-close btn-close-white" wire:click="closePaymentModal"></button>
                     </div>
@@ -481,7 +481,7 @@
                                 <div class="card-body p-3">
                                     <div class="row g-2 align-items-end">
                                         <div class="col-5">
-                                            <label class="form-label small mb-1">Amount <span class="text-danger">*</span></label>
+                                            <label class="form-label small mb-1">{{ __('Amount') }} <span class="text-danger">*</span></label>
                                             <div class="input-group input-group-sm">
                                                 <span class="input-group-text">TSh</span>
                                                 <input type="number"
@@ -494,9 +494,9 @@
                                             </div>
                                         </div>
                                         <div class="col-5">
-                                            <label class="form-label small mb-1">Method <span class="text-danger">*</span></label>
+                                            <label class="form-label small mb-1">{{ __('Method') }} <span class="text-danger">*</span></label>
                                             <select wire:model="paymentRows.{{ $index }}.payment_method_id" class="form-select form-select-sm">
-                                                <option value="">Select</option>
+                                                <option value="">{{ __('Select') }}</option>
                                                 @foreach($availablePaymentMethods as $method)
                                                     <option value="{{ $method['id'] }}">{{ $method['name'] }}</option>
                                                 @endforeach
@@ -506,7 +506,7 @@
                                             @if(count($paymentRows) > 1)
                                             <button wire:click="removePaymentRow({{ $index }})"
                                                     class="btn btn-outline-danger btn-sm w-100"
-                                                    title="Remove">
+                                                    title="{{ __('Remove') }}">
                                                 <i class="ti ti-x"></i>
                                             </button>
                                             @endif
@@ -516,7 +516,7 @@
                                         <input type="text"
                                                wire:model="paymentRows.{{ $index }}.note"
                                                class="form-control form-control-sm"
-                                               placeholder="Note (optional)">
+                                               placeholder="{{ __('Note (optional)') }}">
                                     </div>
                                 </div>
                             </div>
@@ -525,27 +525,27 @@
 
                         <!-- Add Row Button -->
                         <button wire:click="addPaymentRow" class="btn btn-outline-primary w-100 mb-3">
-                            <i class="ti ti-plus me-1"></i> Add Another Payment
+                            <i class="ti ti-plus me-1"></i> {{ __('Add Another Payment') }}
                         </button>
 
                         <!-- Payment Total -->
                         <div class="card bg-light">
                             <div class="card-body py-2">
                                 <div class="d-flex justify-content-between">
-                                    <span>Payment Total:</span>
+                                    <span>{{ __('Payment Total') }}:</span>
                                     <span class="fw-bold text-success">TZS {{ number_format($this->paymentTotal, 2) }}</span>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" wire:click="closePaymentModal">Cancel</button>
+                        <button type="button" class="btn btn-secondary" wire:click="closePaymentModal">{{ __('Cancel') }}</button>
                         <button type="button" class="btn btn-success" wire:click="processPayment" {{ $this->paymentTotal <= 0 ? 'disabled' : '' }}>
                             <span wire:loading.remove wire:target="processPayment">
-                                <i class="ti ti-check me-1"></i> Save Payment
+                                <i class="ti ti-check me-1"></i> {{ __('Save Payment') }}
                             </span>
                             <span wire:loading wire:target="processPayment">
-                                <span class="spinner-border spinner-border-sm me-1"></span> Processing...
+                                <span class="spinner-border spinner-border-sm me-1"></span> {{ __('Processing...') }}
                             </span>
                         </button>
                     </div>
@@ -560,7 +560,7 @@
         <div class="modal-dialog modal-dialog-centered modal-sm">
             <div class="modal-content border-0 shadow">
                 <div class="modal-header border-0 py-2">
-                    <h6 class="modal-title"><i class="ti ti-receipt me-2"></i> Receipt</h6>
+                    <h6 class="modal-title"><i class="ti ti-receipt me-2"></i> {{ __('Receipt') }}</h6>
                     <button type="button" class="btn-close" wire:click="closeReceiptModal"></button>
                 </div>
                 <div class="modal-body p-0">
@@ -573,13 +573,13 @@
                                 $logoUrl = $receiptBusinessInfo['logo'] ?? null;
                             @endphp
                             @if($showLogo && $logoUrl)
-                                <img src="{{ asset('storage/' . $logoUrl) }}" alt="Logo" class="receipt-logo" style="max-width: 120px; max-height: 60px; margin-bottom: 5px;">
+                                <img src="{{ asset('storage/' . $logoUrl) }}" alt="{{ __('Logo') }}" class="receipt-logo" style="max-width: 120px; max-height: 60px; margin-bottom: 5px;">
                             @endif
-                            <div class="shop-name">{{ $receiptBusinessSettings['business_name'] ?? $receiptBusinessInfo['name'] ?? 'SHOP NAME' }}</div>
+                            <div class="shop-name">{{ $receiptBusinessSettings['business_name'] ?? $receiptBusinessInfo['name'] ?? __('SHOP NAME') }}</div>
                             <div class="shop-address">{{ $receiptBusinessSettings['business_address'] ?? $receiptBusinessInfo['address'] ?? '' }}</div>
                             <div class="shop-contact">
                                 @if($receiptBusinessSettings['business_phone'] ?? $receiptBusinessInfo['phone'] ?? false)
-                                    Mobile: {{ $receiptBusinessSettings['business_phone'] ?? $receiptBusinessInfo['phone'] }}
+                                    {{ __('Mobile') }}: {{ $receiptBusinessSettings['business_phone'] ?? $receiptBusinessInfo['phone'] }}
                                 @endif
                             </div>
                         </div>
@@ -596,20 +596,20 @@
                         <!-- Invoice Info -->
                         <div class="receipt-info">
                             <div class="receipt-row">
-                                <span>Invoice:</span>
-                                <span>INV-{{ strtoupper(substr($receiptSale['id'], 0, 8)) }}</span>
+                                <span>{{ __('Invoice') }}:</span>
+                                <span>{{ __('INV') }}-{{ strtoupper(substr($receiptSale['id'], 0, 8)) }}</span>
                             </div>
                             <div class="receipt-row">
-                                <span>Date:</span>
+                                <span>{{ __('Date') }}:</span>
                                 <span>{{ \Carbon\Carbon::parse($receiptSale['sale_date'])->format('d/m/Y H:i') }}</span>
                             </div>
                             <div class="receipt-row">
-                                <span>Customer:</span>
-                                <span>{{ $receiptSale['customer']['name'] ?? 'Walk-In' }}</span>
+                                <span>{{ __('Customer') }}:</span>
+                                <span>{{ $receiptSale['customer']['name'] ?? __('Walk-In') }}</span>
                             </div>
                             <div class="receipt-row">
-                                <span>Served by:</span>
-                                <span>{{ $receiptSale['user']['name'] ?? 'N/A' }}</span>
+                                <span>{{ __('Served by') }}:</span>
+                                <span>{{ $receiptSale['user']['name'] ?? __('N/A') }}</span>
                             </div>
                         </div>
 
@@ -617,10 +617,10 @@
 
                         <!-- Items Header -->
                         <div class="receipt-items-header">
-                            <span class="item-name">ITEM</span>
-                            <span class="item-qty">QTY</span>
-                            <span class="item-price">PRICE</span>
-                            <span class="item-total">TOTAL</span>
+                            <span class="item-name">{{ __('ITEM') }}</span>
+                            <span class="item-qty">{{ __('QTY') }}</span>
+                            <span class="item-price">{{ __('PRICE') }}</span>
+                            <span class="item-total">{{ __('TOTAL') }}</span>
                         </div>
                         <div class="receipt-divider-thin">--------------------------------</div>
 
@@ -633,7 +633,7 @@
                                 $itemTotal = $itemPrice * $itemQty;
                             @endphp
                             <div class="receipt-item">
-                                <div class="item-name-full">{{ $item['item']['name'] ?? 'Item' }}</div>
+                                <div class="item-name-full">{{ $item['item']['name'] ?? __('Item') }}</div>
                                 <div class="item-details">
                                     <span class="item-qty">{{ number_format($itemQty, 0) }}</span>
                                     <span class="item-price">{{ number_format($itemPrice, 0) }}</span>
@@ -657,17 +657,17 @@
                                 $totalPaid = collect($receiptSalePayments)->sum('amount');
                             @endphp
                             <div class="receipt-row">
-                                <span>Subtotal:</span>
+                                <span>{{ __('Subtotal') }}:</span>
                                 <span>TZS {{ number_format($subtotal, 0) }}</span>
                             </div>
                             @if($discount > 0)
                             <div class="receipt-row">
-                                <span>Discount:</span>
+                                <span>{{ __('Discount') }}:</span>
                                 <span>-TZS {{ number_format($discount, 0) }}</span>
                             </div>
                             @endif
                             <div class="receipt-row receipt-total">
-                                <span>TOTAL:</span>
+                                <span>{{ __('TOTAL') }}:</span>
                                 <span>TZS {{ number_format($receiptSale['total_amount'], 0) }}</span>
                             </div>
                         </div>
@@ -678,7 +678,7 @@
                         <div class="receipt-payments">
                             @foreach($receiptSalePayments as $payment)
                             <div class="receipt-row">
-                                <span>{{ $payment['payment_method']['name'] ?? 'Payment' }}:</span>
+                                <span>{{ $payment['payment_method']['name'] ?? __('Payment') }}:</span>
                                 <span>TZS {{ number_format($payment['amount'], 0) }}</span>
                             </div>
                             @endforeach
@@ -690,12 +690,12 @@
                         @endphp
                         @if($balance > 0)
                         <div class="receipt-row receipt-balance">
-                            <span>BALANCE:</span>
+                            <span>{{ __('BALANCE') }}:</span>
                             <span>TZS {{ number_format($balance, 0) }}</span>
                         </div>
                         @elseif($totalPaid > $receiptSale['total_amount'])
                         <div class="receipt-row receipt-change">
-                            <span>CHANGE:</span>
+                            <span>{{ __('CHANGE') }}:</span>
                             <span>TZS {{ number_format($totalPaid - $receiptSale['total_amount'], 0) }}</span>
                         </div>
                         @endif
@@ -707,19 +707,19 @@
                             @if($receiptBusinessSettings['receipt_footer'] ?? false)
                                 <div class="custom-footer">{!! nl2br(e($receiptBusinessSettings['receipt_footer'])) !!}</div>
                             @else
-                                <div>Thank you for your business!</div>
-                                <div class="small">Please visit again</div>
+                                <div>{{ __('Thank you for your business!') }}</div>
+                                <div class="small">{{ __('Please visit again') }}</div>
                             @endif
-                            <div class="receipt-powered-by">Powered by Tech Scales Co. Ltd</div>
+                            <div class="receipt-powered-by">{{ __('Powered by Tech Scales Co. Ltd') }}</div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer border-0 py-2">
                     <button type="button" class="btn btn-secondary btn-sm" wire:click="closeReceiptModal">
-                        <i class="ti ti-x me-1"></i> Close
+                        <i class="ti ti-x me-1"></i> {{ __('Close') }}
                     </button>
                     <button type="button" class="btn btn-primary btn-sm" onclick="printThermalReceipt()">
-                        <i class="ti ti-printer me-1"></i> Print
+                        <i class="ti ti-printer me-1"></i> {{ __('Print') }}
                     </button>
                 </div>
             </div>

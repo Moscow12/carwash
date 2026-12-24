@@ -98,13 +98,13 @@ class CommunicationLog extends Component
             // In a real implementation, save to communication_logs table
             // For now, we'll just flash a success message
 
-            session()->flash('message', 'Communication logged successfully.');
+            session()->flash('message', __('Communication logged successfully.'));
 
             DB::commit();
             $this->closeModal();
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Failed to log communication: ' . $e->getMessage());
+            session()->flash('error', __('Failed to log communication: :error', ['error' => $e->getMessage()]));
         }
     }
 

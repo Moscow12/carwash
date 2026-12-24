@@ -73,10 +73,10 @@ class CWards extends Component
 
         if ($this->editMode) {
             wards::find($this->wardId)->update($data);
-            session()->flash('success', 'Ward updated successfully.');
+            session()->flash('success', __('Ward updated successfully.'));
         } else {
             wards::create($data);
-            session()->flash('success', 'Ward created successfully.');
+            session()->flash('success', __('Ward created successfully.'));
         }
 
         $this->closeModal();
@@ -85,7 +85,7 @@ class CWards extends Component
     public function delete($id)
     {
         wards::find($id)->delete();
-        session()->flash('success', 'Ward deleted successfully.');
+        session()->flash('success', __('Ward deleted successfully.'));
     }
 
     public function render()

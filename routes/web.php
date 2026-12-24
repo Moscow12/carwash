@@ -58,6 +58,10 @@ use App\Livewire\Customer\Businesses\Details as BusinessDetails;
 use App\Livewire\Customer\Bookings\Index as MyBookings;
 use App\Livewire\Profile\Index as ProfileIndex;
 
+// Language switch, for guests and signed-in users
+Route::post('/language/{locale}', \App\Http\Controllers\LanguageController::class)
+    ->whereIn('locale', array_keys(\App\Models\User::LANGUAGES))->name('language');
+
 // Site Pages
 Route::get('/', Home::class)->name('site.home');
 Route::get('/about', About::class)->name('site.about');
@@ -164,8 +168,6 @@ Route::match(['get', 'post'], '/subscriptions/ipn', SubscriptionsIpnController::
 
 // Owner/Staff profile — outside the subscription gate so it stays reachable when a plan lapses.
 Route::middleware(['auth', 'role:owner,staff'])->get('/owner/profile', ProfileIndex::class)->name('owner.profile');
-Route::middleware(['auth', 'role:owner,staff'])->post('/owner/language/{locale}', \App\Http\Controllers\LanguageController::class)
-    ->whereIn('locale', array_keys(\App\Models\User::LANGUAGES))->name('owner.language');
 
 // Owner Dashboard (Protected Routes - Owner and Staff)
 Route::middleware(['auth', 'role:owner,staff', 'subscription.active'])->prefix('owner')->group(function () {
@@ -301,7 +303,7 @@ Route::middleware(['auth', 'role:owner,staff', 'subscription.active'])->prefix('
     Route::get('/inventory/stocktransfers', \App\Livewire\Owner\Inventory\StockTransferManagement::class)->can('transfer_stock')->middleware('not-rental-only')->name('owner.inventory.stocktransfers');
 
     // rental management
-    Route::middleware(['module:rental', 'user-locale'])->group(function () {
+    Route::middleware('module:rental')->group(function () {
         Route::get('/rental/guide', \App\Livewire\Owner\Rental\RentalGuide::class)->can('rental_dashboard')->name('owner.rental.guide');
         Route::get('/rental/dashboard', \App\Livewire\Owner\Rental\RentalDashboard::class)->can('rental_dashboard')->name('owner.rental.dashboard');
         Route::get('/rental/landlords', \App\Livewire\Owner\Rental\Landlords::class)->can('manage_landlords')->name('owner.rental.landlords');

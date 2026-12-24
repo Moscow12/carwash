@@ -127,7 +127,7 @@ class LaundryManagement extends Component
 
             if ($this->editMode && $this->orderId) {
                 LaundryOrder::findOrFail($this->orderId)->update($data);
-                session()->flash('message', 'Laundry order updated successfully.');
+                session()->flash('message', __('Laundry order updated successfully.'));
             } else {
                 // Auto-generate order number
                 $lastOrder = LaundryOrder::where('business_id', $this->selectedBusiness)
@@ -139,12 +139,12 @@ class LaundryManagement extends Component
                 $data['order_no'] = 'LO-' . str_pad($nextNumber, 6, '0', STR_PAD_LEFT);
 
                 LaundryOrder::create($data);
-                session()->flash('message', 'Laundry order created successfully.');
+                session()->flash('message', __('Laundry order created successfully.'));
             }
 
             $this->closeModal();
         } catch (\Exception $e) {
-            session()->flash('error', 'Operation failed: ' . $e->getMessage());
+            session()->flash('error', __('Operation failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -172,9 +172,9 @@ class LaundryManagement extends Component
     {
         try {
             LaundryOrder::findOrFail($id)->update(['status' => 'in_progress']);
-            session()->flash('message', 'Order marked as in progress.');
+            session()->flash('message', __('Order marked as in progress.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Update failed: ' . $e->getMessage());
+            session()->flash('error', __('Update failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -185,9 +185,9 @@ class LaundryManagement extends Component
                 'status' => 'completed',
                 'completed_at' => now(),
             ]);
-            session()->flash('message', 'Order marked as completed.');
+            session()->flash('message', __('Order marked as completed.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Update failed: ' . $e->getMessage());
+            session()->flash('error', __('Update failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -199,9 +199,9 @@ class LaundryManagement extends Component
                 'delivered_at' => now(),
                 'delivered_by' => Auth::user()->staff->id ?? null,
             ]);
-            session()->flash('message', 'Order marked as delivered.');
+            session()->flash('message', __('Order marked as delivered.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Delivery failed: ' . $e->getMessage());
+            session()->flash('error', __('Delivery failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -209,9 +209,9 @@ class LaundryManagement extends Component
     {
         try {
             LaundryOrder::findOrFail($id)->update(['status' => 'cancelled']);
-            session()->flash('message', 'Order cancelled.');
+            session()->flash('message', __('Order cancelled.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Cancel failed: ' . $e->getMessage());
+            session()->flash('error', __('Cancel failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -219,9 +219,9 @@ class LaundryManagement extends Component
     {
         try {
             LaundryOrder::findOrFail($id)->delete();
-            session()->flash('message', 'Order deleted successfully.');
+            session()->flash('message', __('Order deleted successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Delete failed: ' . $e->getMessage());
+            session()->flash('error', __('Delete failed: :error', ['error' => $e->getMessage()]));
         }
     }
 

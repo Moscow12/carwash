@@ -2,17 +2,17 @@
     <div class="row mb-4">
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
-                <h4 class="mb-0"><i class="ti ti-receipt me-2"></i>Bar Tabs Management</h4>
+                <h4 class="mb-0"><i class="ti ti-receipt me-2"></i>{{ __('Bar Tabs Management') }}</h4>
                 <div class="d-flex gap-2">
                     <select wire:model.live="selectedBusiness" class="form-select form-select-sm" style="width: auto;">
-                        <option value="">Select Business</option>
+                        <option value="">{{ __('Select Business') }}</option>
                         @foreach($businesses as $business)
                             <option value="{{ $business->id }}">{{ $business->name }}</option>
                         @endforeach
                     </select>
                     @if($outlets->count() > 0)
                         <select wire:model.live="selectedOutlet" class="form-select form-select-sm" style="width: auto;">
-                            <option value="">Select Outlet</option>
+                            <option value="">{{ __('Select Outlet') }}</option>
                             @foreach($outlets as $outlet)
                                 <option value="{{ $outlet->id }}">{{ $outlet->name }}</option>
                             @endforeach
@@ -28,7 +28,7 @@
             <div class="col-md-3">
                 <div class="card bg-warning text-white">
                     <div class="card-body">
-                        <h6 class="mb-1">Open Tabs</h6>
+                        <h6 class="mb-1">{{ __('Open Tabs') }}</h6>
                         <h3 class="mb-0">{{ $stats['open_tabs'] }}</h3>
                     </div>
                 </div>
@@ -36,7 +36,7 @@
             <div class="col-md-3">
                 <div class="card bg-primary text-white">
                     <div class="card-body">
-                        <h6 class="mb-1">Total Balance</h6>
+                        <h6 class="mb-1">{{ __('Total Balance') }}</h6>
                         <h3 class="mb-0">TSh {{ number_format($stats['total_balance'], 0) }}</h3>
                     </div>
                 </div>
@@ -44,7 +44,7 @@
             <div class="col-md-3">
                 <div class="card bg-success text-white">
                     <div class="card-body">
-                        <h6 class="mb-1">Closed Today</h6>
+                        <h6 class="mb-1">{{ __('Closed Today') }}</h6>
                         <h3 class="mb-0">{{ $stats['closed_today'] }}</h3>
                     </div>
                 </div>
@@ -52,7 +52,7 @@
             <div class="col-md-3">
                 <div class="card bg-info text-white">
                     <div class="card-body">
-                        <h6 class="mb-1">Avg Tab Value</h6>
+                        <h6 class="mb-1">{{ __('Avg Tab Value') }}</h6>
                         <h3 class="mb-0">TSh {{ number_format($stats['avg_tab_value'], 0) }}</h3>
                     </div>
                 </div>
@@ -61,13 +61,13 @@
 
         <div class="row mb-3">
             <div class="col-md-4">
-                <input type="text" wire:model.live="search" class="form-control" placeholder="Search by tab number or customer...">
+                <input type="text" wire:model.live="search" class="form-control" placeholder="{{ __('Search by tab number or customer...') }}">
             </div>
             <div class="col-md-4">
                 <select wire:model.live="statusFilter" class="form-select">
-                    <option value="all">All Tabs</option>
-                    <option value="open">Open Tabs</option>
-                    <option value="closed">Closed Tabs</option>
+                    <option value="all">{{ __('All Tabs') }}</option>
+                    <option value="open">{{ __('Open Tabs') }}</option>
+                    <option value="closed">{{ __('Closed Tabs') }}</option>
                 </select>
             </div>
         </div>
@@ -80,14 +80,14 @@
                             <table class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th>Tab Number</th>
-                                        <th>Customer</th>
-                                        <th>Room</th>
-                                        <th>Balance</th>
-                                        <th>Paid</th>
-                                        <th>Status</th>
-                                        <th>Created</th>
-                                        <th>Actions</th>
+                                        <th>{{ __('Tab Number') }}</th>
+                                        <th>{{ __('Customer') }}</th>
+                                        <th>{{ __('Room') }}</th>
+                                        <th>{{ __('Balance') }}</th>
+                                        <th>{{ __('Paid') }}</th>
+                                        <th>{{ __('Status') }}</th>
+                                        <th>{{ __('Created') }}</th>
+                                        <th>{{ __('Actions') }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -100,7 +100,7 @@
                                                 @elseif($tab->customer_name)
                                                     {{ $tab->customer_name }}
                                                 @else
-                                                    Walk-in Customer
+                                                    {{ __('Walk-in Customer') }}
                                                 @endif
                                             </td>
                                             <td>
@@ -118,24 +118,24 @@
                                             <td>TSh {{ number_format($tab->paid_amount ?? 0, 0) }}</td>
                                             <td>
                                                 @if($tab->status === 'open')
-                                                    <span class="badge bg-warning">Open</span>
+                                                    <span class="badge bg-warning">{{ __('Open') }}</span>
                                                 @elseif($tab->status === 'closed')
-                                                    <span class="badge bg-success">Closed</span>
+                                                    <span class="badge bg-success">{{ __('Closed') }}</span>
                                                 @elseif($tab->status === 'cancelled')
-                                                    <span class="badge bg-danger">Cancelled</span>
+                                                    <span class="badge bg-danger">{{ __('Cancelled') }}</span>
                                                 @endif
                                             </td>
                                             <td>
-                                                <small>{{ $tab->created_at->format('M d, Y h:i A') }}</small>
+                                                <small>{{ $tab->created_at->translatedFormat('M d, Y h:i A') }}</small>
                                             </td>
                                             <td>
                                                 @if($tab->status === 'open')
                                                     <a href="{{ route('owner.bar.pos') }}?tab={{ $tab->id }}" class="btn btn-sm btn-primary">
-                                                        <i class="ti ti-plus"></i> Add Items
+                                                        <i class="ti ti-plus"></i> {{ __('Add Items') }}
                                                     </a>
                                                 @else
                                                     <button class="btn btn-sm btn-secondary" disabled>
-                                                        <i class="ti ti-eye"></i> View
+                                                        <i class="ti ti-eye"></i> {{ __('View') }}
                                                     </button>
                                                 @endif
                                             </td>
@@ -144,7 +144,7 @@
                                         <tr>
                                             <td colspan="8" class="text-center py-4 text-muted">
                                                 <i class="ti ti-inbox fs-3 d-block mb-2"></i>
-                                                No tabs found
+                                                {{ __('No tabs found') }}
                                             </td>
                                         </tr>
                                     @endforelse
@@ -167,7 +167,7 @@
                 <div class="col-12">
                     <div class="alert alert-info">
                         <i class="ti ti-info-circle me-2"></i>
-                        You have <strong>{{ $stats['open_tabs'] }}</strong> open tab(s) with a total balance of <strong>TSh {{ number_format($stats['total_balance'], 0) }}</strong>
+                        {{ __('You have') }} <strong>{{ $stats['open_tabs'] }}</strong> {{ __('open tab(s) with a total balance of') }} <strong>TSh {{ number_format($stats['total_balance'], 0) }}</strong>
                     </div>
                 </div>
             </div>
@@ -178,7 +178,7 @@
             <div class="col-12">
                 <div class="alert alert-info">
                     <i class="ti ti-info-circle me-2"></i>
-                    Please select a business and outlet to view tabs.
+                    {{ __('Please select a business and outlet to view tabs.') }}
                 </div>
             </div>
         </div>

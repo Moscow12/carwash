@@ -2,8 +2,8 @@
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h4 class="mb-1">Guest Documents</h4>
-            <p class="text-muted mb-0">Manage guest identification and document uploads</p>
+            <h4 class="mb-1">{{ __('Guest Documents') }}</h4>
+            <p class="text-muted mb-0">{{ __('Manage guest identification and document uploads') }}</p>
         </div>
     </div>
 
@@ -26,7 +26,7 @@
     @if($hotels->count() > 1)
         <div class="card shadow-sm mb-4">
             <div class="card-body">
-                <label class="form-label">Select Hotel</label>
+                <label class="form-label">{{ __('Select Hotel') }}</label>
                 <select wire:model.live="selectedHotel" class="form-select">
                     @foreach($hotels as $hotel)
                         <option value="{{ $hotel->id }}">{{ $hotel->name }}</option>
@@ -47,7 +47,7 @@
                                 <i class="ti ti-users"></i>
                             </div>
                             <div>
-                                <h6 class="text-muted mb-1">Total Guests</h6>
+                                <h6 class="text-muted mb-1">{{ __('Total Guests') }}</h6>
                                 <h3 class="mb-0">{{ $stats['total_guests'] }}</h3>
                             </div>
                         </div>
@@ -62,7 +62,7 @@
                                 <i class="ti ti-file-check"></i>
                             </div>
                             <div>
-                                <h6 class="text-muted mb-1">With Documents</h6>
+                                <h6 class="text-muted mb-1">{{ __('With Documents') }}</h6>
                                 <h3 class="mb-0">{{ $stats['with_documents'] }}</h3>
                             </div>
                         </div>
@@ -77,7 +77,7 @@
                                 <i class="ti ti-clock"></i>
                             </div>
                             <div>
-                                <h6 class="text-muted mb-1">Pending</h6>
+                                <h6 class="text-muted mb-1">{{ __('Pending') }}</h6>
                                 <h3 class="mb-0">{{ $stats['pending_documents'] }}</h3>
                             </div>
                         </div>
@@ -92,7 +92,7 @@
                                 <i class="ti ti-alert-triangle"></i>
                             </div>
                             <div>
-                                <h6 class="text-muted mb-1">Expiring Soon</h6>
+                                <h6 class="text-muted mb-1">{{ __('Expiring Soon') }}</h6>
                                 <h3 class="mb-0">{{ $stats['expiring_soon'] }}</h3>
                             </div>
                         </div>
@@ -104,7 +104,7 @@
         <!-- Search -->
         <div class="card shadow-sm mb-4">
             <div class="card-body">
-                <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="Search by name, email, or document number...">
+                <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="{{ __('Search by name, email, or document number...') }}">
             </div>
         </div>
 
@@ -114,7 +114,7 @@
                 <div class="card-header bg-warning text-white">
                     <h6 class="mb-0">
                         <i class="ti ti-alert-circle me-2"></i>
-                        Recent Reservations - Document Upload Needed
+                        {{ __('Recent Reservations - Document Upload Needed') }}
                     </h6>
                 </div>
                 <div class="card-body">
@@ -122,12 +122,12 @@
                         <table class="table table-sm table-hover align-middle mb-0">
                             <thead>
                                 <tr>
-                                    <th>Guest</th>
-                                    <th>Room</th>
-                                    <th>Check-in</th>
-                                    <th>Check-out</th>
-                                    <th>Document Status</th>
-                                    <th>Actions</th>
+                                    <th>{{ __('Guest') }}</th>
+                                    <th>{{ __('Room') }}</th>
+                                    <th>{{ __('Check-in') }}</th>
+                                    <th>{{ __('Check-out') }}</th>
+                                    <th>{{ __('Document Status') }}</th>
+                                    <th>{{ __('Actions') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -139,28 +139,28 @@
                                         </td>
                                         <td>
                                             @if($reservation->room)
-                                                <span class="badge bg-primary">Room {{ $reservation->room->number }}</span>
+                                                <span class="badge bg-primary">{{ __('Room') }} {{ $reservation->room->number }}</span>
                                             @else
-                                                <span class="text-muted">Not assigned</span>
+                                                <span class="text-muted">{{ __('Not assigned') }}</span>
                                             @endif
                                         </td>
-                                        <td>{{ $reservation->check_in_date->format('M d, Y') }}</td>
-                                        <td>{{ $reservation->check_out_date->format('M d, Y') }}</td>
+                                        <td>{{ $reservation->check_in_date->translatedFormat('M d, Y') }}</td>
+                                        <td>{{ $reservation->check_out_date->translatedFormat('M d, Y') }}</td>
                                         <td>
                                             @if($reservation->guest->id_number)
                                                 <span class="badge bg-success">
-                                                    <i class="ti ti-check me-1"></i>Uploaded
+                                                    <i class="ti ti-check me-1"></i>{{ __('Uploaded') }}
                                                 </span>
                                             @else
                                                 <span class="badge bg-warning">
-                                                    <i class="ti ti-clock me-1"></i>Pending
+                                                    <i class="ti ti-clock me-1"></i>{{ __('Pending') }}
                                                 </span>
                                             @endif
                                         </td>
                                         <td>
                                             <button wire:click="openModal('{{ $reservation->guest->id }}', '{{ $reservation->id }}')"
                                                     class="btn btn-sm btn-outline-primary">
-                                                <i class="ti ti-upload"></i> Upload
+                                                <i class="ti ti-upload"></i> {{ __('Upload') }}
                                             </button>
                                         </td>
                                     </tr>
@@ -175,20 +175,20 @@
         <!-- All Guests with Documents -->
         <div class="card shadow-sm">
             <div class="card-header">
-                <h6 class="mb-0">Guest Documents Directory</h6>
+                <h6 class="mb-0">{{ __('Guest Documents Directory') }}</h6>
             </div>
             <div class="card-body">
                 <div class="table-responsive">
                     <table class="table table-hover align-middle">
                         <thead>
                             <tr>
-                                <th>Guest</th>
-                                <th>Contact</th>
-                                <th>Nationality</th>
-                                <th>Document Type</th>
-                                <th>Document Number</th>
-                                <th>Stays</th>
-                                <th>Actions</th>
+                                <th>{{ __('Guest') }}</th>
+                                <th>{{ __('Contact') }}</th>
+                                <th>{{ __('Nationality') }}</th>
+                                <th>{{ __('Document Type') }}</th>
+                                <th>{{ __('Document Number') }}</th>
+                                <th>{{ __('Stays') }}</th>
+                                <th>{{ __('Actions') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -203,7 +203,7 @@
                                                 <div class="fw-bold">{{ $guest->full_name }}</div>
                                                 @if($guest->vip_level !== 'standard')
                                                     <span class="badge bg-warning text-dark">
-                                                        <i class="ti ti-crown"></i> {{ ucfirst($guest->vip_level) }}
+                                                        <i class="ti ti-crown"></i> {{ __(ucfirst($guest->vip_level)) }}
                                                     </span>
                                                 @endif
                                             </div>
@@ -230,10 +230,10 @@
                                                 ];
                                             @endphp
                                             <span class="badge bg-{{ $typeColors[$guest->id_type] ?? 'secondary' }}">
-                                                {{ ucfirst(str_replace('_', ' ', $guest->id_type)) }}
+                                                {{ __(ucfirst(str_replace('_', ' ', $guest->id_type))) }}
                                             </span>
                                         @else
-                                            <span class="badge bg-warning">Not Set</span>
+                                            <span class="badge bg-warning">{{ __('Not Set') }}</span>
                                         @endif
                                     </td>
                                     <td>
@@ -250,11 +250,11 @@
                                         <div class="btn-group" role="group">
                                             <button wire:click="openModal('{{ $guest->id }}')"
                                                     class="btn btn-sm btn-outline-primary"
-                                                    title="Upload/Update Document">
+                                                    title="{{ __('Upload/Update Document') }}">
                                                 <i class="ti ti-upload"></i>
                                             </button>
                                             @if($guest->id_number)
-                                                <button class="btn btn-sm btn-outline-success" title="View Document">
+                                                <button class="btn btn-sm btn-outline-success" title="{{ __('View Document') }}">
                                                     <i class="ti ti-eye"></i>
                                                 </button>
                                             @endif
@@ -265,7 +265,7 @@
                                 <tr>
                                     <td colspan="7" class="text-center py-5">
                                         <i class="ti ti-file-x fs-1 text-muted"></i>
-                                        <p class="text-muted mt-2">No guests found</p>
+                                        <p class="text-muted mt-2">{{ __('No guests found') }}</p>
                                     </td>
                                 </tr>
                             @endforelse
@@ -283,14 +283,14 @@
         <!-- Information Panel -->
         <div class="card shadow-sm mt-4">
             <div class="card-body">
-                <h6 class="text-primary mb-3"><i class="ti ti-info-circle me-2"></i>Document Management Guidelines</h6>
+                <h6 class="text-primary mb-3"><i class="ti ti-info-circle me-2"></i>{{ __('Document Management Guidelines') }}</h6>
                 <ul class="mb-0">
-                    <li>All guests must provide valid identification documents upon check-in</li>
-                    <li>Accepted document types: Passport, National ID, Driver's License, Visa</li>
-                    <li>Documents must be valid and not expired</li>
-                    <li>Uploaded files are stored securely and encrypted</li>
-                    <li>Maximum file size: 5MB (PDF, JPG, JPEG, PNG formats)</li>
-                    <li>Keep track of document expiry dates for international guests</li>
+                    <li>{{ __('All guests must provide valid identification documents upon check-in') }}</li>
+                    <li>{{ __('Accepted document types: Passport, National ID, Driver\'s License, Visa') }}</li>
+                    <li>{{ __('Documents must be valid and not expired') }}</li>
+                    <li>{{ __('Uploaded files are stored securely and encrypted') }}</li>
+                    <li>{{ __('Maximum file size: 5MB (PDF, JPG, JPEG, PNG formats)') }}</li>
+                    <li>{{ __('Keep track of document expiry dates for international guests') }}</li>
                 </ul>
             </div>
         </div>
@@ -298,8 +298,8 @@
         <div class="card shadow-sm">
             <div class="card-body text-center py-5">
                 <i class="ti ti-bed fs-1 text-muted"></i>
-                <h5 class="mt-3">No Hotel Selected</h5>
-                <p class="text-muted">Please select a hotel to manage guest documents</p>
+                <h5 class="mt-3">{{ __('No Hotel Selected') }}</h5>
+                <p class="text-muted">{{ __('Please select a hotel to manage guest documents') }}</p>
             </div>
         </div>
     @endif
@@ -312,7 +312,7 @@
                     <div class="modal-header">
                         <h5 class="modal-title">
                             <i class="ti ti-file-upload me-2"></i>
-                            Upload Document - {{ $selectedGuest->full_name }}
+                            {{ __('Upload Document') }} - {{ $selectedGuest->full_name }}
                         </h5>
                         <button type="button" class="btn-close" wire:click="closeModal"></button>
                     </div>
@@ -321,10 +321,10 @@
                         <div class="alert alert-info">
                             <div class="row">
                                 <div class="col-md-6">
-                                    <strong>Email:</strong> {{ $selectedGuest->email }}
+                                    <strong>{{ __('Email') }}:</strong> {{ $selectedGuest->email }}
                                 </div>
                                 <div class="col-md-6">
-                                    <strong>Phone:</strong> {{ $selectedGuest->phone }}
+                                    <strong>{{ __('Phone') }}:</strong> {{ $selectedGuest->phone }}
                                 </div>
                             </div>
                         </div>
@@ -332,75 +332,75 @@
                         <form wire:submit.prevent="save">
                             <div class="row g-3">
                                 <div class="col-md-6">
-                                    <label class="form-label">Document Type <span class="text-danger">*</span></label>
+                                    <label class="form-label">{{ __('Document Type') }} <span class="text-danger">*</span></label>
                                     <select wire:model="document_type" class="form-select @error('document_type') is-invalid @enderror">
-                                        <option value="passport">Passport</option>
-                                        <option value="nida">National ID (NIDA)</option>
-                                        <option value="driving_license">Driving License</option>
-                                        <option value="voter_id">Voter ID</option>
+                                        <option value="passport">{{ __('Passport') }}</option>
+                                        <option value="nida">{{ __('National ID (NIDA)') }}</option>
+                                        <option value="driving_license">{{ __('Driving License') }}</option>
+                                        <option value="voter_id">{{ __('Voter ID') }}</option>
                                     </select>
                                     @error('document_type')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">Document Number <span class="text-danger">*</span></label>
-                                    <input type="text" wire:model="document_number" class="form-control @error('document_number') is-invalid @enderror" placeholder="e.g., A12345678">
+                                    <label class="form-label">{{ __('Document Number') }} <span class="text-danger">*</span></label>
+                                    <input type="text" wire:model="document_number" class="form-control @error('document_number') is-invalid @enderror" placeholder="{{ __('e.g., A12345678') }}">
                                     @error('document_number')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
                                 <div class="col-md-4">
-                                    <label class="form-label">Issue Date</label>
+                                    <label class="form-label">{{ __('Issue Date') }}</label>
                                     <input type="date" wire:model="issue_date" class="form-control @error('issue_date') is-invalid @enderror">
                                     @error('issue_date')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
                                 <div class="col-md-4">
-                                    <label class="form-label">Expiry Date</label>
+                                    <label class="form-label">{{ __('Expiry Date') }}</label>
                                     <input type="date" wire:model="expiry_date" class="form-control @error('expiry_date') is-invalid @enderror">
                                     @error('expiry_date')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
                                 <div class="col-md-4">
-                                    <label class="form-label">Issuing Country</label>
-                                    <input type="text" wire:model="issuing_country" class="form-control" placeholder="e.g., USA">
+                                    <label class="form-label">{{ __('Issuing Country') }}</label>
+                                    <input type="text" wire:model="issuing_country" class="form-control" placeholder="{{ __('e.g., USA') }}">
                                 </div>
 
                                 <div class="col-12">
-                                    <label class="form-label">Upload Document Scan</label>
+                                    <label class="form-label">{{ __('Upload Document Scan') }}</label>
                                     <input type="file" wire:model="document_file" class="form-control @error('document_file') is-invalid @enderror" accept=".jpg,.jpeg,.png,.pdf">
                                     @error('document_file')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                                    <small class="text-muted">Accepted formats: PDF, JPG, JPEG, PNG (Max: 5MB)</small>
+                                    <small class="text-muted">{{ __('Accepted formats: PDF, JPG, JPEG, PNG (Max: 5MB)') }}</small>
 
                                     @if($document_file)
                                         <div class="mt-2 alert alert-success">
                                             <i class="ti ti-check me-2"></i>
-                                            File selected: {{ $document_file->getClientOriginalName() }}
+                                            {{ __('File selected') }}: {{ $document_file->getClientOriginalName() }}
                                         </div>
                                     @endif
                                 </div>
 
                                 <div class="col-12">
-                                    <label class="form-label">Notes</label>
-                                    <textarea wire:model="notes" class="form-control" rows="2" placeholder="Any additional notes about the document..."></textarea>
+                                    <label class="form-label">{{ __('Notes') }}</label>
+                                    <textarea wire:model="notes" class="form-control" rows="2" placeholder="{{ __('Any additional notes about the document...') }}"></textarea>
                                 </div>
                             </div>
 
                             <!-- Current Document Info -->
                             @if($selectedGuest->id_type && $selectedGuest->id_number)
                                 <div class="alert alert-warning mt-3">
-                                    <strong>Current Document on File:</strong><br>
-                                    Type: {{ ucfirst(str_replace('_', ' ', $selectedGuest->id_type)) }}<br>
-                                    Number: {{ $selectedGuest->id_number }}
+                                    <strong>{{ __('Current Document on File') }}:</strong><br>
+                                    {{ __('Type') }}: {{ __(ucfirst(str_replace('_', ' ', $selectedGuest->id_type))) }}<br>
+                                    {{ __('Number') }}: {{ $selectedGuest->id_number }}
                                 </div>
                             @endif
                         </form>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" wire:click="closeModal">
-                            <i class="ti ti-x me-1"></i> Cancel
+                            <i class="ti ti-x me-1"></i> {{ __('Cancel') }}
                         </button>
                         <button type="button" class="btn btn-primary" wire:click="save">
-                            <i class="ti ti-upload me-1"></i> Upload Document
+                            <i class="ti ti-upload me-1"></i> {{ __('Upload Document') }}
                         </button>
                     </div>
                 </div>

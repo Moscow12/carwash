@@ -87,7 +87,7 @@ class RoomType extends Model
             'type_label' => 'Hotel Room',
             'title' => $this->name,
             'price' => $price,
-            'price_label' => $price !== null ? 'TZS ' . number_format($price, 0) . '/night' : null,
+            'price_label' => $price !== null ? 'TZS ' . number_format($price, 0) . __('/night') : null,
             'image_url' => $first ? asset('storage/' . $first) : null,
             'description' => $this->description,
             'business' => $this->business,

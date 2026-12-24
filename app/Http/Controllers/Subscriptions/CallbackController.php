@@ -23,10 +23,10 @@ class CallbackController extends Controller
                 $transaction = $processor->confirm($orderTrackingId);
                 $transaction->update(['callback_received_at' => now()]);
             } catch (\Throwable $e) {
-                $error = 'We could not confirm your payment status. Please contact support if you were charged.';
+                $error = __('We could not confirm your payment status. Please contact support if you were charged.');
             }
         } else {
-            $error = 'Missing payment reference.';
+            $error = __('Missing payment reference.');
         }
 
         return view('subscriptions.callback', [

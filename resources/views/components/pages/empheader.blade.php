@@ -30,11 +30,11 @@
                 <div class="d-flex align-items-center gap-10">
                     <div class="d-flex flex-column">
                         <span class="fw-semibold fs-5">12,500</span>
-                        <span class="text-secondary">Followers</span>
+                        <span class="text-secondary">{{ __('Followers') }}</span>
                     </div>
                     <div class="d-flex flex-column">
                         <span class="fw-semibold fs-5">350</span>
-                        <span class="text-secondary">Following</span>
+                        <span class="text-secondary">{{ __('Following') }}</span>
                     </div>
                 </div>
             </div>
@@ -44,16 +44,16 @@
 @props(['employee_id'])
 @php
 $menuItems = [
-['name' => 'Contract', 'icon' => 'ti ti-briefcase', 'route' => route('hr.contracts', $employee_id)],
-['name' => 'Salary', 'icon' => 'fa-solid fa-sack-dollar', 'route' => route('hr.salary', $employee_id)],
-['name' => 'Qualifications', 'icon' => 'ti ti-certificate', 'route' => route('hr.qualifications', $employee_id)],
-['name' => 'Promotions', 'icon' => 'fa-solid fa-trophy', 'route' => route('hr.promotions', $employee_id)],
-['name' => 'Disciplinary', 'icon' => 'fa-solid fa-scale-balanced', 'route' => route('hr.disciplinary', $employee_id)],
-['name' => 'Attendance', 'icon' => 'fa-regular fa-calendar-check', 'route' => route('hr.attendance', $employee_id)],
-['name' => 'Leave Management', 'icon' => 'ti ti-briefcase', 'route' => route('hr.leave', $employee_id)],
-['name' => 'Dependants', 'icon' => 'fa-solid fa-users', 'route' => route('hr.dependants', $employee_id)],
-['name' => 'Other Documents', 'icon' => 'ti ti-file', 'route' => route('hr.otherdocuments', $employee_id)],
-['name' => 'Digital Signature', 'icon' => 'ti ti-pencil', 'route' => route('hr.digitalsignature', $employee_id)],
+['name' => __('Contract'), 'icon' => 'ti ti-briefcase', 'route' => route('hr.contracts', $employee_id)],
+['name' => __('Salary'), 'icon' => 'fa-solid fa-sack-dollar', 'route' => route('hr.salary', $employee_id)],
+['name' => __('Qualifications'), 'icon' => 'ti ti-certificate', 'route' => route('hr.qualifications', $employee_id)],
+['name' => __('Promotions'), 'icon' => 'fa-solid fa-trophy', 'route' => route('hr.promotions', $employee_id)],
+['name' => __('Disciplinary'), 'icon' => 'fa-solid fa-scale-balanced', 'route' => route('hr.disciplinary', $employee_id)],
+['name' => __('Attendance'), 'icon' => 'fa-regular fa-calendar-check', 'route' => route('hr.attendance', $employee_id)],
+['name' => __('Leave Management'), 'icon' => 'ti ti-briefcase', 'route' => route('hr.leave', $employee_id)],
+['name' => __('Dependants'), 'icon' => 'fa-solid fa-users', 'route' => route('hr.dependants', $employee_id)],
+['name' => __('Other Documents'), 'icon' => 'ti ti-file', 'route' => route('hr.otherdocuments', $employee_id)],
+['name' => __('Digital Signature'), 'icon' => 'ti ti-pencil', 'route' => route('hr.digitalsignature', $employee_id)],
 ];
 @endphp
 
@@ -76,7 +76,7 @@ $menuItems = [
             <button class="btn btn-outline-secondary w-100 d-flex justify-content-between align-items-center" type="button"
                 data-bs-toggle="dropdown" aria-expanded="false">
                 <span id="mobileMenuTitle">
-                    {{ collect($menuItems)->firstWhere('route', request()->url())['name'] ?? 'Menu' }}
+                    {{ collect($menuItems)->firstWhere('route', request()->url())['name'] ?? __('Menu') }}
                 </span>
                 <i class="ti ti-chevron-down"></i>
             </button>

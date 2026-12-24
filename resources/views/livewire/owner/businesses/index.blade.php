@@ -10,11 +10,11 @@
     {{-- Header --}}
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h3 class="mb-1">My Businesses</h3>
-            <p class="text-muted mb-0">Manage your business locations and track performance</p>
+            <h3 class="mb-1">{{ __('My Businesses') }}</h3>
+            <p class="text-muted mb-0">{{ __('Manage your business locations and track performance') }}</p>
         </div>
         <button wire:click="openModal" class="btn btn-primary">
-            <i class="ti ti-plus me-1"></i> Add Business
+            <i class="ti ti-plus me-1"></i> {{ __('Add Business') }}
         </button>
     </div>
 
@@ -31,7 +31,7 @@
                             </div>
                         </div>
                         <div class="flex-grow-1 ms-3">
-                            <h6 class="text-muted mb-1">Total Revenue</h6>
+                            <h6 class="text-muted mb-1">{{ __('Total Revenue') }}</h6>
                             <h4 class="mb-0">TZS {{ number_format($metrics['totalRevenue'], 0) }}</h4>
                             <div class="d-flex align-items-center mt-1">
                                 @if($metrics['revenueGrowth'] >= 0)
@@ -43,7 +43,7 @@
                                         <i class="ti ti-trending-down me-1"></i>{{ abs($metrics['revenueGrowth']) }}%
                                     </span>
                                 @endif
-                                <small class="text-muted">vs last month</small>
+                                <small class="text-muted">{{ __('vs last month') }}</small>
                             </div>
                         </div>
                     </div>
@@ -62,9 +62,9 @@
                             </div>
                         </div>
                         <div class="flex-grow-1 ms-3">
-                            <h6 class="text-muted mb-1">This Month</h6>
+                            <h6 class="text-muted mb-1">{{ __('This Month') }}</h6>
                             <h4 class="mb-0">TZS {{ number_format($metrics['thisMonthRevenue'], 0) }}</h4>
-                            <small class="text-muted">{{ $metrics['thisMonthSales'] }} transactions</small>
+                            <small class="text-muted">{{ __(':this_month_sales transactions', ['this_month_sales' => $metrics['thisMonthSales']]) }}</small>
                         </div>
                     </div>
                 </div>
@@ -82,14 +82,14 @@
                             </div>
                         </div>
                         <div class="flex-grow-1 ms-3">
-                            <h6 class="text-muted mb-1">Total Customers</h6>
+                            <h6 class="text-muted mb-1">{{ __('Total Customers') }}</h6>
                             <h4 class="mb-0">{{ number_format($metrics['totalCustomers']) }}</h4>
                             @if($metrics['newCustomersThisMonth'] > 0)
                                 <small class="text-success">
-                                    <i class="ti ti-plus"></i> {{ $metrics['newCustomersThisMonth'] }} new this month
+                                    <i class="ti ti-plus"></i> {{ __(':new_customers_this_month new this month', ['new_customers_this_month' => $metrics['newCustomersThisMonth']]) }}
                                 </small>
                             @else
-                                <small class="text-muted">No new customers this month</small>
+                                <small class="text-muted">{{ __('No new customers this month') }}</small>
                             @endif
                         </div>
                     </div>
@@ -108,15 +108,15 @@
                             </div>
                         </div>
                         <div class="flex-grow-1 ms-3">
-                            <h6 class="text-muted mb-1">Bookings</h6>
+                            <h6 class="text-muted mb-1">{{ __('Bookings') }}</h6>
                             <h4 class="mb-0">{{ number_format($metrics['totalBookings']) }}</h4>
                             <div class="d-flex gap-2">
                                 @if($metrics['pendingBookings'] > 0)
                                     <span class="badge bg-warning-subtle text-warning">
-                                        {{ $metrics['pendingBookings'] }} pending
+                                        {{ __(':pending_bookings pending', ['pending_bookings' => $metrics['pendingBookings']]) }}
                                     </span>
                                 @endif
-                                <small class="text-muted">{{ $metrics['completedBookings'] }} completed</small>
+                                <small class="text-muted">{{ __(':completed_bookings completed', ['completed_bookings' => $metrics['completedBookings']]) }}</small>
                             </div>
                         </div>
                     </div>
@@ -138,19 +138,19 @@
                             <div class="row text-center">
                                 <div class="col-md-3 col-6 border-end border-white-25">
                                     <h3 class="mb-0">{{ $metrics['totalBusinesses'] }}</h3>
-                                    <small class="opacity-75">Total Businesses</small>
+                                    <small class="opacity-75">{{ __('Total Businesses') }}</small>
                                 </div>
                                 <div class="col-md-3 col-6 border-end-md border-white-25">
                                     <h3 class="mb-0">{{ $metrics['activeBusinesses'] }}</h3>
-                                    <small class="opacity-75">Active</small>
+                                    <small class="opacity-75">{{ __('Active') }}</small>
                                 </div>
                                 <div class="col-md-3 col-6 border-end border-white-25 mt-3 mt-md-0">
                                     <h3 class="mb-0">{{ $metrics['totalSales'] }}</h3>
-                                    <small class="opacity-75">Total Sales</small>
+                                    <small class="opacity-75">{{ __('Total Sales') }}</small>
                                 </div>
                                 <div class="col-md-3 col-6 mt-3 mt-md-0">
                                     <h3 class="mb-0">{{ $metrics['totalBookings'] }}</h3>
-                                    <small class="opacity-75">Total Bookings</small>
+                                    <small class="opacity-75">{{ __('Total Bookings') }}</small>
                                 </div>
                             </div>
                         </div>
@@ -171,11 +171,11 @@
                         </span>
                         <input type="text" wire:model.live.debounce.300ms="search"
                                class="form-control border-start-0 ps-0"
-                               placeholder="Search businesses...">
+                               placeholder="{{ __('Search businesses...') }}">
                     </div>
                 </div>
                 <div class="col-md-8 text-end">
-                    <span class="text-muted">{{ $businesses->total() }} business(es) found</span>
+                    <span class="text-muted">{{ __(':count business(es) found', ['count' => $businesses->total()]) }}</span>
                 </div>
             </div>
         </div>
@@ -185,11 +185,11 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead>
                         <tr class="bg-light">
-                            <th class="border-0 ps-4">Business</th>
-                            <th class="border-0">Location</th>
-                            <th class="border-0 text-center">Performance</th>
-                            <th class="border-0 text-center">Status</th>
-                            <th class="border-0 text-end pe-4">Actions</th>
+                            <th class="border-0 ps-4">{{ __('Business') }}</th>
+                            <th class="border-0">{{ __('Location') }}</th>
+                            <th class="border-0 text-center">{{ __('Performance') }}</th>
+                            <th class="border-0 text-center">{{ __('Status') }}</th>
+                            <th class="border-0 text-end pe-4">{{ __('Actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -205,10 +205,10 @@
                                         <small class="text-muted">{{ Str::limit($business->address, 35) }}</small>
                                         <div class="mt-1">
                                             <span class="badge bg-light text-dark me-1">
-                                                <i class="ti ti-package text-muted me-1"></i>{{ $business->items_count }} items
+                                                <i class="ti ti-package text-muted me-1"></i>{{ __(':count items', ['count' => $business->items_count]) }}
                                             </span>
                                             <span class="badge bg-light text-dark">
-                                                <i class="ti ti-users text-muted me-1"></i>{{ $business->staffs_count }} staff
+                                                <i class="ti ti-users text-muted me-1"></i>{{ __(':count staff', ['count' => $business->staffs_count]) }}
                                             </span>
                                         </div>
                                     </div>
@@ -229,38 +229,38 @@
                                             <i class="ti ti-receipt text-success"></i>
                                         </div>
                                         <div class="fw-bold">{{ $business->sales_count }}</div>
-                                        <small class="text-muted">Sales</small>
+                                        <small class="text-muted">{{ __('Sales') }}</small>
                                     </div>
                                     <div class="text-center">
                                         <div class="avatar avatar-sm bg-info-subtle rounded mb-1 mx-auto d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
                                             <i class="ti ti-users text-info"></i>
                                         </div>
                                         <div class="fw-bold">{{ $business->customers_count }}</div>
-                                        <small class="text-muted">Customers</small>
+                                        <small class="text-muted">{{ __('Customers') }}</small>
                                     </div>
                                     <div class="text-center">
                                         <div class="avatar avatar-sm bg-warning-subtle rounded mb-1 mx-auto d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
                                             <i class="ti ti-calendar text-warning"></i>
                                         </div>
                                         <div class="fw-bold">{{ $business->bookings_count }}</div>
-                                        <small class="text-muted">Bookings</small>
+                                        <small class="text-muted">{{ __('Bookings') }}</small>
                                     </div>
                                 </div>
                             </td>
                             <td class="text-center">
                                 <span class="badge rounded-pill bg-{{ $business->status === 'active' ? 'success' : 'secondary' }}-subtle text-{{ $business->status === 'active' ? 'success' : 'secondary' }} px-3 py-2">
                                     <i class="ti ti-{{ $business->status === 'active' ? 'check' : 'x' }} me-1"></i>
-                                    {{ ucfirst($business->status) }}
+                                    {{ __(ucfirst($business->status)) }}
                                 </span>
                             </td>
                             <td class="text-end pe-4">
                                 <div class="btn-group">
                                     <a href="{{ route('owner.mybusiness', ['id' => $business->id]) }}"
-                                       class="btn btn-sm btn-outline-primary" title="View Details">
+                                       class="btn btn-sm btn-outline-primary" title="{{ __('View Details') }}">
                                         <i class="ti ti-eye"></i>
                                     </a>
                                     <button wire:click="editBusiness('{{ $business->id }}')"
-                                            class="btn btn-sm btn-outline-secondary" title="Edit">
+                                            class="btn btn-sm btn-outline-secondary" title="{{ __('Edit') }}">
                                         <i class="ti ti-edit"></i>
                                     </button>
                                 </div>
@@ -271,10 +271,10 @@
                             <td colspan="5" class="text-center py-5">
                                 <div class="text-muted">
                                     <i class="ti ti-car-wash display-4 d-block mb-3 opacity-50"></i>
-                                    <h5>No businesses found</h5>
-                                    <p class="mb-3">Get started by adding your first business</p>
+                                    <h5>{{ __('No businesses found') }}</h5>
+                                    <p class="mb-3">{{ __('Get started by adding your first business') }}</p>
                                     <button wire:click="openModal" class="btn btn-primary btn-sm">
-                                        <i class="ti ti-plus me-1"></i> Add Business
+                                        <i class="ti ti-plus me-1"></i> {{ __('Add Business') }}
                                     </button>
                                 </div>
                             </td>
@@ -300,7 +300,7 @@
                 <div class="modal-header border-bottom">
                     <h5 class="modal-title">
                         <i class="ti ti-{{ $editMode ? 'edit' : 'plus' }} me-2"></i>
-                        {{ $editMode ? 'Edit Business' : 'Add New Business' }}
+                        {{ $editMode ? __('Edit Business') : __('Add New Business') }}
                     </h5>
                     <button type="button" wire:click="closeModal" class="btn-close"></button>
                 </div>
@@ -309,61 +309,61 @@
                     <div class="modal-body" style="overflow-y: auto; max-height: calc(90vh - 130px);">
                         {{-- Basic Information --}}
                         <h6 class="text-primary mb-3">
-                            <i class="ti ti-info-circle me-1"></i> Basic Information
+                            <i class="ti ti-info-circle me-1"></i> {{ __('Basic Information') }}
                         </h6>
                         <div class="row g-3 mb-4">
                             <div class="col-md-6">
-                                <label class="form-label">Business Name <span class="text-danger">*</span></label>
-                                <input type="text" wire:model="name" class="form-control @error('name') is-invalid @enderror" placeholder="Enter business name">
+                                <label class="form-label">{{ __('Business Name') }} <span class="text-danger">*</span></label>
+                                <input type="text" wire:model="name" class="form-control @error('name') is-invalid @enderror" placeholder="{{ __('Enter business name') }}">
                                 @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
                             <div class="col-md-6">
                                 <x-forms.select2
                                     name="status"
-                                    label="Status"
-                                    placeholder="Select status"
-                                    :options="['active' => 'Active', 'inactive' => 'Inactive']"
+                                    :label="__('Status')"
+                                    :placeholder="__('Select status')"
+                                    :options="['active' => __('Active'), 'inactive' => __('Inactive')]"
                                     wire:model="status"
                                     wrapper="false"
                                 />
                             </div>
                             <div class="col-12">
-                                <label class="form-label">Address <span class="text-danger">*</span></label>
-                                <input type="text" wire:model="address" class="form-control @error('address') is-invalid @enderror" placeholder="Enter full address">
+                                <label class="form-label">{{ __('Address') }} <span class="text-danger">*</span></label>
+                                <input type="text" wire:model="address" class="form-control @error('address') is-invalid @enderror" placeholder="{{ __('Enter full address') }}">
                                 @error('address') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
                             <div class="col-12">
-                                <label class="form-label">Description</label>
-                                <textarea wire:model="description" class="form-control @error('description') is-invalid @enderror" rows="2" placeholder="Brief description of your business"></textarea>
+                                <label class="form-label">{{ __('Description') }}</label>
+                                <textarea wire:model="description" class="form-control @error('description') is-invalid @enderror" rows="2" placeholder="{{ __('Brief description of your business') }}"></textarea>
                                 @error('description') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Operating Hours</label>
-                                <input type="text" wire:model="operating_hours" class="form-control" placeholder="e.g., 8:00 AM - 6:00 PM">
+                                <label class="form-label">{{ __('Operating Hours') }}</label>
+                                <input type="text" wire:model="operating_hours" class="form-control" placeholder="{{ __('e.g., 8:00 AM - 6:00 PM') }}">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Business type</label>
+                                <label class="form-label">{{ __('Business type') }}</label>
                                <select class="form-select" wire:model="type">
-                                    <option value="restaurant">Restaurant</option>
-                                    <option value="bar">Bar</option>
-                                    <option value="hotel">Hotel</option>
-                                    <option value="rental">Rental</option>
+                                    <option value="restaurant">{{ __('Restaurant') }}</option>
+                                    <option value="bar">{{ __('Bar') }}</option>
+                                    <option value="hotel">{{ __('Hotel') }}</option>
+                                    <option value="rental">{{ __('Rental') }}</option>
                                     <option value="pos">POS</option>
-                                    <option value="other">Other</option>
+                                    <option value="other">{{ __('Other') }}</option>
                                 </select>
                             </div>
                         </div>
 
                         {{-- Location --}}
                         <h6 class="text-primary mb-3">
-                            <i class="ti ti-map-pin me-1"></i> Location
+                            <i class="ti ti-map-pin me-1"></i> {{ __('Location') }}
                         </h6>
                         <div class="row g-3 mb-4">
                             <div class="col-md-6">
                                 <x-forms.select2
                                     name="region_id"
-                                    label="Region"
-                                    placeholder="Select region"
+                                    :label="__('Region')"
+                                    :placeholder="__('Select region')"
                                     :options="collect($allRegions)->pluck('name', 'id')"
                                     wire:model.live="region_id"
                                     wrapper="false"
@@ -372,8 +372,8 @@
                             <div class="col-md-6">
                                 <x-forms.select2
                                     name="district_id"
-                                    label="District"
-                                    placeholder="Select district"
+                                    :label="__('District')"
+                                    :placeholder="__('Select district')"
                                     :options="collect($allDistricts)->pluck('name', 'id')"
                                     wire:model.live="district_id"
                                     wrapper="false"
@@ -382,8 +382,8 @@
                             <div class="col-md-6">
                                 <x-forms.select2
                                     name="ward_id"
-                                    label="Ward"
-                                    placeholder="Select ward"
+                                    :label="__('Ward')"
+                                    :placeholder="__('Select ward')"
                                     :options="collect($allWards)->pluck('name', 'id')"
                                     wire:model.live="ward_id"
                                     wrapper="false"
@@ -392,8 +392,8 @@
                             <div class="col-md-6">
                                 <x-forms.select2
                                     name="street_id"
-                                    label="Street"
-                                    placeholder="Select street (Optional)"
+                                    :label="__('Street')"
+                                    :placeholder="__('Select street (Optional)')"
                                     :options="collect($allStreets)->pluck('name', 'id')"
                                     wire:model="street_id"
                                     wrapper="false"
@@ -403,28 +403,28 @@
 
                         {{-- Representative --}}
                         <h6 class="text-primary mb-3">
-                            <i class="ti ti-user me-1"></i> Representative
+                            <i class="ti ti-user me-1"></i> {{ __('Representative') }}
                         </h6>
                         <div class="row g-3 mb-4">
                             <div class="col-md-6">
-                                <label class="form-label">Representative Name <span class="text-danger">*</span></label>
-                                <input type="text" wire:model="resentative_name" class="form-control @error('resentative_name') is-invalid @enderror" placeholder="Full name">
+                                <label class="form-label">{{ __('Representative Name') }} <span class="text-danger">*</span></label>
+                                <input type="text" wire:model="resentative_name" class="form-control @error('resentative_name') is-invalid @enderror" placeholder="{{ __('Full name') }}">
                                 @error('resentative_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Representative Phone <span class="text-danger">*</span></label>
-                                <input type="text" wire:model="resentative_phone" class="form-control @error('resentative_phone') is-invalid @enderror" placeholder="Phone number">
+                                <label class="form-label">{{ __('Representative Phone') }} <span class="text-danger">*</span></label>
+                                <input type="text" wire:model="resentative_phone" class="form-control @error('resentative_phone') is-invalid @enderror" placeholder="{{ __('Phone number') }}">
                                 @error('resentative_phone') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
                         </div>
 
                         {{-- Contact & Social --}}
                         <h6 class="text-primary mb-3">
-                            <i class="ti ti-world me-1"></i> Contact & Social Media
+                            <i class="ti ti-world me-1"></i> {{ __('Contact & Social Media') }}
                         </h6>
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label class="form-label">Email</label>
+                                <label class="form-label">{{ __('Email') }}</label>
                                 <div class="input-group">
                                     <span class="input-group-text"><i class="ti ti-mail"></i></span>
                                     <input type="email" wire:model="email" class="form-control @error('email') is-invalid @enderror" placeholder="email@example.com">
@@ -432,7 +432,7 @@
                                 @error('email') <div class="text-danger small">{{ $message }}</div> @enderror
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Website</label>
+                                <label class="form-label">{{ __('Website') }}</label>
                                 <div class="input-group">
                                     <span class="input-group-text"><i class="ti ti-world"></i></span>
                                     <input type="url" wire:model="website" class="form-control @error('website') is-invalid @enderror" placeholder="https://example.com">
@@ -458,15 +458,15 @@
 
                     <div class="modal-footer border-top bg-light">
                         <button type="button" wire:click="closeModal" class="btn btn-outline-secondary">
-                            <i class="ti ti-x me-1"></i> Cancel
+                            <i class="ti ti-x me-1"></i> {{ __('Cancel') }}
                         </button>
                         <button type="submit" class="btn btn-primary">
                             <span wire:loading.remove wire:target="save">
                                 <i class="ti ti-{{ $editMode ? 'check' : 'plus' }} me-1"></i>
-                                {{ $editMode ? 'Update Business' : 'Create Business' }}
+                                {{ $editMode ? __('Update Business') : __('Create Business') }}
                             </span>
                             <span wire:loading wire:target="save">
-                                <span class="spinner-border spinner-border-sm me-1"></span> Saving...
+                                <span class="spinner-border spinner-border-sm me-1"></span> {{ __('Saving...') }}
                             </span>
                         </button>
                     </div>

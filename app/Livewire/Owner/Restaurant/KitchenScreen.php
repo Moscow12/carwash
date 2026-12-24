@@ -179,7 +179,7 @@ class KitchenScreen extends Component
                 'items' => $orderTickets->map(function ($ticket) {
                     return [
                         'ticket_id' => $ticket->id,
-                        'item_name' => $ticket->orderItem?->menuItem?->name ?? 'Unknown Item',
+                        'item_name' => $ticket->orderItem?->menuItem?->name ?? __('Unknown Item'),
                         'quantity' => $ticket->orderItem?->quantity ?? 1,
                         'kitchen_notes' => $ticket->orderItem?->kitchen_notes,
                         'station' => $ticket->station,
@@ -207,7 +207,7 @@ class KitchenScreen extends Component
             $ticket->orderItem->update(['status' => 'preparing']);
 
             $this->loadOrders();
-            session()->flash('message', 'Item started preparing.');
+            session()->flash('message', __('Item started preparing.'));
         }
     }
 
@@ -234,7 +234,7 @@ class KitchenScreen extends Component
             }
 
             $this->loadOrders();
-            session()->flash('message', 'Item marked as ready.');
+            session()->flash('message', __('Item marked as ready.'));
         }
     }
 
@@ -261,7 +261,7 @@ class KitchenScreen extends Component
             }
 
             $this->loadOrders();
-            session()->flash('message', 'Item marked as served.');
+            session()->flash('message', __('Item marked as served.'));
         }
     }
 
@@ -272,7 +272,7 @@ class KitchenScreen extends Component
             $ticket->update(['status' => 'cancelled']);
 
             $this->loadOrders();
-            session()->flash('message', 'Ticket cancelled.');
+            session()->flash('message', __('Ticket cancelled.'));
         }
     }
 

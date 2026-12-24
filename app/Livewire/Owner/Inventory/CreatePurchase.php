@@ -64,7 +64,7 @@ class CreatePurchase extends Component
             if (!$item) {
                 $this->dispatch('alert', [
                     'type' => 'error',
-                    'message' => 'Item not found.'
+                    'message' => __('Item not found.')
                 ]);
                 return;
             }
@@ -74,7 +74,7 @@ class CreatePurchase extends Component
                 if ($existingItem['item_id'] == $itemId) {
                     $this->dispatch('alert', [
                         'type' => 'warning',
-                        'message' => 'Item "' . $item->name . '" is already in the list.'
+                        'message' => __('Item ":item" is already in the list.', ['item' => $item->name])
                     ]);
                     return;
                 }
@@ -102,14 +102,14 @@ class CreatePurchase extends Component
 
             $this->dispatch('alert', [
                 'type' => 'success',
-                'message' => 'Item "' . $item->name . '" added successfully!'
+                'message' => __('Item ":item" added successfully!', ['item' => $item->name])
             ]);
 
         } catch (\Exception $e) {
             Log::error('Error adding item to purchase list: ' . $e->getMessage());
             $this->dispatch('alert', [
                 'type' => 'error',
-                'message' => 'Error adding item: ' . $e->getMessage()
+                'message' => __('Error adding item: :error', ['error' => $e->getMessage()])
             ]);
         }
     }
@@ -208,12 +208,12 @@ class CreatePurchase extends Component
     public function createPurchase()
     {
         if (!$this->selectedBusiness || !$this->selectedOutlet) {
-            session()->flash('error', 'Please select a business and outlet first.');
+            session()->flash('error', __('Please select a business and outlet first.'));
             return;
         }
 
         if (empty($this->purchaseItems)) {
-            session()->flash('error', 'Please add at least one item to the purchase order.');
+            session()->flash('error', __('Please add at least one item to the purchase order.'));
             return;
         }
 
@@ -227,13 +227,13 @@ class CreatePurchase extends Component
             'purchaseItems.*.quantity_ordered' => 'required|numeric|min:0.001',
             'purchaseItems.*.unit_cost' => 'required|numeric|min:0',
         ], [
-            'supplierId.required' => 'Please select a supplier.',
-            'orderDate.required' => 'Order date is required.',
-            'expectedDate.after_or_equal' => 'Expected date must be on or after the order date.',
-            'purchaseItems.required' => 'Please add at least one item.',
-            'purchaseItems.*.item_id.required' => 'Please select an item for each row.',
-            'purchaseItems.*.quantity_ordered.required' => 'Quantity is required.',
-            'purchaseItems.*.unit_cost.required' => 'Unit cost is required.',
+            'supplierId.required' => __('Please select a supplier.'),
+            'orderDate.required' => __('Order date is required.'),
+            'expectedDate.after_or_equal' => __('Expected date must be on or after the order date.'),
+            'purchaseItems.required' => __('Please add at least one item.'),
+            'purchaseItems.*.item_id.required' => __('Please select an item for each row.'),
+            'purchaseItems.*.quantity_ordered.required' => __('Quantity is required.'),
+            'purchaseItems.*.unit_cost.required' => __('Unit cost is required.'),
         ]);
 
         DB::beginTransaction();
@@ -325,11 +325,11 @@ class CreatePurchase extends Component
 
             DB::commit();
 
-            session()->flash('message', 'Purchase order created successfully.');
+            session()->flash('message', __('Purchase order created successfully.'));
             return redirect()->route('owner.inventory.purchases');
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Error creating purchase order: ' . $e->getMessage());
+            session()->flash('error', __('Error creating purchase order: :error', ['error' => $e->getMessage()]));
             Log::error('Purchase order creation error: ' . $e->getMessage());
         }
     }

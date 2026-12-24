@@ -37,9 +37,9 @@ class SalesPrintRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'sale_status.in' => 'Choose a valid sale status.',
-            'payment_status.in' => 'Choose a valid payment status.',
-            'to.after_or_equal' => 'The end date must be on or after the start date.',
+            'sale_status.in' => __('Choose a valid sale status.'),
+            'payment_status.in' => __('Choose a valid payment status.'),
+            'to.after_or_equal' => __('The end date must be on or after the start date.'),
         ];
     }
 }

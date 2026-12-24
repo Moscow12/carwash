@@ -54,7 +54,7 @@ class HotelReports extends Component
             'dateTo' => 'required|date|after_or_equal:dateFrom',
         ]);
 
-        session()->flash('message', 'Report generated successfully.');
+        session()->flash('message', __('Report generated successfully.'));
     }
 
     public function render()
@@ -94,7 +94,7 @@ class HotelReports extends Component
                         ->groupBy('room_type_id')
                         ->map(function($rooms) {
                             return [
-                                'name' => $rooms->first()->roomType->name ?? 'Unknown',
+                                'name' => $rooms->first()->roomType->name ?? __('Unknown'),
                                 'count' => $rooms->count(),
                             ];
                         })
@@ -150,7 +150,7 @@ class HotelReports extends Component
                     ->groupBy('source_id')
                     ->map(function($reservations) {
                         return [
-                            'source' => $reservations->first()->source->name ?? 'Direct',
+                            'source' => $reservations->first()->source->name ?? __('Direct'),
                             'count' => $reservations->count(),
                         ];
                     })

@@ -5,12 +5,12 @@
         <div class="col-lg-12 col-md-12 col-12">
             <div class="border-bottom pb-4 mb-4 d-flex align-items-center justify-content-between">
                 <div class="mb-2 mb-lg-0">
-                    <h1 class="mb-1 h2 fw-bold">Create Purchase Order</h1>
-                    <nav aria-label="breadcrumb">
+                    <h1 class="mb-1 h2 fw-bold">{{ __('Create Purchase Order') }}</h1>
+                    <nav aria-label="{{ __('breadcrumb') }}">
                         <ol class="breadcrumb">
-                            <li class="breadcrumb-item"><a href="{{ route('owner.dashboard') }}">Dashboard</a></li>
-                            <li class="breadcrumb-item"><a href="{{ route('owner.inventory.purchases') }}">Purchases</a></li>
-                            <li class="breadcrumb-item active" aria-current="page">Create</li>
+                            <li class="breadcrumb-item"><a href="{{ route('owner.dashboard') }}">{{ __('Dashboard') }}</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('owner.inventory.purchases') }}">{{ __('Purchases') }}</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">{{ __('Create') }}</li>
                         </ol>
                     </nav>
                 </div>
@@ -64,32 +64,32 @@
         <!-- Purchase Details Card -->
         <div class="card mb-4">
             <div class="card-header bg-white">
-                <h5 class="mb-0">Purchase Information</h5>
+                <h5 class="mb-0">{{ __('Purchase Information') }}</h5>
             </div>
             <div class="card-body">
                 <div class="row mb-3">
                     <div class="col-md-3">
-                        <label class="form-label">Business <span class="text-danger">*</span></label>
+                        <label class="form-label">{{ __('Business') }} <span class="text-danger">*</span></label>
                         <select wire:model.live="selectedBusiness" class="form-select" required>
-                            <option value="">Select Business</option>
+                            <option value="">{{ __('Select Business') }}</option>
                             @foreach($businesses as $business)
                                 <option value="{{ $business->id }}">{{ $business->name }}</option>
                             @endforeach
                         </select>
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label">Outlet <span class="text-danger">*</span></label>
+                        <label class="form-label">{{ __('Outlet') }} <span class="text-danger">*</span></label>
                         <select wire:model.live="selectedOutlet" class="form-select" required>
-                            <option value="">Select Outlet</option>
+                            <option value="">{{ __('Select Outlet') }}</option>
                             @foreach($outlets as $outlet)
                                 <option value="{{ $outlet->id }}">{{ $outlet->name }}</option>
                             @endforeach
                         </select>
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label">Supplier <span class="text-danger">*</span></label>
+                        <label class="form-label">{{ __('Supplier') }} <span class="text-danger">*</span></label>
                         <select wire:model="supplierId" class="form-select @error('supplierId') is-invalid @enderror" required>
-                            <option value="">Select Supplier</option>
+                            <option value="">{{ __('Select Supplier') }}</option>
                             @foreach($suppliers as $supplier)
                                 <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
                             @endforeach
@@ -97,37 +97,37 @@
                         @error('supplierId') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label">Status</label>
+                        <label class="form-label">{{ __('Status') }}</label>
                         <select wire:model="status" class="form-select">
-                            <option value="draft">Draft</option>
-                            <option value="submitted">Submitted</option>
-                            <option value="approved">Approved</option>
-                            <option value="partially_received">Partially Received</option>
-                            <option value="received">Received</option>
-                            <option value="cancelled">Cancelled</option>
+                            <option value="draft">{{ __('Draft') }}</option>
+                            <option value="submitted">{{ __('Submitted') }}</option>
+                            <option value="approved">{{ __('Approved') }}</option>
+                            <option value="partially_received">{{ __('Partially Received') }}</option>
+                            <option value="received">{{ __('Received') }}</option>
+                            <option value="cancelled">{{ __('Cancelled') }}</option>
                         </select>
                     </div>
                 </div>
 
                 <div class="row mb-3">
                     <div class="col-md-3">
-                        <label class="form-label">PO Number</label>
-                        <input type="text" wire:model="poNumber" class="form-control" placeholder="Auto-generated if empty">
-                        <small class="text-muted">Leave empty for auto-generation</small>
+                        <label class="form-label">{{ __('PO Number') }}</label>
+                        <input type="text" wire:model="poNumber" class="form-control" placeholder="{{ __('Auto-generated if empty') }}">
+                        <small class="text-muted">{{ __('Leave empty for auto-generation') }}</small>
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label">Order Date <span class="text-danger">*</span></label>
+                        <label class="form-label">{{ __('Order Date') }} <span class="text-danger">*</span></label>
                         <input type="date" wire:model="orderDate" class="form-control @error('orderDate') is-invalid @enderror" required>
                         @error('orderDate') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label">Expected Date</label>
+                        <label class="form-label">{{ __('Expected Date') }}</label>
                         <input type="date" wire:model="expectedDate" class="form-control @error('expectedDate') is-invalid @enderror">
                         @error('expectedDate') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label">Notes</label>
-                        <textarea wire:model="notes" class="form-control" rows="1" placeholder="Optional notes"></textarea>
+                        <label class="form-label">{{ __('Notes') }}</label>
+                        <textarea wire:model="notes" class="form-control" rows="1" placeholder="{{ __('Optional notes') }}"></textarea>
                     </div>
                 </div>
             </div>
@@ -136,12 +136,12 @@
         <!-- Purchase Items Card -->
         <div class="card mb-4">
             <div class="card-header bg-white">
-                <h5 class="mb-3">Purchase Items</h5>
+                <h5 class="mb-3">{{ __('Purchase Items') }}</h5>
 
                 <!-- Item Search Section -->
                 <div class="row">
                     <div class="col-md-6">
-                        <label class="form-label">Search & Add Items</label>
+                        <label class="form-label">{{ __('Search & Add Items') }}</label>
                         <div class="position-relative" x-data>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="ti ti-search"></i></span>
@@ -151,7 +151,7 @@
                                     wire:focus="focusItemSearch"
                                     @click.away="$wire.hideItemSearchDropdown()"
                                     class="form-control"
-                                    placeholder="Search by item name or barcode..."
+                                    placeholder="{{ __('Search by item name or barcode...') }}"
                                     autocomplete="off"
                                 >
                             </div>
@@ -159,7 +159,7 @@
                             <!-- Loading Indicator -->
                             <div wire:loading wire:target="itemSearch" class="position-absolute end-0 top-50 translate-middle-y me-5">
                                 <div class="spinner-border spinner-border-sm text-primary" role="status">
-                                    <span class="visually-hidden">Loading...</span>
+                                    <span class="visually-hidden">{{ __('Loading...') }}</span>
                                 </div>
                             </div>
 
@@ -193,12 +193,12 @@
                                             <div class="text-end" style="min-width: 100px;">
                                                 @if($stockItem->cost_price)
                                                     <small class="text-success d-block fw-semibold">
-                                                        Cost: TSh {{ number_format($stockItem->cost_price, 2) }}
+                                                        {{ __('Cost: TSh') }} {{ number_format($stockItem->cost_price, 2) }}
                                                     </small>
                                                 @endif
                                                 @if($stockItem->selling_price)
                                                     <small class="text-muted d-block" style="font-size: 0.7rem;">
-                                                        Price: TSh {{ number_format($stockItem->selling_price, 2) }}
+                                                        {{ __('Price: TSh') }} {{ number_format($stockItem->selling_price, 2) }}
                                                     </small>
                                                 @endif
                                             </div>
@@ -210,26 +210,26 @@
                                 <div class="position-absolute w-100 bg-white border rounded shadow-sm px-3 py-2"
                                      style="z-index: 1050; top: 100%; left: 0; margin-top: 2px;">
                                     <small class="text-muted">
-                                        <i class="ti ti-info-circle me-1"></i>No items found for "{{ $itemSearch }}"
+                                        <i class="ti ti-info-circle me-1"></i>{{ __('No items found for "') }}{{ $itemSearch }}"
                                     </small>
                                 </div>
                                 @endif
                             @endif
                         </div>
-                        <small class="text-muted">Click on an item to add it to the purchase order</small>
+                        <small class="text-muted">{{ __('Click on an item to add it to the purchase order') }}</small>
 
                         <!-- Loading indicator when adding item -->
                         <div wire:loading wire:target="addItemToList" class="mt-2">
                             <div class="alert alert-info d-flex align-items-center">
                                 <div class="spinner-border spinner-border-sm me-2"></div>
-                                <span>Adding item...</span>
+                                <span>{{ __('Adding item...') }}</span>
                             </div>
                         </div>
 
                         <!-- Debug Info -->
                         <div class="mt-2">
                             <small class="text-muted">
-                                Debug: {{ count($purchaseItems) }} item(s) in list | Business: {{ $selectedBusiness ? 'Selected' : 'Not selected' }}
+                                {{ __('Debug: :count item(s) in list', ['count' => count($purchaseItems)]) }} | {{ __('Business') }}: {{ $selectedBusiness ? __('Selected') : __('Not selected') }}
                             </small>
                         </div>
                     </div>
@@ -240,12 +240,12 @@
                     <table class="table table-bordered">
                         <thead class="table-light">
                             <tr>
-                                <th style="width: 30%;">Item</th>
-                                <th style="width: 12%;">Unit</th>
-                                <th style="width: 12%;">Quantity <span class="text-danger">*</span></th>
-                                <th style="width: 12%;">Unit Cost <span class="text-danger">*</span></th>
-                                <th style="width: 12%;">Tax</th>
-                                <th style="width: 12%;">Subtotal</th>
+                                <th style="width: 30%;">{{ __('Item') }}</th>
+                                <th style="width: 12%;">{{ __('Unit') }}</th>
+                                <th style="width: 12%;">{{ __('Quantity') }} <span class="text-danger">*</span></th>
+                                <th style="width: 12%;">{{ __('Unit Cost') }} <span class="text-danger">*</span></th>
+                                <th style="width: 12%;">{{ __('Tax') }}</th>
+                                <th style="width: 12%;">{{ __('Subtotal') }}</th>
                                 <th style="width: 10%;"></th>
                             </tr>
                         </thead>
@@ -261,7 +261,7 @@
                                     </td>
                                     <td>
                                         <select wire:model="purchaseItems.{{ $index }}.unit_id" class="form-select form-select-sm">
-                                            <option value="">Unit</option>
+                                            <option value="">{{ __('Unit') }}</option>
                                             @foreach($units as $unit)
                                                 <option value="{{ $unit->id }}">{{ $unit->name }}</option>
                                             @endforeach
@@ -269,15 +269,15 @@
                                     </td>
                                     <td>
                                         <input type="number" wire:model="purchaseItems.{{ $index }}.quantity_ordered" wire:change="calculateItemSubtotal({{ $index }})" class="form-control form-control-sm @error('purchaseItems.'.$index.'.quantity_ordered') is-invalid @enderror" step="0.01" min="0" required>
-                                        @error('purchaseItems.'.$index.'.quantity_ordered') <small class="text-danger">Required</small> @enderror
+                                        @error('purchaseItems.'.$index.'.quantity_ordered') <small class="text-danger">{{ __('Required') }}</small> @enderror
                                     </td>
                                     <td>
                                         <input type="number" wire:model="purchaseItems.{{ $index }}.unit_cost" wire:change="calculateItemSubtotal({{ $index }})" class="form-control form-control-sm @error('purchaseItems.'.$index.'.unit_cost') is-invalid @enderror" step="0.01" min="0" required>
-                                        @error('purchaseItems.'.$index.'.unit_cost') <small class="text-danger">Required</small> @enderror
+                                        @error('purchaseItems.'.$index.'.unit_cost') <small class="text-danger">{{ __('Required') }}</small> @enderror
                                     </td>
                                     <td>
                                         <select wire:model="purchaseItems.{{ $index }}.tax_rate_id" wire:change="calculateItemSubtotal({{ $index }})" class="form-select form-select-sm">
-                                            <option value="">No Tax</option>
+                                            <option value="">{{ __('No Tax') }}</option>
                                             @foreach($taxRates as $taxRate)
                                                 <option value="{{ $taxRate->id }}">{{ $taxRate->name }} ({{ $taxRate->rate }}%)</option>
                                             @endforeach
@@ -287,7 +287,7 @@
                                         <input type="text" value="{{ number_format($item['subtotal'] ?? 0, 2) }}" class="form-control form-control-sm fw-semibold" readonly>
                                     </td>
                                     <td class="text-center">
-                                        <button type="button" wire:click="removePurchaseItemRow({{ $index }})" class="btn btn-sm btn-danger" title="Remove Item">
+                                        <button type="button" wire:click="removePurchaseItemRow({{ $index }})" class="btn btn-sm btn-danger" title="{{ __('Remove Item') }}">
                                             <i class="ti ti-trash"></i>
                                         </button>
                                     </td>
@@ -296,8 +296,8 @@
                                 <tr>
                                     <td colspan="7" class="text-center py-5">
                                         <i class="ti ti-package fs-1 text-muted"></i>
-                                        <p class="text-muted mt-2 mb-0">No items added yet</p>
-                                        <small class="text-muted">Use the search box above to add items</small>
+                                        <p class="text-muted mt-2 mb-0">{{ __('No items added yet') }}</p>
+                                        <small class="text-muted">{{ __('Use the search box above to add items') }}</small>
                                     </td>
                                 </tr>
                             @endforelse
@@ -315,29 +315,29 @@
                 <!-- Total Summary Card -->
                 <div class="card mb-4">
                     <div class="card-header bg-primary text-white">
-                        <h6 class="mb-0">Order Summary</h6>
+                        <h6 class="mb-0">{{ __('Order Summary') }}</h6>
                     </div>
                     <div class="card-body">
                         <div class="alert alert-light mb-3">
                             <div class="d-flex align-items-center">
                                 <i class="ti ti-shopping-cart me-2 fs-4"></i>
                                 <div>
-                                    <strong>{{ count($purchaseItems) }}</strong> {{ count($purchaseItems) === 1 ? 'item' : 'items' }} added
+                                    <strong>{{ count($purchaseItems) }}</strong> {{ count($purchaseItems) === 1 ? 'item' : 'items' }} {{ __('added') }}
                                 </div>
                             </div>
                         </div>
 
                         <div class="d-flex justify-content-between mb-2">
-                            <span>Subtotal:</span>
+                            <span>{{ __('Subtotal') }}:</span>
                             <span class="fw-semibold">TSh {{ number_format($this->subtotal, 2) }}</span>
                         </div>
                         <div class="d-flex justify-content-between mb-2">
-                            <span>Tax:</span>
+                            <span>{{ __('Tax') }}:</span>
                             <span class="text-info">+ TSh {{ number_format($this->totalTax, 2) }}</span>
                         </div>
                         <hr>
                         <div class="d-flex justify-content-between">
-                            <strong>Total Amount:</strong>
+                            <strong>{{ __('Total Amount') }}:</strong>
                             <strong class="text-primary fs-5">TSh {{ number_format($this->totalAmount, 2) }}</strong>
                         </div>
                     </div>
@@ -350,15 +350,15 @@
             <div class="card-body">
                 <div class="d-flex justify-content-end gap-2">
                     <button type="button" wire:click="cancel" class="btn btn-secondary">
-                        <i class="ti ti-x me-1"></i>Cancel
+                        <i class="ti ti-x me-1"></i>{{ __('Cancel') }}
                     </button>
                     <button type="submit" class="btn btn-primary" wire:loading.attr="disabled">
                         <span wire:loading.remove wire:target="createPurchase">
-                            <i class="ti ti-check me-1"></i>Create Purchase Order
+                            <i class="ti ti-check me-1"></i>{{ __('Create Purchase Order') }}
                         </span>
                         <span wire:loading wire:target="createPurchase">
                             <span class="spinner-border spinner-border-sm me-1"></span>
-                            Creating...
+                            {{ __('Creating...') }}
                         </span>
                     </button>
                 </div>

@@ -130,16 +130,16 @@ class MaintenanceManagement extends Component
             if ($this->editMode) {
                 $request = MaintenanceRequest::findOrFail($this->requestId);
                 $request->update($data);
-                session()->flash('message', 'Maintenance request updated successfully.');
+                session()->flash('message', __('Maintenance request updated successfully.'));
             } else {
                 $data['status'] = 'open';
                 MaintenanceRequest::create($data);
-                session()->flash('message', 'Maintenance request created successfully.');
+                session()->flash('message', __('Maintenance request created successfully.'));
             }
 
             $this->closeModal();
         } catch (\Exception $e) {
-            session()->flash('error', 'Operation failed: ' . $e->getMessage());
+            session()->flash('error', __('Operation failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -172,9 +172,9 @@ class MaintenanceManagement extends Component
             }
 
             $request->update($data);
-            session()->flash('message', 'Status updated successfully.');
+            session()->flash('message', __('Status updated successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Update failed: ' . $e->getMessage());
+            session()->flash('error', __('Update failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -182,9 +182,9 @@ class MaintenanceManagement extends Component
     {
         try {
             MaintenanceRequest::findOrFail($id)->delete();
-            session()->flash('message', 'Maintenance request deleted successfully.');
+            session()->flash('message', __('Maintenance request deleted successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Delete failed: ' . $e->getMessage());
+            session()->flash('error', __('Delete failed: :error', ['error' => $e->getMessage()]));
         }
     }
 

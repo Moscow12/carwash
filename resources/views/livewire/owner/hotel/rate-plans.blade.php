@@ -2,11 +2,11 @@
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h4 class="mb-1">Rate Plans Management</h4>
-            <p class="text-muted mb-0">Manage pricing strategies and meal plans</p>
+            <h4 class="mb-1">{{ __('Rate Plans Management') }}</h4>
+            <p class="text-muted mb-0">{{ __('Manage pricing strategies and meal plans') }}</p>
         </div>
         <button wire:click="openModal" class="btn btn-primary">
-            <i class="ti ti-plus me-1"></i> Add Rate Plan
+            <i class="ti ti-plus me-1"></i> {{ __('Add Rate Plan') }}
         </button>
     </div>
 
@@ -29,7 +29,7 @@
     @if($hotels->count() > 1)
         <div class="card shadow-sm mb-4">
             <div class="card-body">
-                <label class="form-label">Select Hotel</label>
+                <label class="form-label">{{ __('Select Hotel') }}</label>
                 <select wire:model.live="selectedHotel" class="form-select">
                     @foreach($hotels as $hotel)
                         <option value="{{ $hotel->id }}">{{ $hotel->name }}</option>
@@ -43,7 +43,7 @@
         <!-- Search -->
         <div class="card shadow-sm mb-4">
             <div class="card-body">
-                <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="Search rate plans...">
+                <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="{{ __('Search rate plans...') }}">
             </div>
         </div>
 
@@ -54,14 +54,14 @@
                     <table class="table table-hover align-middle">
                         <thead>
                             <tr>
-                                <th>Plan Name</th>
-                                <th>Room Type</th>
-                                <th>Meal Plan</th>
-                                <th>Price/Night</th>
-                                <th>Min Nights</th>
-                                <th>Validity</th>
-                                <th>Status</th>
-                                <th>Actions</th>
+                                <th>{{ __('Plan Name') }}</th>
+                                <th>{{ __('Room Type') }}</th>
+                                <th>{{ __('Meal Plan') }}</th>
+                                <th>{{ __('Price/Night') }}</th>
+                                <th>{{ __('Min Nights') }}</th>
+                                <th>{{ __('Validity') }}</th>
+                                <th>{{ __('Status') }}</th>
+                                <th>{{ __('Actions') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -74,11 +74,11 @@
                                     <td>
                                         @php
                                             $mealPlans = [
-                                                'RO' => ['label' => 'Room Only', 'color' => 'secondary'],
-                                                'BB' => ['label' => 'Bed & Breakfast', 'color' => 'info'],
-                                                'HB' => ['label' => 'Half Board', 'color' => 'primary'],
-                                                'FB' => ['label' => 'Full Board', 'color' => 'success'],
-                                                'AI' => ['label' => 'All Inclusive', 'color' => 'warning'],
+                                                'RO' => ['label' => __('Room Only'), 'color' => 'secondary'],
+                                                'BB' => ['label' => __('Bed & Breakfast'), 'color' => 'info'],
+                                                'HB' => ['label' => __('Half Board'), 'color' => 'primary'],
+                                                'FB' => ['label' => __('Full Board'), 'color' => 'success'],
+                                                'AI' => ['label' => __('All Inclusive'), 'color' => 'warning'],
                                             ];
                                             $mealData = $mealPlans[$plan->meal_plan] ?? ['label' => $plan->meal_plan, 'color' => 'secondary'];
                                         @endphp
@@ -92,25 +92,25 @@
                                     </td>
                                     <td>
                                         @if($plan->valid_from && $plan->valid_to)
-                                            <small>{{ $plan->valid_from->format('M d') }} - {{ $plan->valid_to->format('M d, Y') }}</small>
+                                            <small>{{ $plan->valid_from->translatedFormat('M d') }} - {{ $plan->valid_to->translatedFormat('M d, Y') }}</small>
                                         @else
-                                            <span class="text-muted">Always</span>
+                                            <span class="text-muted">{{ __('Always') }}</span>
                                         @endif
                                     </td>
                                     <td>
                                         <span class="badge bg-{{ $plan->status === 'active' ? 'success' : 'secondary' }}">
-                                            {{ ucfirst($plan->status) }}
+                                            {{ __(ucfirst($plan->status)) }}
                                         </span>
                                     </td>
                                     <td>
                                         <div class="btn-group" role="group">
-                                            <button wire:click="editRatePlan('{{ $plan->id }}')" class="btn btn-sm btn-outline-primary" title="Edit">
+                                            <button wire:click="editRatePlan('{{ $plan->id }}')" class="btn btn-sm btn-outline-primary" title="{{ __('Edit') }}">
                                                 <i class="ti ti-edit"></i>
                                             </button>
                                             <button wire:click="delete('{{ $plan->id }}')"
-                                                    wire:confirm="Are you sure you want to delete this rate plan?"
+                                                    wire:confirm="{{ __('Are you sure you want to delete this rate plan?') }}"
                                                     class="btn btn-sm btn-outline-danger"
-                                                    title="Delete">
+                                                    title="{{ __('Delete') }}">
                                                 <i class="ti ti-trash"></i>
                                             </button>
                                         </div>
@@ -120,7 +120,7 @@
                                 <tr>
                                     <td colspan="8" class="text-center py-5">
                                         <i class="ti ti-currency-dollar fs-1 text-muted"></i>
-                                        <p class="text-muted mt-2">No rate plans found. Click "Add Rate Plan" to create one.</p>
+                                        <p class="text-muted mt-2">{{ __('No rate plans found. Click "Add Rate Plan" to create one.') }}</p>
                                     </td>
                                 </tr>
                             @endforelse
@@ -138,8 +138,8 @@
         <div class="card shadow-sm">
             <div class="card-body text-center py-5">
                 <i class="ti ti-bed fs-1 text-muted"></i>
-                <h5 class="mt-3">No Hotel Selected</h5>
-                <p class="text-muted">Please select a hotel to manage rate plans</p>
+                <h5 class="mt-3">{{ __('No Hotel Selected') }}</h5>
+                <p class="text-muted">{{ __('Please select a hotel to manage rate plans') }}</p>
             </div>
         </div>
     @endif
@@ -152,7 +152,7 @@
                     <div class="modal-header">
                         <h5 class="modal-title">
                             <i class="ti ti-currency-dollar me-2"></i>
-                            {{ $editMode ? 'Edit Rate Plan' : 'Add New Rate Plan' }}
+                            {{ $editMode ? __('Edit Rate Plan') : __('Add New Rate Plan') }}
                         </h5>
                         <button type="button" class="btn-close" wire:click="closeModal"></button>
                     </div>
@@ -160,18 +160,18 @@
                         <form wire:submit.prevent="save">
                             <div class="row g-3">
                                 <div class="col-md-8">
-                                    <label class="form-label">Plan Name <span class="text-danger">*</span></label>
-                                    <input type="text" wire:model="name" class="form-control @error('name') is-invalid @enderror" placeholder="e.g., Early Bird Special">
+                                    <label class="form-label">{{ __('Plan Name') }} <span class="text-danger">*</span></label>
+                                    <input type="text" wire:model="name" class="form-control @error('name') is-invalid @enderror" placeholder="{{ __('e.g., Early Bird Special') }}">
                                     @error('name')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
 
                                 <div class="col-md-4">
-                                    <label class="form-label">Status <span class="text-danger">*</span></label>
+                                    <label class="form-label">{{ __('Status') }} <span class="text-danger">*</span></label>
                                     <select wire:model="status" class="form-select @error('status') is-invalid @enderror">
-                                        <option value="active">Active</option>
-                                        <option value="inactive">Inactive</option>
+                                        <option value="active">{{ __('Active') }}</option>
+                                        <option value="inactive">{{ __('Inactive') }}</option>
                                     </select>
                                     @error('status')
                                         <div class="invalid-feedback">{{ $message }}</div>
@@ -179,9 +179,9 @@
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">Room Type <span class="text-danger">*</span></label>
+                                    <label class="form-label">{{ __('Room Type') }} <span class="text-danger">*</span></label>
                                     <select wire:model="room_type_id" class="form-select @error('room_type_id') is-invalid @enderror">
-                                        <option value="">-- Select Room Type --</option>
+                                        <option value="">-- {{ __('Select Room Type') }} --</option>
                                         @foreach($roomTypes as $type)
                                             <option value="{{ $type->id }}">{{ $type->name }}</option>
                                         @endforeach
@@ -192,13 +192,13 @@
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">Meal Plan <span class="text-danger">*</span></label>
+                                    <label class="form-label">{{ __('Meal Plan') }} <span class="text-danger">*</span></label>
                                     <select wire:model="meal_plan" class="form-select @error('meal_plan') is-invalid @enderror">
-                                        <option value="RO">Room Only (RO)</option>
-                                        <option value="BB">Bed & Breakfast (BB)</option>
-                                        <option value="HB">Half Board (HB)</option>
-                                        <option value="FB">Full Board (FB)</option>
-                                        <option value="AI">All Inclusive (AI)</option>
+                                        <option value="RO">{{ __('Room Only (RO)') }}</option>
+                                        <option value="BB">{{ __('Bed & Breakfast (BB)') }}</option>
+                                        <option value="HB">{{ __('Half Board (HB)') }}</option>
+                                        <option value="FB">{{ __('Full Board (FB)') }}</option>
+                                        <option value="AI">{{ __('All Inclusive (AI)') }}</option>
                                     </select>
                                     @error('meal_plan')
                                         <div class="invalid-feedback">{{ $message }}</div>
@@ -206,7 +206,7 @@
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">Price per Night <span class="text-danger">*</span></label>
+                                    <label class="form-label">{{ __('Price per Night') }} <span class="text-danger">*</span></label>
                                     <input type="number" wire:model="price" class="form-control @error('price') is-invalid @enderror" step="0.01" min="0">
                                     @error('price')
                                         <div class="invalid-feedback">{{ $message }}</div>
@@ -214,7 +214,7 @@
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">Minimum Nights <span class="text-danger">*</span></label>
+                                    <label class="form-label">{{ __('Minimum Nights') }} <span class="text-danger">*</span></label>
                                     <input type="number" wire:model="min_nights" class="form-control @error('min_nights') is-invalid @enderror" min="1">
                                     @error('min_nights')
                                         <div class="invalid-feedback">{{ $message }}</div>
@@ -222,7 +222,7 @@
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">Valid From</label>
+                                    <label class="form-label">{{ __('Valid From') }}</label>
                                     <input type="date" wire:model="valid_from" class="form-control @error('valid_from') is-invalid @enderror">
                                     @error('valid_from')
                                         <div class="invalid-feedback">{{ $message }}</div>
@@ -230,23 +230,23 @@
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">Valid To</label>
+                                    <label class="form-label">{{ __('Valid To') }}</label>
                                     <input type="date" wire:model="valid_to" class="form-control @error('valid_to') is-invalid @enderror">
                                     @error('valid_to')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
-                                    <small class="text-muted">Leave empty for no expiry</small>
+                                    <small class="text-muted">{{ __('Leave empty for no expiry') }}</small>
                                 </div>
                             </div>
                         </form>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" wire:click="closeModal">
-                            <i class="ti ti-x me-1"></i> Cancel
+                            <i class="ti ti-x me-1"></i> {{ __('Cancel') }}
                         </button>
                         <button type="button" class="btn btn-primary" wire:click="save">
                             <i class="ti ti-device-floppy me-1"></i>
-                            {{ $editMode ? 'Update Plan' : 'Save Plan' }}
+                            {{ $editMode ? __('Update Plan') : __('Save Plan') }}
                         </button>
                     </div>
                 </div>

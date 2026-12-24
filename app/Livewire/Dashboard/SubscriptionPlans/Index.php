@@ -76,10 +76,10 @@ class Index extends Component
 
         if ($this->editingPlanId) {
             SubscriptionPlan::findOrFail($this->editingPlanId)->update($data);
-            session()->flash('success', 'Subscription plan updated.');
+            session()->flash('success', __('Subscription plan updated.'));
         } else {
             SubscriptionPlan::create($data);
-            session()->flash('success', 'Subscription plan created.');
+            session()->flash('success', __('Subscription plan created.'));
         }
 
         $this->closeModal();
@@ -88,7 +88,7 @@ class Index extends Component
     public function deletePlan(string $planId): void
     {
         SubscriptionPlan::findOrFail($planId)->delete();
-        session()->flash('success', 'Subscription plan deleted.');
+        session()->flash('success', __('Subscription plan deleted.'));
     }
 
     public function closeModal(): void

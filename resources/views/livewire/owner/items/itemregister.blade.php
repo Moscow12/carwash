@@ -31,22 +31,22 @@
     {{-- Header --}}
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
-            <h3 class="mb-1">{{ $editMode ? 'Edit Item' : 'Add Item' }}</h3>
-            <p class="text-muted mb-0">Fields marked <span class="text-danger">*</span> are required. Everything else can be added later.</p>
+            <h3 class="mb-1">{{ $editMode ? __('Edit Item') : __('Add Item') }}</h3>
+            <p class="text-muted mb-0">{{ __('Fields marked') }} <span class="text-danger">*</span> {{ __('are required. Everything else can be added later.') }}</p>
         </div>
         <div class="d-flex gap-2">
             <a href="{{ route('owner.uploaditems') }}" class="btn btn-outline-primary">
-                <i class="ti ti-file-upload me-1"></i> Import CSV
+                <i class="ti ti-file-upload me-1"></i> {{ __('Import CSV') }}
             </a>
             <a href="{{ route('owner.list-items') }}" class="btn btn-outline-secondary">
-                <i class="ti ti-arrow-left me-1"></i> Back to Items
+                <i class="ti ti-arrow-left me-1"></i> {{ __('Back to Items') }}
             </a>
         </div>
     </div>
 
     @if($errors->any())
         <div class="alert alert-danger py-2">
-            <i class="ti ti-alert-circle me-1"></i> Please fix the highlighted {{ Str::plural('field', $errors->count()) }} below.
+            <i class="ti ti-alert-circle me-1"></i> {{ trans_choice('Please fix the highlighted field below.|Please fix the highlighted fields below.', $errors->count()) }}
         </div>
     @endif
 
@@ -64,11 +64,11 @@
                 {{-- Type --}}
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-body">
-                        <div class="section-title mb-3">1 · What are you adding?</div>
-                        <div class="row g-3" role="radiogroup" aria-label="Item type">
+                        <div class="section-title mb-3">{{ __('1 · What are you adding?') }}</div>
+                        <div class="row g-3" role="radiogroup" aria-label="{{ __('Item type') }}">
                             @foreach([
-                                'product' => ['label' => 'Product', 'icon' => 'ti-package', 'color' => 'info', 'hint' => 'Goods you sell, like drinks or spare parts. Stock can be tracked.'],
-                                'Service' => ['label' => 'Service', 'icon' => 'ti-tools', 'color' => 'success', 'hint' => 'Work you do, like a car wash or repair. No stock.'],
+                                'product' => ['label' => __('Product'), 'icon' => 'ti-package', 'color' => 'info', 'hint' => __('Goods you sell, like drinks or spare parts. Stock can be tracked.')],
+                                'Service' => ['label' => __('Service'), 'icon' => 'ti-tools', 'color' => 'success', 'hint' => __('Work you do, like a car wash or repair. No stock.')],
                             ] as $value => $option)
                                 <div class="col-sm-6" wire:key="type-option-{{ $value }}">
                                     <label class="type-option d-flex align-items-start gap-3 p-3 h-100 m-0 {{ $type === $value ? 'selected' : '' }}">
@@ -92,13 +92,13 @@
                 {{-- Details --}}
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-body">
-                        <div class="section-title mb-3">2 · Details</div>
+                        <div class="section-title mb-3">{{ __('2 · Details') }}</div>
                         <div class="row g-3">
                             @if($ownerBusinesses->count() > 1)
                                 <div class="col-12">
-                                    <label class="form-label">Business <span class="text-danger">*</span></label>
+                                    <label class="form-label">{{ __('Business') }} <span class="text-danger">*</span></label>
                                     <select wire:model.live="business_id" class="form-select @error('business_id') is-invalid @enderror">
-                                        <option value="">Select business</option>
+                                        <option value="">{{ __('Select business') }}</option>
                                         @foreach($ownerBusinesses as $business)
                                             <option value="{{ $business->id }}" wire:key="business-option-{{ $business->id }}">{{ $business->name }}</option>
                                         @endforeach
@@ -108,33 +108,33 @@
                             @endif
 
                             <div class="col-12">
-                                <label class="form-label">{{ $type === 'Service' ? 'Service' : 'Product' }} name <span class="text-danger">*</span></label>
+                                <label class="form-label">{{ $type === 'Service' ? __('Service name') : __('Product name') }} <span class="text-danger">*</span></label>
                                 <input type="text" wire:model="name" x-init="$nextTick(() => $el.focus())" x-on:item-form-reset.window="$el.focus()"
                                        class="form-control form-control-lg @error('name') is-invalid @enderror"
-                                       placeholder="{{ $type === 'Service' ? 'e.g. Full Car Wash' : 'e.g. Coca-Cola 500ml' }}" maxlength="255" autocomplete="off">
+                                       placeholder="{{ $type === 'Service' ? __('e.g. Full Car Wash') : __('e.g. Coca-Cola 500ml') }}" maxlength="255" autocomplete="off">
                                 @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
 
                             <div class="col-md-6">
                                 <label class="form-label d-flex justify-content-between align-items-center">
-                                    <span>Category <span class="text-danger">*</span></span>
+                                    <span>{{ __('Category') }} <span class="text-danger">*</span></span>
                                     @if($business_id && ! $showNewCategory)
                                         <button type="button" wire:click="$set('showNewCategory', true)" class="btn btn-link btn-sm p-0 text-decoration-none">
-                                            <i class="ti ti-plus"></i> New category
+                                            <i class="ti ti-plus"></i> {{ __('New category') }}
                                         </button>
                                     @endif
                                 </label>
                                 @if($showNewCategory)
                                     <div class="input-group">
                                         <input type="text" wire:model="newCategoryName" wire:keydown.enter.prevent="createCategory" x-init="$nextTick(() => $el.focus())"
-                                               class="form-control @error('newCategoryName') is-invalid @enderror" placeholder="New category name" maxlength="255">
-                                        <button type="button" wire:click="createCategory" class="btn btn-primary">Add</button>
-                                        <button type="button" wire:click="$set('showNewCategory', false)" class="btn btn-outline-secondary" aria-label="Cancel new category"><i class="ti ti-x"></i></button>
+                                               class="form-control @error('newCategoryName') is-invalid @enderror" placeholder="{{ __('New category name') }}" maxlength="255">
+                                        <button type="button" wire:click="createCategory" class="btn btn-primary">{{ __('Add') }}</button>
+                                        <button type="button" wire:click="$set('showNewCategory', false)" class="btn btn-outline-secondary" aria-label="{{ __('Cancel new category') }}"><i class="ti ti-x"></i></button>
                                     </div>
                                     @error('newCategoryName') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                                 @else
                                     <select wire:model="category_id" class="form-select @error('category_id') is-invalid @enderror" @disabled(!$business_id)>
-                                        <option value="">{{ !$business_id ? 'Select a business first' : (count($availableCategories) ? 'Select category' : 'No categories yet — add one') }}</option>
+                                        <option value="">{{ !$business_id ? __('Select a business first') : (count($availableCategories) ? __('Select category') : __('No categories yet — add one')) }}</option>
                                         @foreach($availableCategories as $category)
                                             <option value="{{ $category->id }}" wire:key="category-option-{{ $category->id }}">{{ $category->name }}</option>
                                         @endforeach
@@ -144,9 +144,9 @@
                             </div>
 
                             <div class="col-md-6">
-                                <label class="form-label">Unit <span class="text-danger">*</span></label>
+                                <label class="form-label">{{ __('Unit') }} <span class="text-danger">*</span></label>
                                 <select wire:model="unit_id" class="form-select @error('unit_id') is-invalid @enderror">
-                                    <option value="">Select unit</option>
+                                    <option value="">{{ __('Select unit') }}</option>
                                     @foreach($availableUnits as $unit)
                                         <option value="{{ $unit->id }}" wire:key="unit-option-{{ $unit->id }}">{{ $unit->name }}{{ $unit->symbol ? ' ('.$unit->symbol.')' : '' }}</option>
                                     @endforeach
@@ -158,16 +158,16 @@
                                 <label class="form-label">SKU</label>
                                 <div class="input-group">
                                     <span class="input-group-text"><i class="ti ti-hash"></i></span>
-                                    <input type="text" class="form-control bg-body-tertiary" value="{{ $editMode ? ($existingSku ?? '-') : ($nextSku ?? 'Select a business') }}" readonly tabindex="-1" aria-describedby="skuHelp">
+                                    <input type="text" class="form-control bg-body-tertiary" value="{{ $editMode ? ($existingSku ?? '-') : ($nextSku ?? __('Select a business')) }}" readonly tabindex="-1" aria-describedby="skuHelp">
                                 </div>
-                                <small id="skuHelp" class="text-muted">{{ $editMode ? 'Assigned automatically' : 'Assigned automatically when you save' }}</small>
+                                <small id="skuHelp" class="text-muted">{{ $editMode ? __('Assigned automatically') : __('Assigned automatically when you save') }}</small>
                             </div>
 
                             <div class="col-md-6">
-                                <label class="form-label">Barcode <span class="text-muted small">(optional)</span></label>
+                                <label class="form-label">{{ __('Barcode') }} <span class="text-muted small">({{ __('optional') }})</span></label>
                                 <div class="input-group">
-                                    <input type="text" wire:model="barcode" class="form-control @error('barcode') is-invalid @enderror" placeholder="Type or scan" autocomplete="off">
-                                    <button type="button" wire:click="openScannerModal" class="btn btn-outline-primary" title="Scan with camera">
+                                    <input type="text" wire:model="barcode" class="form-control @error('barcode') is-invalid @enderror" placeholder="{{ __('Type or scan') }}" autocomplete="off">
+                                    <button type="button" wire:click="openScannerModal" class="btn btn-outline-primary" title="{{ __('Scan with camera') }}">
                                         <i class="ti ti-scan"></i>
                                     </button>
                                 </div>
@@ -175,8 +175,8 @@
                             </div>
 
                             <div class="col-12">
-                                <label class="form-label">Description <span class="text-muted small">(optional)</span></label>
-                                <input type="text" wire:model="description" class="form-control @error('description') is-invalid @enderror" placeholder="Short note shown on details" maxlength="500">
+                                <label class="form-label">{{ __('Description') }} <span class="text-muted small">({{ __('optional') }})</span></label>
+                                <input type="text" wire:model="description" class="form-control @error('description') is-invalid @enderror" placeholder="{{ __('Short note shown on details') }}" maxlength="500">
                                 @error('description') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
                         </div>
@@ -186,49 +186,49 @@
                 {{-- Pricing --}}
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-body">
-                        <div class="section-title mb-3">3 · Pricing</div>
+                        <div class="section-title mb-3">{{ __('3 · Pricing') }}</div>
                         <div class="row g-3">
                             <div class="col-md-4">
-                                <label class="form-label">Cost price <span class="text-danger">*</span></label>
+                                <label class="form-label">{{ __('Cost price') }} <span class="text-danger">*</span></label>
                                 <div class="input-group">
                                     <span class="input-group-text">TZS</span>
                                     <input type="number" x-model="cost" class="form-control @error('cost_price') is-invalid @enderror" placeholder="0" min="0" step="0.01" inputmode="decimal">
                                 </div>
                                 @error('cost_price') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
-                                <small class="text-muted">What it costs you</small>
+                                <small class="text-muted">{{ __('What it costs you') }}</small>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label">Selling price <span class="text-danger">*</span></label>
+                                <label class="form-label">{{ __('Selling price') }} <span class="text-danger">*</span></label>
                                 <div class="input-group">
                                     <span class="input-group-text">TZS</span>
                                     <input type="number" x-model="sell" class="form-control fw-semibold @error('selling_price') is-invalid @enderror" placeholder="0" min="0" step="0.01" inputmode="decimal">
                                 </div>
                                 @error('selling_price') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
-                                <small class="text-muted">What customers pay</small>
+                                <small class="text-muted">{{ __('What customers pay') }}</small>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label">Market price <span class="text-muted small">(optional)</span></label>
+                                <label class="form-label">{{ __('Market price') }} <span class="text-muted small">({{ __('optional') }})</span></label>
                                 <div class="input-group">
                                     <span class="input-group-text">TZS</span>
                                     <input type="number" wire:model="market_price" class="form-control @error('market_price') is-invalid @enderror" placeholder="0" min="0" step="0.01" inputmode="decimal">
                                 </div>
                                 @error('market_price') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
-                                <small class="text-muted">Typical price elsewhere</small>
+                                <small class="text-muted">{{ __('Typical price elsewhere') }}</small>
                             </div>
                         </div>
 
                         <div class="d-flex flex-wrap align-items-center gap-3 rounded-3 p-3 mt-3"
                              :class="margin === null ? 'bg-body-tertiary' : (profit < 0 ? 'bg-danger-subtle' : (margin < 15 ? 'bg-warning-subtle' : 'bg-success-subtle'))">
                             <div>
-                                <div class="small text-muted">Profit per unit</div>
+                                <div class="small text-muted">{{ __('Profit per unit') }}</div>
                                 <div class="fw-bold" x-text="money(profit)"></div>
                             </div>
                             <div>
-                                <div class="small text-muted">Margin</div>
+                                <div class="small text-muted">{{ __('Margin') }}</div>
                                 <div class="fw-bold" x-text="margin === null ? '-' : margin.toFixed(1) + '%'"></div>
                             </div>
-                            <small class="ms-md-auto" x-show="profit < 0" x-cloak><i class="ti ti-alert-triangle me-1"></i>Selling price is below cost.</small>
-                            <small class="ms-md-auto text-muted" x-show="margin === null" x-cloak>Enter prices to see your margin.</small>
+                            <small class="ms-md-auto" x-show="profit < 0" x-cloak><i class="ti ti-alert-triangle me-1"></i>{{ __('Selling price is below cost.') }}</small>
+                            <small class="ms-md-auto text-muted" x-show="margin === null" x-cloak>{{ __('Enter prices to see your margin.') }}</small>
                         </div>
                     </div>
                 </div>
@@ -236,24 +236,24 @@
                 {{-- Commission & options --}}
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-body">
-                        <div class="section-title mb-3">4 · Staff commission & options</div>
+                        <div class="section-title mb-3">{{ __('4 · Staff commission & options') }}</div>
                         <div class="row g-3 mb-3">
                             <div class="col-md-6">
-                                <label class="form-label">Commission per sale <span class="text-muted small">(optional)</span></label>
+                                <label class="form-label">{{ __('Commission per sale') }} <span class="text-muted small">({{ __('optional') }})</span></label>
                                 <input type="number" wire:model.live.debounce.400ms="commission" class="form-control @error('commission') is-invalid @enderror" placeholder="0" min="0" step="0.01" inputmode="decimal">
                                 @error('commission') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Commission type</label>
-                                <div class="btn-group w-100" role="group" aria-label="Commission type">
+                                <label class="form-label">{{ __('Commission type') }}</label>
+                                <div class="btn-group w-100" role="group" aria-label="{{ __('Commission type') }}">
                                     <input type="radio" class="btn-check" id="commissionFixed" wire:model="commission_type" value="fixed" @disabled(!$commission)>
-                                    <label class="btn btn-outline-secondary" for="commissionFixed">Fixed (TZS)</label>
+                                    <label class="btn btn-outline-secondary" for="commissionFixed">{{ __('Fixed (TZS)') }}</label>
                                     <input type="radio" class="btn-check" id="commissionPercentage" wire:model="commission_type" value="percentage" @disabled(!$commission)>
-                                    <label class="btn btn-outline-secondary" for="commissionPercentage">Percentage (%)</label>
+                                    <label class="btn btn-outline-secondary" for="commissionPercentage">{{ __('Percentage (%)') }}</label>
                                 </div>
                                 @error('commission_type') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
                                 @if(!$commission)
-                                    <small class="text-muted">Enter a commission amount first</small>
+                                    <small class="text-muted">{{ __('Enter a commission amount first') }}</small>
                                 @endif
                             </div>
                         </div>
@@ -264,8 +264,8 @@
                                     <input class="form-check-input" type="checkbox" role="switch" id="optStock"
                                            x-bind:checked="$wire.product_stock === 'yes'" x-on:change="$wire.product_stock = $event.target.checked ? 'yes' : 'no'">
                                     <label class="form-check-label fw-medium" for="optStock">
-                                        Track stock
-                                        <small class="d-block text-muted fw-normal">Deduct stock on each sale and warn when it runs low.</small>
+                                        {{ __('Track stock') }}
+                                        <small class="d-block text-muted fw-normal">{{ __('Deduct stock on each sale and warn when it runs low.') }}</small>
                                     </label>
                                 </div>
                             @endif
@@ -273,23 +273,23 @@
                                 <input class="form-check-input" type="checkbox" role="switch" id="optPlate"
                                        x-bind:checked="$wire.require_plate_number === 'yes'" x-on:change="$wire.require_plate_number = $event.target.checked ? 'yes' : 'no'">
                                 <label class="form-check-label fw-medium" for="optPlate">
-                                    Ask for plate number at checkout
-                                    <small class="d-block text-muted fw-normal">For vehicle services, so each sale is linked to a car. On by default for car wash businesses.</small>
+                                    {{ __('Ask for plate number at checkout') }}
+                                    <small class="d-block text-muted fw-normal">{{ __('For vehicle services, so each sale is linked to a car. On by default for car wash businesses.') }}</small>
                                 </label>
                             </div>
                             <div class="option-row form-check form-switch p-3 ps-5 m-0">
                                 <input class="form-check-input" type="checkbox" role="switch" id="optActive"
                                        x-bind:checked="$wire.status === 'active'" x-on:change="$wire.status = $event.target.checked ? 'active' : 'inactive'">
                                 <label class="form-check-label fw-medium" for="optActive">
-                                    Active
-                                    <small class="d-block text-muted fw-normal">Inactive items are hidden from the POS.</small>
+                                    {{ __('Active') }}
+                                    <small class="d-block text-muted fw-normal">{{ __('Inactive items are hidden from the POS.') }}</small>
                                 </label>
                             </div>
                             <div class="option-row form-check form-switch p-3 ps-5 m-0">
                                 <input class="form-check-input" type="checkbox" role="switch" id="optPublish" wire:model="is_published">
                                 <label class="form-check-label fw-medium" for="optPublish">
-                                    <i class="ti ti-world me-1 text-info"></i>Publish to public marketplace
-                                    <small class="d-block text-muted fw-normal">Visible to everyone on the public site (needs a photo and active status).</small>
+                                    <i class="ti ti-world me-1 text-info"></i>{{ __('Publish to public marketplace') }}
+                                    <small class="d-block text-muted fw-normal">{{ __('Visible to everyone on the public site (needs a photo and active status).') }}</small>
                                 </label>
                             </div>
                         </div>
@@ -303,7 +303,7 @@
                     {{-- Image --}}
                     <div class="card border-0 shadow-sm mb-4">
                         <div class="card-body">
-                            <div class="section-title mb-3">Photo <span class="text-muted text-lowercase fw-normal">(optional)</span></div>
+                            <div class="section-title mb-3">{{ __('Photo') }} <span class="text-muted text-lowercase fw-normal">({{ __('optional') }})</span></div>
                             <label class="image-drop d-flex flex-column align-items-center justify-content-center text-center p-3 m-0 w-100"
                                    x-data="{ dragging: false }" :class="{ 'dragging': dragging }"
                                    x-on:dragover.prevent="dragging = true" x-on:dragleave.prevent="dragging = false"
@@ -311,16 +311,16 @@
                                 <input type="file" x-ref="imageInput" wire:model="image" class="visually-hidden" accept="image/*">
                                 @if($image)
                                     <img src="{{ $image->temporaryUrl() }}" alt="" class="rounded-3 mb-2" style="max-height: 180px; max-width: 100%; object-fit: cover;">
-                                    <small class="text-muted">Click or drop to replace</small>
+                                    <small class="text-muted">{{ __('Click or drop to replace') }}</small>
                                 @elseif($existingImage)
                                     <img src="{{ Storage::url($existingImage) }}" alt="" class="rounded-3 mb-2" style="max-height: 180px; max-width: 100%; object-fit: cover;">
-                                    <small class="text-muted">Click or drop to replace</small>
+                                    <small class="text-muted">{{ __('Click or drop to replace') }}</small>
                                 @else
                                     <i class="ti ti-photo-plus fs-1 text-muted mb-2"></i>
-                                    <span class="fw-medium">Drop a photo here or click to choose</span>
-                                    <small class="text-muted">Square works best · max 2MB</small>
+                                    <span class="fw-medium">{{ __('Drop a photo here or click to choose') }}</span>
+                                    <small class="text-muted">{{ __('Square works best · max 2MB') }}</small>
                                 @endif
-                                <span wire:loading wire:target="image" class="small text-primary mt-2"><span class="spinner-border spinner-border-sm me-1"></span> Uploading...</span>
+                                <span wire:loading wire:target="image" class="small text-primary mt-2"><span class="spinner-border spinner-border-sm me-1"></span> {{ __('Uploading...') }}</span>
                             </label>
                             @error('image') <div class="text-danger small mt-2">{{ $message }}</div> @enderror
                         </div>
@@ -329,34 +329,34 @@
                     {{-- Summary & actions --}}
                     <div class="card border-0 shadow-sm">
                         <div class="card-body">
-                            <div class="section-title mb-2">Summary</div>
+                            <div class="section-title mb-2">{{ __('Summary') }}</div>
                             <div class="d-flex justify-content-between small mb-1">
-                                <span class="text-muted">Type</span>
-                                <span class="fw-medium">{{ $type === 'Service' ? 'Service' : 'Product' }}</span>
+                                <span class="text-muted">{{ __('Type') }}</span>
+                                <span class="fw-medium">{{ $type === 'Service' ? __('Service') : __('Product') }}</span>
                             </div>
                             <div class="d-flex justify-content-between small mb-1">
-                                <span class="text-muted">Selling price</span>
+                                <span class="text-muted">{{ __('Selling price') }}</span>
                                 <span class="fw-semibold" x-text="money(sell)"></span>
                             </div>
                             <div class="d-flex justify-content-between small mb-3">
-                                <span class="text-muted">Margin</span>
+                                <span class="text-muted">{{ __('Margin') }}</span>
                                 <span class="fw-semibold" :class="profit < 0 ? 'text-danger' : ''" x-text="margin === null ? '-' : margin.toFixed(1) + '%'"></span>
                             </div>
                             <div class="d-grid gap-2">
                                 <button type="submit" class="btn btn-primary btn-lg" wire:loading.attr="disabled" wire:target="save,image">
                                     <span wire:loading.remove wire:target="save">
-                                        <i class="ti ti-check me-1"></i> {{ $editMode ? 'Save changes' : 'Save item' }}
+                                        <i class="ti ti-check me-1"></i> {{ $editMode ? __('Save changes') : __('Save item') }}
                                     </span>
                                     <span wire:loading wire:target="save">
-                                        <span class="spinner-border spinner-border-sm me-1"></span> Saving...
+                                        <span class="spinner-border spinner-border-sm me-1"></span> {{ __('Saving...') }}
                                     </span>
                                 </button>
                                 @unless($editMode)
                                     <button type="button" wire:click="save(true)" class="btn btn-outline-primary" wire:loading.attr="disabled" wire:target="save,image">
-                                        <i class="ti ti-plus me-1"></i> Save & add another
+                                        <i class="ti ti-plus me-1"></i> {{ __('Save & add another') }}
                                     </button>
                                 @endunless
-                                <a href="{{ route('owner.list-items') }}" class="btn btn-link text-muted text-decoration-none">Cancel</a>
+                                <a href="{{ route('owner.list-items') }}" class="btn btn-link text-muted text-decoration-none">{{ __('Cancel') }}</a>
                             </div>
                         </div>
                     </div>
@@ -372,7 +372,7 @@
             <div class="modal-content border-0 shadow bg-dark">
                 <div class="modal-header border-bottom bg-dark text-white">
                     <h5 class="modal-title">
-                        <i class="ti ti-scan me-2"></i> Scan Barcode
+                        <i class="ti ti-scan me-2"></i> {{ __('Scan Barcode') }}
                     </h5>
                     <button type="button" wire:click="closeScannerModal" class="btn-close btn-close-white"></button>
                 </div>
@@ -389,7 +389,7 @@
                         {{-- Loading indicator --}}
                         <div id="item-scanner-loading" class="position-absolute top-50 start-50 translate-middle text-center text-white">
                             <div class="spinner-border text-primary mb-2" role="status"></div>
-                            <div>Starting camera...</div>
+                            <div>{{ __('Starting camera...') }}</div>
                         </div>
 
                         {{-- Status Messages --}}
@@ -399,24 +399,24 @@
                     {{-- Instructions --}}
                     <div class="text-center text-white mt-3">
                         <i class="ti ti-info-circle me-1"></i>
-                        <small>Position the barcode within the frame</small>
+                        <small>{{ __('Position the barcode within the frame') }}</small>
                     </div>
 
                     {{-- Manual Entry Option --}}
                     <div class="mt-3 pt-3 border-top border-secondary">
-                        <label class="form-label small text-white-50">Or enter manually:</label>
+                        <label class="form-label small text-white-50">{{ __('Or enter manually') }}:</label>
                         <div class="input-group">
                             <input type="text" id="item-manual-barcode-input" class="form-control"
-                                   placeholder="Enter barcode manually">
+                                   placeholder="{{ __('Enter barcode manually') }}">
                             <button type="button" class="btn btn-primary" onclick="window.submitItemManualBarcode()">
-                                <i class="ti ti-check me-1"></i> Use
+                                <i class="ti ti-check me-1"></i> {{ __('Use') }}
                             </button>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer border-top border-secondary bg-dark">
                     <button type="button" wire:click="closeScannerModal" class="btn btn-light w-100">
-                        <i class="ti ti-x me-1"></i> Close Scanner
+                        <i class="ti ti-x me-1"></i> {{ __('Close Scanner') }}
                     </button>
                 </div>
             </div>

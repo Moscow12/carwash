@@ -169,7 +169,7 @@ class Guests extends Component
         try {
             // Check if hotel is selected
             if (!$this->selectedHotel) {
-                session()->flash('error', 'Please select a hotel first.');
+                session()->flash('error', __('Please select a hotel first.'));
                 return;
             }
 
@@ -206,10 +206,10 @@ class Guests extends Component
             if ($this->editMode) {
                 $guest = Guest::findOrFail($this->guestId);
                 $guest->update($data);
-                session()->flash('message', 'Guest updated successfully.');
+                session()->flash('message', __('Guest updated successfully.'));
             } else {
                 Guest::create($data);
-                session()->flash('message', 'Guest created successfully.');
+                session()->flash('message', __('Guest created successfully.'));
             }
 
             $this->closeModal();
@@ -220,7 +220,7 @@ class Guests extends Component
             \Illuminate\Support\Facades\Log::error('Guest save error: ' . $e->getMessage(), [
                 'trace' => $e->getTraceAsString()
             ]);
-            session()->flash('error', 'Operation failed: ' . $e->getMessage());
+            session()->flash('error', __('Operation failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -228,7 +228,7 @@ class Guests extends Component
     {
         $guest = Guest::findOrFail($id);
         $guest->update(['blacklisted' => !$guest->blacklisted]);
-        session()->flash('message', 'Guest blacklist status updated.');
+        session()->flash('message', __('Guest blacklist status updated.'));
     }
 
     public function openModalReservation($guestId)
@@ -278,12 +278,12 @@ class Guests extends Component
 
             // Check if guest and hotel are selected
             if (!$this->selectedGuestForReservation) {
-                session()->flash('error', 'Guest not selected.');
+                session()->flash('error', __('Guest not selected.'));
                 return;
             }
 
             if (!$this->selectedHotel) {
-                session()->flash('error', 'Hotel not selected.');
+                session()->flash('error', __('Hotel not selected.'));
                 return;
             }
 
@@ -293,7 +293,7 @@ class Guests extends Component
                 ->first();
 
             if (!$defaultBranch) {
-                session()->flash('error', 'No active branch found for this hotel. Please create a branch first.');
+                session()->flash('error', __('No active branch found for this hotel. Please create a branch first.'));
                 return;
             }
 
@@ -337,7 +337,7 @@ class Guests extends Component
             ];
 
             Reservation::create($data);
-            session()->flash('message', 'Reservation created successfully.');
+            session()->flash('message', __('Reservation created successfully.'));
             $this->closeReservationModal();
         } catch (\Illuminate\Validation\ValidationException $e) {
             // Let Livewire handle validation errors
@@ -351,7 +351,7 @@ class Guests extends Component
                     'room_type_id' => $this->room_type_id,
                 ]
             ]);
-            session()->flash('error', 'Failed to create reservation: ' . $e->getMessage());
+            session()->flash('error', __('Failed to create reservation: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -403,7 +403,7 @@ class Guests extends Component
 
             $guests = $query->latest()->paginate(15);
         } catch (\Exception $e) {
-            session()->flash('error', 'Unable to load guest data. Please contact support if this issue persists.');
+            session()->flash('error', __('Unable to load guest data. Please contact support if this issue persists.'));
             $guests = Guest::where('business_id', $this->selectedHotel)->paginate(15);
         }
 

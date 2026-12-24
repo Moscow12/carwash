@@ -1,6 +1,6 @@
 <div>
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3 class="mb-0">Welcome, {{ Auth::user()->name }}</h3>
+        <h3 class="mb-0">{{ __('Welcome,') }} {{ Auth::user()->name }}</h3>
     </div>
 
     <!-- Stats Cards -->
@@ -15,7 +15,7 @@
                             </div>
                         </div>
                         <div class="flex-grow-1 ms-3">
-                            <h6 class="text-muted mb-1">Total Bookings</h6>
+                            <h6 class="text-muted mb-1">{{ __('Total Bookings') }}</h6>
                             <h3 class="mb-0">{{ $totalBookings }}</h3>
                         </div>
                     </div>
@@ -32,7 +32,7 @@
                             </div>
                         </div>
                         <div class="flex-grow-1 ms-3">
-                            <h6 class="text-muted mb-1">Pending</h6>
+                            <h6 class="text-muted mb-1">{{ __('Pending') }}</h6>
                             <h3 class="mb-0">{{ $pendingBookings }}</h3>
                         </div>
                     </div>
@@ -49,7 +49,7 @@
                             </div>
                         </div>
                         <div class="flex-grow-1 ms-3">
-                            <h6 class="text-muted mb-1">Completed</h6>
+                            <h6 class="text-muted mb-1">{{ __('Completed') }}</h6>
                             <h3 class="mb-0">{{ $completedBookings }}</h3>
                         </div>
                     </div>
@@ -64,8 +64,8 @@
             <a href="{{ route('customer.businesses') }}" class="card border-0 shadow-sm text-decoration-none">
                 <div class="card-body text-center py-4">
                     <i class="ti ti-car-garage fs-1 text-primary mb-3"></i>
-                    <h5>Browse Carwashes</h5>
-                    <p class="text-muted mb-0">Find and book services at nearby carwashes</p>
+                    <h5>{{ __('Browse Carwashes') }}</h5>
+                    <p class="text-muted mb-0">{{ __('Find and book services at nearby carwashes') }}</p>
                 </div>
             </a>
         </div>
@@ -73,8 +73,8 @@
             <a href="{{ route('customer.bookings') }}" class="card border-0 shadow-sm text-decoration-none">
                 <div class="card-body text-center py-4">
                     <i class="ti ti-calendar-event fs-1 text-success mb-3"></i>
-                    <h5>My Bookings</h5>
-                    <p class="text-muted mb-0">View and manage your bookings</p>
+                    <h5>{{ __('My Bookings') }}</h5>
+                    <p class="text-muted mb-0">{{ __('View and manage your bookings') }}</p>
                 </div>
             </a>
         </div>
@@ -83,17 +83,17 @@
     <!-- Recent Bookings -->
     <div class="card border-0 shadow-sm">
         <div class="card-header bg-transparent">
-            <h5 class="mb-0">Recent Bookings</h5>
+            <h5 class="mb-0">{{ __('Recent Bookings') }}</h5>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-hover mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th>Business</th>
-                            <th>Service</th>
-                            <th>Date</th>
-                            <th>Status</th>
+                            <th>{{ __('Business') }}</th>
+                            <th>{{ __('Service') }}</th>
+                            <th>{{ __('Date') }}</th>
+                            <th>{{ __('Status') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -101,16 +101,16 @@
                         <tr>
                             <td>{{ $booking->business->name ?? '-' }}</td>
                             <td>{{ $booking->item->name ?? '-' }}</td>
-                            <td>{{ $booking->booking_date->format('M d, Y H:i') }}</td>
+                            <td>{{ $booking->booking_date->translatedFormat('M d, Y H:i') }}</td>
                             <td>
                                 <span class="badge bg-{{ $booking->status === 'completed' ? 'success' : ($booking->status === 'pending' ? 'warning' : ($booking->status === 'confirmed' ? 'info' : 'danger')) }}">
-                                    {{ ucfirst($booking->status) }}
+                                    {{ __(ucfirst($booking->status)) }}
                                 </span>
                             </td>
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="4" class="text-center py-4">No bookings yet. <a href="{{ route('customer.businesses') }}">Browse carwashes</a> to make your first booking!</td>
+                            <td colspan="4" class="text-center py-4">{{ __('No bookings yet.') }} <a href="{{ route('customer.businesses') }}">{{ __('Browse carwashes') }}</a> {{ __('to make your first booking!') }}</td>
                         </tr>
                         @endforelse
                     </tbody>

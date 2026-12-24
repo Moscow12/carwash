@@ -25,7 +25,7 @@
                     <i class="fas fa-image text-muted" style="font-size: 3rem; opacity: .5;"></i>
                 </div>
             @endif
-            <span class="badge bg-{{ $badge }} position-absolute top-0 end-0 m-2">{{ $card['type_label'] }}</span>
+            <span class="badge bg-{{ $badge }} position-absolute top-0 end-0 m-2">{{ __($card['type_label']) }}</span>
         </div>
     </a>
 
@@ -45,10 +45,10 @@
         @endif
 
         <div class="mt-auto d-flex justify-content-between align-items-center">
-            <span class="fs-5 fw-bold text-info">{{ $card['price_label'] ?? 'Enquire' }}</span>
+            <span class="fs-5 fw-bold text-info">{{ $card['price_label'] ?? __('Enquire') }}</span>
             @if($card['shop_url'])
                 <a href="{{ $card['shop_url'] }}" class="btn btn-sm btn-outline-bims">
-                    View <i class="fas fa-arrow-right ms-1"></i>
+                    {{ __('View') }} <i class="fas fa-arrow-right ms-1"></i>
                 </a>
             @endif
         </div>

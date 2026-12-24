@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="auto" class="collapsed">
+<html lang="{{ app()->getLocale() }}" data-bs-theme="auto" class="collapsed">
   @include('components.layouts.partials.header')
   <body>
     <!-- Vertical Sidebar -->
@@ -16,10 +16,10 @@
 
             <a class='d-flex align-items-center gap-2' href="{{ route('admin.dashboard') }}">
               <img src="{{ asset('images/brand/logo/logo-icon.svg') }}" alt="" />
-              <span class="fw-bold fs-4  site-logo-text">HRP</span>
+              <span class="fw-bold fs-4  site-logo-text">{{ __('HRP') }}</span>
             </a>
 
-          <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ __('Close') }}"></button>
         </div>
         <div class="offcanvas-body p-0">
           @include('components.layouts.partials.navbar-vertical')

@@ -2,17 +2,17 @@
     <div class="row mb-4">
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
-                <h4 class="mb-0"><i class="ti ti-chart-bar me-2"></i>Bar Reports</h4>
+                <h4 class="mb-0"><i class="ti ti-chart-bar me-2"></i>{{ __('Bar Reports') }}</h4>
                 <div class="d-flex gap-2">
                     <select wire:model.live="selectedBusiness" class="form-select form-select-sm" style="width: auto;">
-                        <option value="">Select Business</option>
+                        <option value="">{{ __('Select Business') }}</option>
                         @foreach($businesses as $business)
                             <option value="{{ $business->id }}">{{ $business->name }}</option>
                         @endforeach
                     </select>
                     @if($outlets->count() > 0)
                         <select wire:model.live="selectedOutlet" class="form-select form-select-sm" style="width: auto;">
-                            <option value="">Select Outlet</option>
+                            <option value="">{{ __('Select Outlet') }}</option>
                             @foreach($outlets as $outlet)
                                 <option value="{{ $outlet->id }}">{{ $outlet->name }}</option>
                             @endforeach
@@ -31,10 +31,10 @@
                         <div class="row g-2">
                             <div class="col-md-3">
                                 <select wire:model.live="reportType" class="form-select">
-                                    <option value="daily">Daily</option>
-                                    <option value="weekly">Weekly</option>
-                                    <option value="monthly">Monthly</option>
-                                    <option value="custom">Custom Range</option>
+                                    <option value="daily">{{ __('Daily') }}</option>
+                                    <option value="weekly">{{ __('Weekly') }}</option>
+                                    <option value="monthly">{{ __('Monthly') }}</option>
+                                    <option value="custom">{{ __('Custom Range') }}</option>
                                 </select>
                             </div>
                             @if($reportType === 'custom')
@@ -55,7 +55,7 @@
             <div class="col-md-3">
                 <div class="card bg-primary text-white">
                     <div class="card-body">
-                        <h6 class="mb-1">Total Orders</h6>
+                        <h6 class="mb-1">{{ __('Total Orders') }}</h6>
                         <h3 class="mb-0">{{ $salesData['total_orders'] ?? 0 }}</h3>
                     </div>
                 </div>
@@ -63,7 +63,7 @@
             <div class="col-md-3">
                 <div class="card bg-success text-white">
                     <div class="card-body">
-                        <h6 class="mb-1">Total Revenue</h6>
+                        <h6 class="mb-1">{{ __('Total Revenue') }}</h6>
                         <h3 class="mb-0">TSh {{ number_format($salesData['total_revenue'] ?? 0, 0) }}</h3>
                     </div>
                 </div>
@@ -71,7 +71,7 @@
             <div class="col-md-3">
                 <div class="card bg-info text-white">
                     <div class="card-body">
-                        <h6 class="mb-1">Avg Order Value</h6>
+                        <h6 class="mb-1">{{ __('Avg Order Value') }}</h6>
                         <h3 class="mb-0">TSh {{ number_format($salesData['avg_order_value'] ?? 0, 0) }}</h3>
                     </div>
                 </div>
@@ -79,7 +79,7 @@
             <div class="col-md-3">
                 <div class="card bg-warning text-white">
                     <div class="card-body">
-                        <h6 class="mb-1">Completed Orders</h6>
+                        <h6 class="mb-1">{{ __('Completed Orders') }}</h6>
                         <h3 class="mb-0">{{ $salesData['completed_orders'] ?? 0 }}</h3>
                     </div>
                 </div>
@@ -91,16 +91,16 @@
                 <div class="col-12">
                     <div class="card">
                         <div class="card-header">
-                            <h5 class="mb-0">Hourly Sales</h5>
+                            <h5 class="mb-0">{{ __('Hourly Sales') }}</h5>
                         </div>
                         <div class="card-body">
                             <div class="table-responsive">
                                 <table class="table table-sm">
                                     <thead>
                                         <tr>
-                                            <th>Hour</th>
-                                            <th>Orders</th>
-                                            <th>Revenue</th>
+                                            <th>{{ __('Hour') }}</th>
+                                            <th>{{ __('Orders') }}</th>
+                                            <th>{{ __('Revenue') }}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -124,7 +124,7 @@
             <div class="col-md-6">
                 <div class="card">
                     <div class="card-header">
-                        <h5 class="mb-0">Category Performance</h5>
+                        <h5 class="mb-0">{{ __('Category Performance') }}</h5>
                     </div>
                     <div class="card-body">
                         @if($categoryData->count() > 0)
@@ -132,9 +132,9 @@
                                 <table class="table table-sm">
                                     <thead>
                                         <tr>
-                                            <th>Category</th>
-                                            <th>Quantity</th>
-                                            <th>Revenue</th>
+                                            <th>{{ __('Category') }}</th>
+                                            <th>{{ __('Quantity') }}</th>
+                                            <th>{{ __('Revenue') }}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -149,7 +149,7 @@
                                 </table>
                             </div>
                         @else
-                            <p class="text-muted mb-0">No data available</p>
+                            <p class="text-muted mb-0">{{ __('No data available') }}</p>
                         @endif
                     </div>
                 </div>
@@ -158,7 +158,7 @@
             <div class="col-md-6">
                 <div class="card">
                     <div class="card-header">
-                        <h5 class="mb-0">Payment Methods</h5>
+                        <h5 class="mb-0">{{ __('Payment Methods') }}</h5>
                     </div>
                     <div class="card-body">
                         @if($paymentMethods->count() > 0)
@@ -166,9 +166,9 @@
                                 <table class="table table-sm">
                                     <thead>
                                         <tr>
-                                            <th>Method</th>
-                                            <th>Count</th>
-                                            <th>Total</th>
+                                            <th>{{ __('Method') }}</th>
+                                            <th>{{ __('Count') }}</th>
+                                            <th>{{ __('Total') }}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -183,7 +183,7 @@
                                 </table>
                             </div>
                         @else
-                            <p class="text-muted mb-0">No payment data available</p>
+                            <p class="text-muted mb-0">{{ __('No payment data available') }}</p>
                         @endif
                     </div>
                 </div>
@@ -194,7 +194,7 @@
             <div class="col-12">
                 <div class="card">
                     <div class="card-header">
-                        <h5 class="mb-0">Top 10 Selling Items</h5>
+                        <h5 class="mb-0">{{ __('Top 10 Selling Items') }}</h5>
                     </div>
                     <div class="card-body">
                         @if($topItems->count() > 0)
@@ -203,16 +203,16 @@
                                     <thead>
                                         <tr>
                                             <th>#</th>
-                                            <th>Item</th>
-                                            <th>Quantity Sold</th>
-                                            <th>Total Sales</th>
+                                            <th>{{ __('Item') }}</th>
+                                            <th>{{ __('Quantity Sold') }}</th>
+                                            <th>{{ __('Total Sales') }}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         @foreach($topItems as $index => $item)
                                             <tr>
                                                 <td>{{ $index + 1 }}</td>
-                                                <td><strong>{{ $item->menuItem?->name ?? 'Unknown Item' }}</strong></td>
+                                                <td><strong>{{ $item->menuItem?->name ?? __('Unknown Item') }}</strong></td>
                                                 <td>{{ $item->total_qty }}</td>
                                                 <td>TSh {{ number_format($item->total_sales, 0) }}</td>
                                             </tr>
@@ -221,7 +221,7 @@
                                 </table>
                             </div>
                         @else
-                            <p class="text-muted mb-0">No sales data available</p>
+                            <p class="text-muted mb-0">{{ __('No sales data available') }}</p>
                         @endif
                     </div>
                 </div>
@@ -232,7 +232,7 @@
             <div class="col-12">
                 <div class="alert alert-info">
                     <i class="ti ti-info-circle me-2"></i>
-                    Please select a business and outlet to view reports.
+                    {{ __('Please select a business and outlet to view reports.') }}
                 </div>
             </div>
         </div>

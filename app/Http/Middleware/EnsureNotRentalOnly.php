@@ -15,7 +15,7 @@ class EnsureNotRentalOnly
     public function handle(Request $request, Closure $next): Response
     {
         if ($request->user()?->isRentalOnly()) {
-            session()->flash('error', 'This section is not available for rental businesses.');
+            session()->flash('error', __('This section is not available for rental businesses.'));
 
             return redirect()->route('owner.dashboard');
         }

@@ -429,7 +429,7 @@ class Setup extends Component
     public function saveSettings()
     {
         if (!$this->selectedBusiness) {
-            session()->flash('error', 'Please select a business first.');
+            session()->flash('error', __('Please select a business first.'));
             return;
         }
 
@@ -443,9 +443,9 @@ class Setup extends Component
             'thousand_separator' => ['present', 'nullable', Rule::in(array_keys(CarwashSetting::THOUSAND_SEPARATORS))],
             'decimal_separator' => ['required', Rule::in(array_keys(CarwashSetting::DECIMAL_SEPARATORS)), 'different:thousand_separator'],
         ], [
-            'currency.in' => 'Choose a currency from the list.',
-            'currency_symbol.in' => 'Choose a symbol that matches the selected currency.',
-            'decimal_separator.different' => 'The decimal separator must be different from the thousand separator.',
+            'currency.in' => __('Choose a currency from the list.'),
+            'currency_symbol.in' => __('Choose a symbol that matches the selected currency.'),
+            'decimal_separator.different' => __('The decimal separator must be different from the thousand separator.'),
         ]);
 
         $this->validate([
@@ -454,10 +454,10 @@ class Setup extends Component
             'timezone' => ['required', Rule::in(CarwashSetting::timezoneIds())],
             'language' => ['required', Rule::in(array_keys(CarwashSetting::LANGUAGES))],
         ], [
-            'date_format.in' => 'Choose a date format from the list.',
-            'time_format.in' => 'Choose a time format from the list.',
-            'timezone.in' => 'Choose a timezone from the list.',
-            'language.in' => 'Choose a language from the list.',
+            'date_format.in' => __('Choose a date format from the list.'),
+            'time_format.in' => __('Choose a time format from the list.'),
+            'timezone.in' => __('Choose a timezone from the list.'),
+            'language.in' => __('Choose a language from the list.'),
         ]);
 
         $this->validateSmsSettings();
@@ -597,9 +597,9 @@ class Setup extends Component
             $this->sms_api_key = '';
             $this->savedSmsProvider = $smsApiKey ? (string) $this->sms_provider : '';
 
-            session()->flash('message', 'Settings saved successfully!');
+            session()->flash('message', __('Settings saved successfully!'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Error saving settings: ' . $e->getMessage());
+            session()->flash('error', __('Error saving settings: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -620,10 +620,10 @@ class Setup extends Component
                 'sms_sale_template' => ['nullable', 'string', 'max:480', new KnownPlaceholders(SaleSmsNotifier::SALE_PLACEHOLDERS)],
                 'sms_payment_template' => ['nullable', 'string', 'max:480', new KnownPlaceholders(SaleSmsNotifier::PAYMENT_PLACEHOLDERS)],
             ], [
-                'sms_provider.required' => 'Choose an SMS provider.',
-                'sms_provider.in' => 'Choose an SMS provider from the list.',
-                'sms_sender_id.required' => 'Enter the sender ID approved by your SMS provider.',
-                'sms_api_key.required' => 'Enter the API key for this SMS provider.',
+                'sms_provider.required' => __('Choose an SMS provider.'),
+                'sms_provider.in' => __('Choose an SMS provider from the list.'),
+                'sms_sender_id.required' => __('Enter the sender ID approved by your SMS provider.'),
+                'sms_api_key.required' => __('Enter the API key for this SMS provider.'),
             ]);
         } catch (ValidationException $e) {
             // The page saves every tab at once, so show the one with the problem
@@ -643,7 +643,7 @@ class Setup extends Component
 
         $this->validate(
             ['test_sms_phone' => ['required', 'string', 'max:20']],
-            ['test_sms_phone.required' => 'Enter a phone number to send the test to.'],
+            ['test_sms_phone.required' => __('Enter a phone number to send the test to.')],
         );
 
         try {
@@ -651,7 +651,7 @@ class Setup extends Component
             SmsManager::forSettings(CarwashSetting::getForBusiness($this->selectedBusiness))
                 ->send($this->test_sms_phone, 'Test SMS from '.config('app.name').' at '.now()->format('H:i:s'));
 
-            session()->flash('message', 'Test SMS sent to '.$this->test_sms_phone.'.');
+            session()->flash('message', __('Test SMS sent to :test_sms_phone.', ['test_sms_phone' => $this->test_sms_phone]));
         } catch (SmsException $e) {
             $this->addError('test_sms_phone', $e->getMessage());
         }
@@ -669,7 +669,7 @@ class Setup extends Component
             }
         }
 
-        session()->flash('message', 'Settings reset to defaults. Click Save to apply.');
+        session()->flash('message', __('Settings reset to defaults. Click Save to apply.'));
     }
 
     /** Payment methods of the selected business only, so another business's id finds nothing. */
@@ -720,7 +720,7 @@ class Setup extends Component
         ]);
 
         if (!$this->selectedBusiness) {
-            session()->flash('error', 'Please select a business first.');
+            session()->flash('error', __('Please select a business first.'));
             return;
         }
 
@@ -736,7 +736,7 @@ class Setup extends Component
                         'description' => $this->paymentMethodDescription ?: null,
                         'status' => $this->paymentMethodStatus,
                     ]);
-                    session()->flash('message', 'Payment method updated successfully.');
+                    session()->flash('message', __('Payment method updated successfully.'));
                 }
             } else {
                 // Create new
@@ -746,13 +746,13 @@ class Setup extends Component
                     'status' => $this->paymentMethodStatus,
                     'business_id' => $this->selectedBusiness,
                 ]);
-                session()->flash('message', 'Payment method added successfully.');
+                session()->flash('message', __('Payment method added successfully.'));
             }
 
             $this->closePaymentMethodModal();
             $this->loadPaymentMethods();
         } catch (\Exception $e) {
-            session()->flash('error', 'Error saving payment method: ' . $e->getMessage());
+            session()->flash('error', __('Error saving payment method: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -764,7 +764,7 @@ class Setup extends Component
                 'status' => $method->status === 'active' ? 'inactive' : 'active',
             ]);
             $this->loadPaymentMethods();
-            session()->flash('message', 'Payment method status updated.');
+            session()->flash('message', __('Payment method status updated.'));
         }
     }
 
@@ -777,10 +777,10 @@ class Setup extends Component
             if ($method) {
                 $method->delete();
                 $this->loadPaymentMethods();
-                session()->flash('message', 'Payment method deleted successfully.');
+                session()->flash('message', __('Payment method deleted successfully.'));
             }
         } catch (\Exception $e) {
-            session()->flash('error', 'Cannot delete payment method. It may be in use.');
+            session()->flash('error', __('Cannot delete payment method. It may be in use.'));
         }
     }
 

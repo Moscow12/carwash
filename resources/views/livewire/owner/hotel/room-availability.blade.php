@@ -2,11 +2,11 @@
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h4 class="mb-1">Room Availability Calendar</h4>
-            <p class="text-muted mb-0">View and manage room availability by date</p>
+            <h4 class="mb-1">{{ __('Room Availability Calendar') }}</h4>
+            <p class="text-muted mb-0">{{ __('View and manage room availability by date') }}</p>
         </div>
         <button wire:click="openBulkUpdateModal" class="btn btn-primary">
-            <i class="ti ti-calendar-plus me-1"></i> Bulk Update
+            <i class="ti ti-calendar-plus me-1"></i> {{ __('Bulk Update') }}
         </button>
     </div>
 
@@ -29,7 +29,7 @@
     @if($hotels->count() > 1)
         <div class="card shadow-sm mb-4">
             <div class="card-body">
-                <label class="form-label">Select Hotel</label>
+                <label class="form-label">{{ __('Select Hotel') }}</label>
                 <select wire:model.live="selectedHotel" class="form-select">
                     @foreach($hotels as $hotel)
                         <option value="{{ $hotel->id }}">{{ $hotel->name }}</option>
@@ -50,7 +50,7 @@
                                 <i class="ti ti-building"></i>
                             </div>
                             <div>
-                                <h6 class="text-muted mb-1">Total Rooms</h6>
+                                <h6 class="text-muted mb-1">{{ __('Total Rooms') }}</h6>
                                 <h3 class="mb-0">{{ $stats['total_rooms'] }}</h3>
                             </div>
                         </div>
@@ -65,7 +65,7 @@
                                 <i class="ti ti-circle-check"></i>
                             </div>
                             <div>
-                                <h6 class="text-muted mb-1">Available Today</h6>
+                                <h6 class="text-muted mb-1">{{ __('Available Today') }}</h6>
                                 <h3 class="mb-0">{{ $stats['available_today'] }}</h3>
                             </div>
                         </div>
@@ -80,7 +80,7 @@
                                 <i class="ti ti-calendar-check"></i>
                             </div>
                             <div>
-                                <h6 class="text-muted mb-1">Booked Today</h6>
+                                <h6 class="text-muted mb-1">{{ __('Booked Today') }}</h6>
                                 <h3 class="mb-0">{{ $stats['booked_today'] }}</h3>
                             </div>
                         </div>
@@ -95,7 +95,7 @@
                                 <i class="ti ti-chart-line"></i>
                             </div>
                             <div>
-                                <h6 class="text-muted mb-1">Occupancy Today</h6>
+                                <h6 class="text-muted mb-1">{{ __('Occupancy Today') }}</h6>
                                 <h3 class="mb-0">{{ number_format($stats['avg_occupancy'], 1) }}%</h3>
                             </div>
                         </div>
@@ -109,22 +109,22 @@
             <div class="card-body">
                 <div class="row g-3 align-items-end">
                     <div class="col-md-6">
-                        <label class="form-label">Filter by Room Type</label>
+                        <label class="form-label">{{ __('Filter by Room Type') }}</label>
                         <select wire:model.live="selectedRoomType" class="form-select">
-                            <option value="">All Room Types</option>
+                            <option value="">{{ __('All Room Types') }}</option>
                             @foreach($roomTypes as $type)
-                                <option value="{{ $type->id }}">{{ $type->name }} ({{ $type->rooms_count }} rooms)</option>
+                                <option value="{{ $type->id }}">{{ __(':type (:count rooms)', ['type' => $type->name, 'count' => $type->rooms_count]) }}</option>
                             @endforeach
                         </select>
                     </div>
                     <div class="col-md-6">
                         <div class="d-flex justify-content-between align-items-center">
                             <button wire:click="previousMonth" class="btn btn-outline-primary">
-                                <i class="ti ti-chevron-left"></i> Previous
+                                <i class="ti ti-chevron-left"></i> {{ __('Previous') }}
                             </button>
                             <h5 class="mb-0">{{ $monthName }}</h5>
                             <button wire:click="nextMonth" class="btn btn-outline-primary">
-                                Next <i class="ti ti-chevron-right"></i>
+                                {{ __('Next') }} <i class="ti ti-chevron-right"></i>
                             </button>
                         </div>
                     </div>
@@ -135,23 +135,23 @@
         <!-- Legend -->
         <div class="card shadow-sm mb-4">
             <div class="card-body">
-                <h6 class="mb-3">Availability Legend</h6>
+                <h6 class="mb-3">{{ __('Availability Legend') }}</h6>
                 <div class="d-flex flex-wrap gap-3">
                     <div class="d-flex align-items-center">
                         <div class="bg-success rounded me-2" style="width: 20px; height: 20px; opacity: 0.8;"></div>
-                        <small>High Availability (80%+)</small>
+                        <small>{{ __('High Availability (80%+)') }}</small>
                     </div>
                     <div class="d-flex align-items-center">
                         <div class="bg-warning rounded me-2" style="width: 20px; height: 20px; opacity: 0.8;"></div>
-                        <small>Medium Availability (40-79%)</small>
+                        <small>{{ __('Medium Availability (40-79%)') }}</small>
                     </div>
                     <div class="d-flex align-items-center">
                         <div class="bg-danger rounded me-2" style="width: 20px; height: 20px; opacity: 0.8;"></div>
-                        <small>Low Availability (0-39%)</small>
+                        <small>{{ __('Low Availability (0-39%)') }}</small>
                     </div>
                     <div class="d-flex align-items-center">
                         <div class="bg-secondary rounded me-2" style="width: 20px; height: 20px; opacity: 0.3;"></div>
-                        <small>Past Dates</small>
+                        <small>{{ __('Past Dates') }}</small>
                     </div>
                 </div>
             </div>
@@ -164,13 +164,13 @@
                     <table class="table table-bordered mb-0" style="font-size: 0.85rem;">
                         <thead class="table-light sticky-top">
                             <tr>
-                                <th style="min-width: 150px; position: sticky; left: 0; z-index: 10; background: #f8f9fa;">Room Type</th>
+                                <th style="min-width: 150px; position: sticky; left: 0; z-index: 10; background: #f8f9fa;">{{ __('Room Type') }}</th>
                                 @for($day = 1; $day <= 31; $day++)
                                     @if($day <= \Carbon\Carbon::create($currentYear, $currentMonth, 1)->daysInMonth)
                                         <th class="text-center" style="min-width: 60px;">
                                             <div>{{ $day }}</div>
                                             <small class="text-muted">
-                                                {{ \Carbon\Carbon::create($currentYear, $currentMonth, $day)->format('D') }}
+                                                {{ \Carbon\Carbon::create($currentYear, $currentMonth, $day)->translatedFormat('D') }}
                                             </small>
                                         </th>
                                     @endif
@@ -183,7 +183,7 @@
                                     <td style="position: sticky; left: 0; z-index: 5; background: white;">
                                         <strong>{{ $roomTypeData['name'] }}</strong>
                                         <br>
-                                        <small class="text-muted">{{ $roomTypeData['total_rooms'] }} rooms</small>
+                                        <small class="text-muted">{{ __(':total_rooms rooms', ['total_rooms' => $roomTypeData['total_rooms']]) }}</small>
                                     </td>
                                     @foreach($roomTypeData['days'] as $dayData)
                                         @php
@@ -208,7 +208,7 @@
                                             $borderClass = $dayData['is_today'] ? 'border-primary border-3' : '';
                                         @endphp
                                         <td class="text-center {{ $bgClass }} {{ $opacity }} {{ $borderClass }} p-2"
-                                            title="Date: {{ $dayData['date'] }}, Available: {{ $dayData['available'] }}, Occupied: {{ $dayData['occupied'] }}">
+                                            title="{{ __('Date: :date, Available: :available, Occupied: :occupied', ['date' => $dayData['date'], 'available' => $dayData['available'], 'occupied' => $dayData['occupied']]) }}">
                                             <div class="fw-bold" style="font-size: 0.9rem;">
                                                 {{ $dayData['available'] }}
                                             </div>
@@ -226,7 +226,7 @@
                                 <tr>
                                     <td colspan="32" class="text-center py-5">
                                         <i class="ti ti-calendar-x fs-1 text-muted"></i>
-                                        <p class="text-muted mt-2">No room types found</p>
+                                        <p class="text-muted mt-2">{{ __('No room types found') }}</p>
                                     </td>
                                 </tr>
                             @endforelse
@@ -251,11 +251,11 @@
                             <h6 class="text-primary mb-3">{{ $roomTypeData['name'] }}</h6>
                             <div class="row">
                                 <div class="col-6">
-                                    <p class="mb-1"><small class="text-muted">Total Rooms</small></p>
+                                    <p class="mb-1"><small class="text-muted">{{ __('Total Rooms') }}</small></p>
                                     <h5>{{ $roomTypeData['total_rooms'] }}</h5>
                                 </div>
                                 <div class="col-6">
-                                    <p class="mb-1"><small class="text-muted">Avg Availability</small></p>
+                                    <p class="mb-1"><small class="text-muted">{{ __('Avg Availability') }}</small></p>
                                     <h5>{{ number_format($avgAvailability, 0) }}%</h5>
                                 </div>
                             </div>
@@ -271,14 +271,14 @@
         <!-- Information Panel -->
         <div class="card shadow-sm mt-4">
             <div class="card-body">
-                <h6 class="text-primary mb-3"><i class="ti ti-info-circle me-2"></i>How to Use</h6>
+                <h6 class="text-primary mb-3"><i class="ti ti-info-circle me-2"></i>{{ __('How to Use') }}</h6>
                 <ul class="mb-0">
-                    <li>The calendar shows availability for each room type across the month</li>
-                    <li>Numbers in cells represent available rooms for that day</li>
-                    <li>Colors indicate availability percentage: Green (high), Yellow (medium), Red (low)</li>
-                    <li>Click on cells to view detailed information (future enhancement)</li>
-                    <li>Use "Bulk Update" to adjust availability or pricing for multiple dates</li>
-                    <li>Today's date is highlighted with a blue border</li>
+                    <li>{{ __('The calendar shows availability for each room type across the month') }}</li>
+                    <li>{{ __('Numbers in cells represent available rooms for that day') }}</li>
+                    <li>{{ __('Colors indicate availability percentage: Green (high), Yellow (medium), Red (low)') }}</li>
+                    <li>{{ __('Click on cells to view detailed information (future enhancement)') }}</li>
+                    <li>{{ __('Use "Bulk Update" to adjust availability or pricing for multiple dates') }}</li>
+                    <li>{{ __('Today\'s date is highlighted with a blue border') }}</li>
                 </ul>
             </div>
         </div>
@@ -286,8 +286,8 @@
         <div class="card shadow-sm">
             <div class="card-body text-center py-5">
                 <i class="ti ti-bed fs-1 text-muted"></i>
-                <h5 class="mt-3">No Hotel Selected</h5>
-                <p class="text-muted">Please select a hotel to view availability</p>
+                <h5 class="mt-3">{{ __('No Hotel Selected') }}</h5>
+                <p class="text-muted">{{ __('Please select a hotel to view availability') }}</p>
             </div>
         </div>
     @endif
@@ -300,7 +300,7 @@
                     <div class="modal-header">
                         <h5 class="modal-title">
                             <i class="ti ti-calendar-plus me-2"></i>
-                            Bulk Availability Update
+                            {{ __('Bulk Availability Update') }}
                         </h5>
                         <button type="button" class="btn-close" wire:click="closeBulkUpdateModal"></button>
                     </div>
@@ -308,46 +308,46 @@
                         <form wire:submit.prevent="bulkUpdate">
                             <div class="alert alert-info">
                                 <i class="ti ti-info-circle me-2"></i>
-                                <small>Update availability and pricing for multiple dates at once</small>
+                                <small>{{ __('Update availability and pricing for multiple dates at once') }}</small>
                             </div>
 
                             <div class="row g-3">
                                 <div class="col-md-6">
-                                    <label class="form-label">From Date <span class="text-danger">*</span></label>
+                                    <label class="form-label">{{ __('From Date') }} <span class="text-danger">*</span></label>
                                     <input type="date" wire:model="dateFrom" class="form-control @error('dateFrom') is-invalid @enderror">
                                     @error('dateFrom')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">To Date <span class="text-danger">*</span></label>
+                                    <label class="form-label">{{ __('To Date') }} <span class="text-danger">*</span></label>
                                     <input type="date" wire:model="dateTo" class="form-control @error('dateTo') is-invalid @enderror">
                                     @error('dateTo')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">Available Rooms</label>
-                                    <input type="number" wire:model="bulkRooms" class="form-control" min="0" placeholder="Leave empty to skip">
-                                    <small class="text-muted">Number of rooms to make available</small>
+                                    <label class="form-label">{{ __('Available Rooms') }}</label>
+                                    <input type="number" wire:model="bulkRooms" class="form-control" min="0" placeholder="{{ __('Leave empty to skip') }}">
+                                    <small class="text-muted">{{ __('Number of rooms to make available') }}</small>
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">Price Override</label>
-                                    <input type="number" wire:model="bulkPrice" class="form-control" step="0.01" min="0" placeholder="Leave empty to skip">
-                                    <small class="text-muted">Special price for this period</small>
+                                    <label class="form-label">{{ __('Price Override') }}</label>
+                                    <input type="number" wire:model="bulkPrice" class="form-control" step="0.01" min="0" placeholder="{{ __('Leave empty to skip') }}">
+                                    <small class="text-muted">{{ __('Special price for this period') }}</small>
                                 </div>
                             </div>
 
                             <div class="alert alert-warning mt-3">
-                                <small><strong>Note:</strong> This feature requires additional implementation for inventory management. Currently shows UI only.</small>
+                                <small><strong>{{ __('Note') }}:</strong> {{ __('This feature requires additional implementation for inventory management. Currently shows UI only.') }}</small>
                             </div>
                         </form>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" wire:click="closeBulkUpdateModal">
-                            <i class="ti ti-x me-1"></i> Cancel
+                            <i class="ti ti-x me-1"></i> {{ __('Cancel') }}
                         </button>
                         <button type="button" class="btn btn-primary" wire:click="bulkUpdate">
-                            <i class="ti ti-device-floppy me-1"></i> Update Availability
+                            <i class="ti ti-device-floppy me-1"></i> {{ __('Update Availability') }}
                         </button>
                     </div>
                 </div>

@@ -198,7 +198,7 @@ class BarPOS extends Component
             ->first();
 
         if (!$this->currentSession && $this->sessionRequired) {
-            session()->flash('warning', 'No active POS session found. Please open a session first.');
+            session()->flash('warning', __('No active POS session found. Please open a session first.'));
         }
     }
 
@@ -516,7 +516,7 @@ class BarPOS extends Component
 
         try {
             if (!$this->currentSession) {
-                session()->flash('error', 'No active session found.');
+                session()->flash('error', __('No active session found.'));
                 return;
             }
 
@@ -552,9 +552,9 @@ class BarPOS extends Component
             $this->loadOpenTabs();
             $this->closeNewTabModal();
 
-            session()->flash('message', 'Tab created successfully: ' . $tabNo);
+            session()->flash('message', __('Tab created successfully: :tab_no', ['tab_no' => $tabNo]));
         } catch (\Exception $e) {
-            session()->flash('error', 'Error creating tab: ' . $e->getMessage());
+            session()->flash('error', __('Error creating tab: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -562,7 +562,7 @@ class BarPOS extends Component
     public function openPaymentModal()
     {
         if (empty($this->cart)) {
-            session()->flash('error', 'Cart is empty.');
+            session()->flash('error', __('Cart is empty.'));
             return;
         }
 
@@ -586,7 +586,7 @@ class BarPOS extends Component
     public function payWithCash()
     {
         if (empty($this->cart)) {
-            session()->flash('error', 'Cart is empty.');
+            session()->flash('error', __('Cart is empty.'));
             return;
         }
 
@@ -594,7 +594,7 @@ class BarPOS extends Component
         $cashMethod = collect($this->availablePaymentMethods)->firstWhere('name', 'Cash');
 
         if (!$cashMethod) {
-            session()->flash('error', 'Cash payment method not found.');
+            session()->flash('error', __('Cash payment method not found.'));
             return;
         }
 
@@ -643,12 +643,12 @@ class BarPOS extends Component
     public function processOrder()
     {
         if (empty($this->cart)) {
-            session()->flash('error', 'Cart is empty.');
+            session()->flash('error', __('Cart is empty.'));
             return;
         }
 
         if (!$this->currentSession) {
-            session()->flash('error', 'No active POS session.');
+            session()->flash('error', __('No active POS session.'));
             return;
         }
 
@@ -755,7 +755,7 @@ class BarPOS extends Component
                     }
                 }
 
-                $message = 'Order completed successfully!';
+                $message = __('Order completed successfully!');
             }
 
             DB::commit();
@@ -766,7 +766,7 @@ class BarPOS extends Component
             session()->flash('message', $message);
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Error processing order: ' . $e->getMessage());
+            session()->flash('error', __('Error processing order: :error', ['error' => $e->getMessage()]));
             \Log::error('Bar POS Order Error: ' . $e->getMessage());
         }
     }
@@ -881,9 +881,9 @@ class BarPOS extends Component
             $this->customer_id = $customer->id;
             $this->closeCustomerModal();
 
-            session()->flash('message', 'Customer added successfully: ' . $customer->name);
+            session()->flash('message', __('Customer added successfully: :customer', ['customer' => $customer->name]));
         } catch (\Exception $e) {
-            session()->flash('error', 'Error adding customer: ' . $e->getMessage());
+            session()->flash('error', __('Error adding customer: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -891,7 +891,7 @@ class BarPOS extends Component
     public function openSessionModal()
     {
         if (!$this->selectedOutlet) {
-            session()->flash('error', 'Please select an outlet first.');
+            session()->flash('error', __('Please select an outlet first.'));
             return;
         }
 
@@ -922,9 +922,9 @@ class BarPOS extends Component
             $this->currentSession = $session;
             $this->closeSessionModal();
 
-            session()->flash('message', 'POS Session opened successfully!');
+            session()->flash('message', __('POS Session opened successfully!'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Error opening session: ' . $e->getMessage());
+            session()->flash('error', __('Error opening session: :error', ['error' => $e->getMessage()]));
         }
     }
 

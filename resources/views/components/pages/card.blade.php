@@ -20,9 +20,9 @@
                          </svg>
                      </a>
                      <div class="dropdown-menu">
-                         <a class="dropdown-item d-flex align-items-center" href="#!">Action</a>
-                         <a class="dropdown-item d-flex align-items-center" href="#!">Another action</a>
-                         <a class="dropdown-item d-flex align-items-center" href="#!">Something else here</a>
+                         <a class="dropdown-item d-flex align-items-center" href="#!">{{ __('Action') }}</a>
+                         <a class="dropdown-item d-flex align-items-center" href="#!">{{ __('Another action') }}</a>
+                         <a class="dropdown-item d-flex align-items-center" href="#!">{{ __('Something else here') }}</a>
                      </div>
                  </div>
              </div>
@@ -40,13 +40,13 @@
             <span>
                 <i class="ti ti-list"></i>
             </span>
-            <span class="ms-1">10 Task</span>
+            <span class="ms-1">{{ __('10 Task') }}</span>
         </span>
         <span>
             <span>
                 <i class="ti ti-user"></i>
             </span>
-            <span class="ms-1">2k Comments</span>
+            <span class="ms-1">{{ __('2k Comments') }}</span>
         </span>
     </div>
  </div>

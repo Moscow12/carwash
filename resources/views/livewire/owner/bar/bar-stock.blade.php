@@ -2,17 +2,17 @@
     <div class="row mb-4">
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
-                <h4 class="mb-0"><i class="ti ti-package me-2"></i>Bar Stock Management</h4>
+                <h4 class="mb-0"><i class="ti ti-package me-2"></i>{{ __('Bar Stock Management') }}</h4>
                 <div class="d-flex gap-2">
                     <select wire:model.live="selectedBusiness" class="form-select form-select-sm" style="width: auto;">
-                        <option value="">Select Business</option>
+                        <option value="">{{ __('Select Business') }}</option>
                         @foreach($businesses as $business)
                             <option value="{{ $business->id }}">{{ $business->name }}</option>
                         @endforeach
                     </select>
                     @if($outlets->count() > 0)
                         <select wire:model.live="selectedOutlet" class="form-select form-select-sm" style="width: auto;">
-                            <option value="">Select Outlet</option>
+                            <option value="">{{ __('Select Outlet') }}</option>
                             @foreach($outlets as $outlet)
                                 <option value="{{ $outlet->id }}">{{ $outlet->name }}</option>
                             @endforeach
@@ -28,7 +28,7 @@
             <div class="col-md-3">
                 <div class="card bg-primary text-white">
                     <div class="card-body">
-                        <h6 class="mb-1">Total Items</h6>
+                        <h6 class="mb-1">{{ __('Total Items') }}</h6>
                         <h3 class="mb-0">{{ $stats['total_items'] }}</h3>
                     </div>
                 </div>
@@ -36,7 +36,7 @@
             <div class="col-md-3">
                 <div class="card bg-warning text-white">
                     <div class="card-body">
-                        <h6 class="mb-1">Low Stock</h6>
+                        <h6 class="mb-1">{{ __('Low Stock') }}</h6>
                         <h3 class="mb-0">{{ $stats['low_stock'] }}</h3>
                     </div>
                 </div>
@@ -44,7 +44,7 @@
             <div class="col-md-3">
                 <div class="card bg-danger text-white">
                     <div class="card-body">
-                        <h6 class="mb-1">Out of Stock</h6>
+                        <h6 class="mb-1">{{ __('Out of Stock') }}</h6>
                         <h3 class="mb-0">{{ $stats['out_of_stock'] }}</h3>
                     </div>
                 </div>
@@ -52,7 +52,7 @@
             <div class="col-md-3">
                 <div class="card bg-success text-white">
                     <div class="card-body">
-                        <h6 class="mb-1">Total Value</h6>
+                        <h6 class="mb-1">{{ __('Total Value') }}</h6>
                         <h3 class="mb-0">TSh {{ number_format($stats['total_value'], 0) }}</h3>
                     </div>
                 </div>
@@ -61,13 +61,13 @@
 
         <div class="row mb-3">
             <div class="col-md-4">
-                <input type="text" wire:model.live="search" class="form-control" placeholder="Search items...">
+                <input type="text" wire:model.live="search" class="form-control" placeholder="{{ __('Search items...') }}">
             </div>
             <div class="col-md-4">
                 <select wire:model.live="stockFilter" class="form-select">
-                    <option value="all">All Items</option>
-                    <option value="low">Low Stock</option>
-                    <option value="out">Out of Stock</option>
+                    <option value="all">{{ __('All Items') }}</option>
+                    <option value="low">{{ __('Low Stock') }}</option>
+                    <option value="out">{{ __('Out of Stock') }}</option>
                 </select>
             </div>
         </div>
@@ -80,15 +80,15 @@
                             <table class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th>Menu Item</th>
-                                        <th>Category</th>
-                                        <th>Stock Item</th>
-                                        <th>Current Stock</th>
-                                        <th>Reorder Level</th>
-                                        <th>Cost Price</th>
-                                        <th>Selling Price</th>
-                                        <th>Stock Value</th>
-                                        <th>Status</th>
+                                        <th>{{ __('Menu Item') }}</th>
+                                        <th>{{ __('Category') }}</th>
+                                        <th>{{ __('Stock Item') }}</th>
+                                        <th>{{ __('Current Stock') }}</th>
+                                        <th>{{ __('Reorder Level') }}</th>
+                                        <th>{{ __('Cost Price') }}</th>
+                                        <th>{{ __('Selling Price') }}</th>
+                                        <th>{{ __('Stock Value') }}</th>
+                                        <th>{{ __('Status') }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -108,11 +108,11 @@
                                             <td>TSh {{ number_format($item->stock_value, 0) }}</td>
                                             <td>
                                                 @if($item->status === 'out')
-                                                    <span class="badge bg-danger">Out of Stock</span>
+                                                    <span class="badge bg-danger">{{ __('Out of Stock') }}</span>
                                                 @elseif($item->status === 'low')
-                                                    <span class="badge bg-warning">Low Stock</span>
+                                                    <span class="badge bg-warning">{{ __('Low Stock') }}</span>
                                                 @else
-                                                    <span class="badge bg-success">OK</span>
+                                                    <span class="badge bg-success">{{ __('OK') }}</span>
                                                 @endif
                                             </td>
                                         </tr>
@@ -120,7 +120,7 @@
                                         <tr>
                                             <td colspan="9" class="text-center py-4 text-muted">
                                                 <i class="ti ti-inbox fs-3 d-block mb-2"></i>
-                                                No stock items found
+                                                {{ __('No stock items found') }}
                                             </td>
                                         </tr>
                                     @endforelse
@@ -136,7 +136,7 @@
             <div class="col-12">
                 <div class="alert alert-info">
                     <i class="ti ti-info-circle me-2"></i>
-                    Please select a business and outlet to view stock information.
+                    {{ __('Please select a business and outlet to view stock information.') }}
                 </div>
             </div>
         </div>

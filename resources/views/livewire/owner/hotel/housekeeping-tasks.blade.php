@@ -2,11 +2,11 @@
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h4 class="mb-1">Housekeeping Tasks</h4>
-            <p class="text-muted mb-0">Manage room cleaning and maintenance tasks</p>
+            <h4 class="mb-1">{{ __('Housekeeping Tasks') }}</h4>
+            <p class="text-muted mb-0">{{ __('Manage room cleaning and maintenance tasks') }}</p>
         </div>
         <button wire:click="openModal" class="btn btn-primary">
-            <i class="ti ti-plus me-1"></i> Create Task
+            <i class="ti ti-plus me-1"></i> {{ __('Create Task') }}
         </button>
     </div>
 
@@ -22,7 +22,7 @@
     @if($hotels->count() > 1)
         <div class="card shadow-sm mb-4">
             <div class="card-body">
-                <label class="form-label">Select Hotel</label>
+                <label class="form-label">{{ __('Select Hotel') }}</label>
                 <select wire:model.live="selectedHotel" class="form-select">
                     @foreach($hotels as $hotel)
                         <option value="{{ $hotel->id }}">{{ $hotel->name }}</option>
@@ -43,7 +43,7 @@
                                 <i class="ti ti-clock"></i>
                             </div>
                             <div>
-                                <h6 class="text-muted mb-1">Pending Tasks</h6>
+                                <h6 class="text-muted mb-1">{{ __('Pending Tasks') }}</h6>
                                 <h3 class="mb-0">{{ $stats['pending'] }}</h3>
                             </div>
                         </div>
@@ -58,7 +58,7 @@
                                 <i class="ti ti-loader"></i>
                             </div>
                             <div>
-                                <h6 class="text-muted mb-1">In Progress</h6>
+                                <h6 class="text-muted mb-1">{{ __('In Progress') }}</h6>
                                 <h3 class="mb-0">{{ $stats['in_progress'] }}</h3>
                             </div>
                         </div>
@@ -73,7 +73,7 @@
                                 <i class="ti ti-check"></i>
                             </div>
                             <div>
-                                <h6 class="text-muted mb-1">Completed Today</h6>
+                                <h6 class="text-muted mb-1">{{ __('Completed Today') }}</h6>
                                 <h3 class="mb-0">{{ $stats['completed_today'] }}</h3>
                             </div>
                         </div>
@@ -87,22 +87,22 @@
             <div class="card-body">
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <label class="form-label">Filter by Status</label>
+                        <label class="form-label">{{ __('Filter by Status') }}</label>
                         <select wire:model.live="statusFilter" class="form-select">
-                            <option value="">All Status</option>
-                            <option value="pending">Pending</option>
-                            <option value="in_progress">In Progress</option>
-                            <option value="completed">Completed</option>
+                            <option value="">{{ __('All Status') }}</option>
+                            <option value="pending">{{ __('Pending') }}</option>
+                            <option value="in_progress">{{ __('In Progress') }}</option>
+                            <option value="completed">{{ __('Completed') }}</option>
                         </select>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label">Filter by Priority</label>
+                        <label class="form-label">{{ __('Filter by Priority') }}</label>
                         <select wire:model.live="priorityFilter" class="form-select">
-                            <option value="">All Priorities</option>
-                            <option value="urgent">Urgent</option>
-                            <option value="high">High</option>
-                            <option value="normal">Normal</option>
-                            <option value="low">Low</option>
+                            <option value="">{{ __('All Priorities') }}</option>
+                            <option value="urgent">{{ __('Urgent') }}</option>
+                            <option value="high">{{ __('High') }}</option>
+                            <option value="normal">{{ __('Normal') }}</option>
+                            <option value="low">{{ __('Low') }}</option>
                         </select>
                     </div>
                 </div>
@@ -117,7 +117,7 @@
                         <div class="card-header bg-{{ $color }} text-white">
                             <h6 class="mb-0">
                                 <i class="ti ti-{{ $status === 'pending' ? 'clock' : ($status === 'in_progress' ? 'loader' : 'check-circle') }} me-2"></i>
-                                {{ ucfirst(str_replace('_', ' ', $status)) }}
+                                {{ __(ucfirst(str_replace('_', ' ', $status))) }}
                                 ({{ $tasks->where('status', $status)->count() }})
                             </h6>
                         </div>
@@ -127,7 +127,7 @@
                                     <div class="card-body p-3">
                                         <div class="d-flex justify-content-between align-items-start mb-2">
                                             <div>
-                                                <h6 class="mb-1">Room {{ $task->room->number }}</h6>
+                                                <h6 class="mb-1">{{ __('Room') }} {{ $task->room->number }}</h6>
                                                 <small class="text-muted">{{ $task->room->roomType->name }}</small>
                                             </div>
                                             @php
@@ -139,12 +139,12 @@
                                                 ];
                                             @endphp
                                             <span class="badge bg-{{ $priorityColors[$task->priority] ?? 'secondary' }}">
-                                                {{ ucfirst($task->priority) }}
+                                                {{ __(ucfirst($task->priority)) }}
                                             </span>
                                         </div>
 
                                         <div class="mb-2">
-                                            <span class="badge bg-light text-dark">{{ ucfirst(str_replace('_', ' ', $task->task_type)) }}</span>
+                                            <span class="badge bg-light text-dark">{{ __(ucfirst(str_replace('_', ' ', $task->task_type))) }}</span>
                                         </div>
 
                                         @if($task->assignedTo)
@@ -157,7 +157,7 @@
 
                                         <div class="mb-2">
                                             <small class="text-muted">
-                                                <i class="ti ti-calendar me-1"></i>{{ $task->scheduled_date->format('M d, Y') }}
+                                                <i class="ti ti-calendar me-1"></i>{{ $task->scheduled_date->translatedFormat('M d, Y') }}
                                             </small>
                                         </div>
 
@@ -171,11 +171,11 @@
                                         <div class="btn-group w-100" role="group">
                                             @if($task->status === 'pending')
                                                 <button wire:click="updateTaskStatus('{{ $task->id }}', 'in_progress')" class="btn btn-sm btn-outline-info">
-                                                    <i class="ti ti-player-play"></i> Start
+                                                    <i class="ti ti-player-play"></i> {{ __('Start') }}
                                                 </button>
                                             @elseif($task->status === 'in_progress')
                                                 <button wire:click="updateTaskStatus('{{ $task->id }}', 'completed')" class="btn btn-sm btn-outline-success">
-                                                    <i class="ti ti-check"></i> Complete
+                                                    <i class="ti ti-check"></i> {{ __('Complete') }}
                                                 </button>
                                             @endif
                                         </div>
@@ -186,7 +186,7 @@
                             @if($tasks->where('status', $status)->count() === 0)
                                 <div class="text-center py-4">
                                     <i class="ti ti-inbox fs-2 text-muted"></i>
-                                    <p class="text-muted mb-0">No {{ $status }} tasks</p>
+                                    <p class="text-muted mb-0">{{ __('No :status tasks', ['status' => $status]) }}</p>
                                 </div>
                             @endif
                         </div>
@@ -203,8 +203,8 @@
         <div class="card shadow-sm">
             <div class="card-body text-center py-5">
                 <i class="ti ti-bed fs-1 text-muted"></i>
-                <h5 class="mt-3">No Hotel Selected</h5>
-                <p class="text-muted">Please select a hotel to manage housekeeping tasks</p>
+                <h5 class="mt-3">{{ __('No Hotel Selected') }}</h5>
+                <p class="text-muted">{{ __('Please select a hotel to manage housekeeping tasks') }}</p>
             </div>
         </div>
     @endif
@@ -217,18 +217,18 @@
                     <div class="modal-header">
                         <h5 class="modal-title">
                             <i class="ti ti-vacuum-cleaner me-2"></i>
-                            Create Housekeeping Task
+                            {{ __('Create Housekeeping Task') }}
                         </h5>
                         <button type="button" class="btn-close" wire:click="closeModal"></button>
                     </div>
                     <div class="modal-body">
                         <form wire:submit.prevent="createTask">
                             <div class="mb-3">
-                                <label class="form-label">Room <span class="text-danger">*</span></label>
+                                <label class="form-label">{{ __('Room') }} <span class="text-danger">*</span></label>
                                 <select wire:model="room_id" class="form-select @error('room_id') is-invalid @enderror">
-                                    <option value="">-- Select Room --</option>
+                                    <option value="">-- {{ __('Select Room') }} --</option>
                                     @foreach($rooms as $room)
-                                        <option value="{{ $room->id }}">Room {{ $room->number }} - {{ $room->roomType->name }}</option>
+                                        <option value="{{ $room->id }}">{{ __('Room') }} {{ $room->number }} - {{ $room->roomType->name }}</option>
                                     @endforeach
                                 </select>
                                 @error('room_id')
@@ -237,29 +237,29 @@
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label">Task Type <span class="text-danger">*</span></label>
+                                <label class="form-label">{{ __('Task Type') }} <span class="text-danger">*</span></label>
                                 <select wire:model="task_type" class="form-select">
-                                    <option value="cleaning">Regular Cleaning</option>
-                                    <option value="deep_cleaning">Deep Cleaning</option>
-                                    <option value="turndown_service">Turndown Service</option>
-                                    <option value="special_request">Special Request</option>
+                                    <option value="cleaning">{{ __('Regular Cleaning') }}</option>
+                                    <option value="deep_cleaning">{{ __('Deep Cleaning') }}</option>
+                                    <option value="turndown_service">{{ __('Turndown Service') }}</option>
+                                    <option value="special_request">{{ __('Special Request') }}</option>
                                 </select>
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label">Priority <span class="text-danger">*</span></label>
+                                <label class="form-label">{{ __('Priority') }} <span class="text-danger">*</span></label>
                                 <select wire:model="priority" class="form-select">
-                                    <option value="normal">Normal</option>
-                                    <option value="high">High</option>
-                                    <option value="urgent">Urgent</option>
-                                    <option value="low">Low</option>
+                                    <option value="normal">{{ __('Normal') }}</option>
+                                    <option value="high">{{ __('High') }}</option>
+                                    <option value="urgent">{{ __('Urgent') }}</option>
+                                    <option value="low">{{ __('Low') }}</option>
                                 </select>
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label">Assign To</label>
+                                <label class="form-label">{{ __('Assign To') }}</label>
                                 <select wire:model="assigned_to" class="form-select">
-                                    <option value="">-- Unassigned --</option>
+                                    <option value="">-- {{ __('Unassigned') }} --</option>
                                     @foreach($staff as $member)
                                         <option value="{{ $member->id }}">{{ $member->name }}</option>
                                     @endforeach
@@ -267,7 +267,7 @@
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label">Scheduled Date <span class="text-danger">*</span></label>
+                                <label class="form-label">{{ __('Scheduled Date') }} <span class="text-danger">*</span></label>
                                 <input type="date" wire:model="scheduled_date" class="form-control @error('scheduled_date') is-invalid @enderror">
                                 @error('scheduled_date')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -275,17 +275,17 @@
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label">Notes</label>
-                                <textarea wire:model="notes" class="form-control" rows="2" placeholder="Any special instructions..."></textarea>
+                                <label class="form-label">{{ __('Notes') }}</label>
+                                <textarea wire:model="notes" class="form-control" rows="2" placeholder="{{ __('Any special instructions...') }}"></textarea>
                             </div>
                         </form>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" wire:click="closeModal">
-                            <i class="ti ti-x me-1"></i> Cancel
+                            <i class="ti ti-x me-1"></i> {{ __('Cancel') }}
                         </button>
                         <button type="button" class="btn btn-primary" wire:click="createTask">
-                            <i class="ti ti-device-floppy me-1"></i> Create Task
+                            <i class="ti ti-device-floppy me-1"></i> {{ __('Create Task') }}
                         </button>
                     </div>
                 </div>

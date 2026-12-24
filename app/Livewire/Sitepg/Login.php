@@ -37,7 +37,7 @@ class Login extends Component
         );
 
         if ($inactive) {
-            $this->addError('email', 'Your account is not active. Please contact support.');
+            $this->addError('email', __('Your account is not active. Please contact support.'));
             return;
         }
 
@@ -47,7 +47,7 @@ class Login extends Component
             return redirect()->intended($this->getDashboardRoute());
         }
 
-        $this->addError('email', 'The provided credentials do not match our records.');
+        $this->addError('email', __('The provided credentials do not match our records.'));
     }
 
     protected function getDashboardRoute(): string
@@ -64,6 +64,6 @@ class Login extends Component
     public function render()
     {
         return view('livewire.sitepg.login')
-            ->layout('components.layouts.sitepg', ['title' => 'Login - BIMS']);
+            ->layout('components.layouts.sitepg', ['title' => __('Login - BIMS')]);
     }
 }

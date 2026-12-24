@@ -123,7 +123,7 @@ class StockTransferManagement extends Component
         $this->validate();
 
         if (empty($this->transferItems)) {
-            session()->flash('error', 'Please add at least one item to transfer');
+            session()->flash('error', __('Please add at least one item to transfer'));
             return;
         }
 
@@ -159,12 +159,12 @@ class StockTransferManagement extends Component
 
             DB::commit();
 
-            session()->flash('success', 'Stock transfer created successfully');
+            session()->flash('success', __('Stock transfer created successfully'));
             $this->closeModal();
             $this->reset(['transferItems', 'from_outlet_id', 'to_outlet_id', 'notes']);
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Error creating transfer: ' . $e->getMessage());
+            session()->flash('error', __('Error creating transfer: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -182,7 +182,7 @@ class StockTransferManagement extends Component
             $transfer = StockTransfer::findOrFail($id);
 
             if ($transfer->status !== 'draft' && $transfer->status !== 'requested') {
-                session()->flash('error', 'Only draft or requested transfers can be approved');
+                session()->flash('error', __('Only draft or requested transfers can be approved'));
                 return;
             }
 
@@ -206,11 +206,11 @@ class StockTransferManagement extends Component
             }
 
             DB::commit();
-            session()->flash('success', 'Transfer approved successfully');
+            session()->flash('success', __('Transfer approved successfully'));
 
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Error approving transfer: ' . $e->getMessage());
+            session()->flash('error', __('Error approving transfer: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -220,7 +220,7 @@ class StockTransferManagement extends Component
             $transfer = StockTransfer::findOrFail($id);
 
             if ($transfer->status !== 'approved') {
-                session()->flash('error', 'Only approved transfers can be dispatched');
+                session()->flash('error', __('Only approved transfers can be dispatched'));
                 return;
             }
 
@@ -229,10 +229,10 @@ class StockTransferManagement extends Component
                 'dispatched_at' => now(),
             ]);
 
-            session()->flash('success', 'Transfer dispatched successfully');
+            session()->flash('success', __('Transfer dispatched successfully'));
 
         } catch (\Exception $e) {
-            session()->flash('error', 'Error dispatching transfer: ' . $e->getMessage());
+            session()->flash('error', __('Error dispatching transfer: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -255,12 +255,12 @@ class StockTransferManagement extends Component
     {
         try {
             if (!$this->selectedTransfer) {
-                session()->flash('error', 'No transfer selected');
+                session()->flash('error', __('No transfer selected'));
                 return;
             }
 
             if ($this->selectedTransfer->status !== 'dispatched') {
-                session()->flash('error', 'Only dispatched transfers can be received');
+                session()->flash('error', __('Only dispatched transfers can be received'));
                 return;
             }
 
@@ -292,12 +292,12 @@ class StockTransferManagement extends Component
             ]);
 
             DB::commit();
-            session()->flash('success', 'Transfer received successfully');
+            session()->flash('success', __('Transfer received successfully'));
             $this->closeModal();
 
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Error receiving transfer: ' . $e->getMessage());
+            session()->flash('error', __('Error receiving transfer: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -307,7 +307,7 @@ class StockTransferManagement extends Component
             $transfer = StockTransfer::findOrFail($id);
 
             if ($transfer->status === 'received') {
-                session()->flash('error', 'Received transfers cannot be cancelled');
+                session()->flash('error', __('Received transfers cannot be cancelled'));
                 return;
             }
 
@@ -329,11 +329,11 @@ class StockTransferManagement extends Component
             $transfer->update(['status' => 'cancelled']);
 
             DB::commit();
-            session()->flash('success', 'Transfer cancelled successfully');
+            session()->flash('success', __('Transfer cancelled successfully'));
 
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Error cancelling transfer: ' . $e->getMessage());
+            session()->flash('error', __('Error cancelling transfer: :error', ['error' => $e->getMessage()]));
         }
     }
 

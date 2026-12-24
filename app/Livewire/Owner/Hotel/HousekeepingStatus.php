@@ -82,11 +82,11 @@ class HousekeepingStatus extends Component
             }
 
             DB::commit();
-            session()->flash('message', "Room {$this->selectedRoom->number} status updated to " . ucfirst(str_replace('_', ' ', $this->housekeeping_status)));
+            session()->flash('message', __('Room :number status updated to :housekeeping_status', ['number' => $this->selectedRoom->number, 'housekeeping_status' => __(ucfirst(str_replace('_', ' ', $this->housekeeping_status)))]));
             $this->closeModal();
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Update failed: ' . $e->getMessage());
+            session()->flash('error', __('Update failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -95,9 +95,9 @@ class HousekeepingStatus extends Component
         try {
             $room = Room::findOrFail($roomId);
             $room->update(['housekeeping_status' => $status]);
-            session()->flash('message', "Room {$room->number} marked as " . ucfirst(str_replace('_', ' ', $status)));
+            session()->flash('message', __('Room :number marked as :status', ['number' => $room->number, 'status' => __(ucfirst(str_replace('_', ' ', $status)))]));
         } catch (\Exception $e) {
-            session()->flash('error', 'Update failed: ' . $e->getMessage());
+            session()->flash('error', __('Update failed: :error', ['error' => $e->getMessage()]));
         }
     }
 

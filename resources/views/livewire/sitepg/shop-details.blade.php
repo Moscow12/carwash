@@ -10,7 +10,7 @@
             <div class="row align-items-center" style="min-height: 45vh;">
                 <div class="col-lg-10 mx-auto">
                     <a href="{{ route('site.marketplace') }}" class="text-white-50 text-decoration-none small mb-3 d-inline-block">
-                        <i class="fas fa-arrow-left me-2"></i>Back to Marketplace
+                        <i class="fas fa-arrow-left me-2"></i>{{ __('Back to Marketplace') }}
                     </a>
                     <div class="d-flex align-items-center flex-wrap gap-4">
                         <div class="bg-white rounded-4 d-flex align-items-center justify-content-center shadow"
@@ -23,7 +23,7 @@
                             @endif
                         </div>
                         <div class="text-white">
-                            <span class="badge bg-info mb-2">{{ ucfirst(str_replace('_',' ', $business->type)) }}</span>
+                            <span class="badge bg-info mb-2">{{ __(ucfirst(str_replace('_',' ', $business->type))) }}</span>
                             <h1 class="fw-bold mb-2">{{ $business->name }}</h1>
                             @if($business->full_location)
                                 <p class="text-white-50 mb-2"><i class="fas fa-map-marker-alt me-2"></i>{{ $business->full_location }}</p>
@@ -37,19 +37,19 @@
                     {{-- Contact / Enquire --}}
                     <div class="d-flex flex-wrap gap-2 mt-4">
                         @if($waNumber)
-                            <a href="https://wa.me/{{ $waNumber }}?text={{ urlencode('Hi, I found your business on the BIMS marketplace and would like to enquire.') }}"
+                            <a href="https://wa.me/{{ $waNumber }}?text={{ urlencode(__('Hi, I found your business on the BIMS marketplace and would like to enquire.')) }}"
                                target="_blank" rel="noopener" class="btn btn-success">
                                 <i class="fab fa-whatsapp me-1"></i> WhatsApp
                             </a>
                         @endif
                         @if($phone)
                             <a href="tel:{{ preg_replace('/\s/', '', $phone) }}" class="btn btn-outline-light">
-                                <i class="fas fa-phone me-1"></i> Call
+                                <i class="fas fa-phone me-1"></i> {{ __('Call') }}
                             </a>
                         @endif
                         @if($business->email)
-                            <a href="mailto:{{ $business->email }}?subject={{ urlencode('Enquiry from BIMS marketplace') }}" class="btn btn-outline-light">
-                                <i class="fas fa-envelope me-1"></i> Email
+                            <a href="mailto:{{ $business->email }}?subject={{ urlencode(__('Enquiry from BIMS marketplace')) }}" class="btn btn-outline-light">
+                                <i class="fas fa-envelope me-1"></i> {{ __('Email') }}
                             </a>
                         @endif
                     </div>
@@ -64,14 +64,14 @@
             @if($total === 0)
                 <div class="text-center py-5 text-muted">
                     <i class="fas fa-box-open fs-1 d-block mb-3" style="opacity:.4;"></i>
-                    <h5>No published listings yet</h5>
-                    <p class="small mb-0">This business hasn't published any listings to the marketplace.</p>
+                    <h5>{{ __('No published listings yet') }}</h5>
+                    <p class="small mb-0">{{ __('This business hasn\'t published any listings to the marketplace.') }}</p>
                 </div>
             @else
                 @foreach($grouped as $typeLabel => $cards)
                     <div class="mb-5">
                         <div class="d-flex align-items-center mb-4">
-                            <h3 class="section-title mb-0">{{ $typeLabel }}</h3>
+                            <h3 class="section-title mb-0">{{ __($typeLabel) }}</h3>
                             <span class="badge bg-light text-muted ms-3">{{ $cards->count() }}</span>
                         </div>
                         <div class="row g-4">
@@ -84,7 +84,7 @@
                                     <x-listing-card :card="$card" />
                                     @if($needsBooking)
                                         <a href="{{ route('site.login') }}" class="btn btn-sm btn-bims w-100 mt-2">
-                                            <i class="fas fa-calendar-check me-1"></i> Login to book
+                                            <i class="fas fa-calendar-check me-1"></i> {{ __('Login to book') }}
                                         </a>
                                     @endif
                                 </div>

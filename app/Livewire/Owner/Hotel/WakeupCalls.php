@@ -105,15 +105,15 @@ class WakeupCalls extends Component
 
             if ($this->editMode && $this->callId) {
                 WakeupCall::findOrFail($this->callId)->update($data);
-                session()->flash('message', 'Wakeup call updated successfully.');
+                session()->flash('message', __('Wakeup call updated successfully.'));
             } else {
                 WakeupCall::create($data);
-                session()->flash('message', 'Wakeup call scheduled successfully.');
+                session()->flash('message', __('Wakeup call scheduled successfully.'));
             }
 
             $this->closeModal();
         } catch (\Exception $e) {
-            session()->flash('error', 'Operation failed: ' . $e->getMessage());
+            session()->flash('error', __('Operation failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -157,9 +157,9 @@ class WakeupCalls extends Component
                 ]);
             }
 
-            session()->flash('message', 'Wakeup call marked as delivered.');
+            session()->flash('message', __('Wakeup call marked as delivered.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Delivery failed: ' . $e->getMessage());
+            session()->flash('error', __('Delivery failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -167,9 +167,9 @@ class WakeupCalls extends Component
     {
         try {
             WakeupCall::findOrFail($id)->update(['status' => 'missed']);
-            session()->flash('message', 'Wakeup call marked as missed.');
+            session()->flash('message', __('Wakeup call marked as missed.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Update failed: ' . $e->getMessage());
+            session()->flash('error', __('Update failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -177,9 +177,9 @@ class WakeupCalls extends Component
     {
         try {
             WakeupCall::findOrFail($id)->update(['status' => 'cancelled']);
-            session()->flash('message', 'Wakeup call cancelled.');
+            session()->flash('message', __('Wakeup call cancelled.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Cancel failed: ' . $e->getMessage());
+            session()->flash('error', __('Cancel failed: :error', ['error' => $e->getMessage()]));
         }
     }
 

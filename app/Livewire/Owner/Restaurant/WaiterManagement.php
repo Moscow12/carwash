@@ -107,7 +107,7 @@ class WaiterManagement extends Component
                 ->first();
 
             if ($existing) {
-                session()->flash('error', 'Table is already assigned to a waiter.');
+                session()->flash('error', __('Table is already assigned to a waiter.'));
                 return;
             }
 
@@ -122,10 +122,10 @@ class WaiterManagement extends Component
             // Update table status to occupied
             PosTable::find($this->table_id)->update(['status' => 'occupied']);
 
-            session()->flash('message', 'Waiter assigned successfully.');
+            session()->flash('message', __('Waiter assigned successfully.'));
             $this->closeModal();
         } catch (\Exception $e) {
-            session()->flash('error', 'Assignment failed: ' . $e->getMessage());
+            session()->flash('error', __('Assignment failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -138,9 +138,9 @@ class WaiterManagement extends Component
             // Update table status to available
             PosTable::find($assignment->table_id)->update(['status' => 'available']);
 
-            session()->flash('message', 'Assignment released successfully.');
+            session()->flash('message', __('Assignment released successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Release failed: ' . $e->getMessage());
+            session()->flash('error', __('Release failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -150,9 +150,9 @@ class WaiterManagement extends Component
             $assignment = WaiterAssignment::findOrFail($assignmentId);
             $assignment->update(['staff_id' => $newStaffId]);
 
-            session()->flash('message', 'Waiter reassigned successfully.');
+            session()->flash('message', __('Waiter reassigned successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Reassignment failed: ' . $e->getMessage());
+            session()->flash('error', __('Reassignment failed: :error', ['error' => $e->getMessage()]));
         }
     }
 

@@ -2,19 +2,19 @@
     <!-- Page Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h4 class="mb-1 fw-bold">Regions Management</h4>
-            <nav aria-label="breadcrumb">
+            <h4 class="mb-1 fw-bold">{{ __('Regions Management') }}</h4>
+            <nav aria-label="{{ __('breadcrumb') }}">
                 <ol class="breadcrumb mb-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}" class="text-decoration-none">Dashboard</a></li>
-                    <li class="breadcrumb-item">Locations</li>
-                    <li class="breadcrumb-item active">Regions</li>
+                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}" class="text-decoration-none">{{ __('Dashboard') }}</a></li>
+                    <li class="breadcrumb-item">{{ __('Locations') }}</li>
+                    <li class="breadcrumb-item active">{{ __('Regions') }}</li>
                 </ol>
             </nav>
         </div>
         <div>
             @livewire('dashboard.locations.import-locations')
             <button wire:click="openModal" class="btn btn-primary ms-2">
-                <i class="ti ti-plus me-1"></i>Add Region
+                <i class="ti ti-plus me-1"></i>{{ __('Add Region') }}
             </button>
         </div>
     </div>
@@ -30,12 +30,12 @@
         <div class="card-header">
             <div class="row align-items-center">
                 <div class="col">
-                    <h5 class="card-title mb-0">All Regions</h5>
+                    <h5 class="card-title mb-0">{{ __('All Regions') }}</h5>
                 </div>
                 <div class="col-auto">
                     <div class="input-group input-group-sm" style="width: 250px;">
                         <span class="input-group-text bg-transparent"><i class="ti ti-search"></i></span>
-                        <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="Search regions...">
+                        <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="{{ __('Search regions...') }}">
                     </div>
                 </div>
             </div>
@@ -46,9 +46,9 @@
                     <thead class="bg-light">
                         <tr>
                             <th class="px-4 py-3">#</th>
-                            <th class="py-3">Name</th>
-                            <th class="py-3">Country</th>
-                            <th class="py-3 text-end px-4">Actions</th>
+                            <th class="py-3">{{ __('Name') }}</th>
+                            <th class="py-3">{{ __('Country') }}</th>
+                            <th class="py-3 text-end px-4">{{ __('Actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -63,12 +63,12 @@
                                         <span class="fw-semibold">{{ $region->name }}</span>
                                     </div>
                                 </td>
-                                <td><span class="badge bg-success">{{ $region->country->name ?? 'N/A' }}</span></td>
+                                <td><span class="badge bg-success">{{ $region->country->name ?? __('N/A') }}</span></td>
                                 <td class="text-end px-4">
                                     <button wire:click="edit('{{ $region->id }}')" class="btn btn-sm btn-outline-primary me-1">
                                         <i class="ti ti-edit"></i>
                                     </button>
-                                    <button wire:click="delete('{{ $region->id }}')" wire:confirm="Are you sure?" class="btn btn-sm btn-outline-danger">
+                                    <button wire:click="delete('{{ $region->id }}')" wire:confirm="{{ __('Are you sure?') }}" class="btn btn-sm btn-outline-danger">
                                         <i class="ti ti-trash"></i>
                                     </button>
                                 </td>
@@ -77,7 +77,7 @@
                             <tr>
                                 <td colspan="4" class="text-center py-4 text-muted">
                                     <i class="ti ti-map-off fs-1 d-block mb-2"></i>
-                                    No regions found
+                                    {{ __('No regions found') }}
                                 </td>
                             </tr>
                         @endforelse
@@ -95,7 +95,7 @@
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">{{ $editMode ? 'Edit Region' : 'Add New Region' }}</h5>
+                        <h5 class="modal-title">{{ $editMode ? __('Edit Region') : __('Add New Region') }}</h5>
                         <button type="button" class="btn-close" wire:click="closeModal"></button>
                     </div>
                     <form wire:submit.prevent="save">
@@ -103,8 +103,8 @@
                             {{-- Using the new Select2 component --}}
                             <x-forms.select2
                                 name="country_id"
-                                label="Country"
-                                placeholder="Search and select a country"
+                                :label="__('Country')"
+                                :placeholder="__('Search and select a country')"
                                 :options="$countries->pluck('name', 'id')"
                                 wire:model="country_id"
                                 required
@@ -112,16 +112,16 @@
                             />
 
                             <div class="mb-3">
-                                <label class="form-label">Region Name</label>
-                                <input type="text" wire:model="name" class="form-control @error('name') is-invalid @enderror" placeholder="e.g., Dodoma">
+                                <label class="form-label">{{ __('Region Name') }}</label>
+                                <input type="text" wire:model="name" class="form-control @error('name') is-invalid @enderror" placeholder="{{ __('e.g., Dodoma') }}">
                                 @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" wire:click="closeModal">Cancel</button>
+                            <button type="button" class="btn btn-secondary" wire:click="closeModal">{{ __('Cancel') }}</button>
                             <button type="submit" class="btn btn-primary">
-                                <span wire:loading.remove wire:target="save">{{ $editMode ? 'Update' : 'Create' }}</span>
-                                <span wire:loading wire:target="save">Saving...</span>
+                                <span wire:loading.remove wire:target="save">{{ $editMode ? __('Update') : __('Create') }}</span>
+                                <span wire:loading wire:target="save">{{ __('Saving...') }}</span>
                             </button>
                         </div>
                     </form>

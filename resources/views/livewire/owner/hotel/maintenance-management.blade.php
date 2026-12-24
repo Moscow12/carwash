@@ -2,11 +2,11 @@
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h4 class="mb-1">Maintenance Management</h4>
-            <p class="text-muted mb-0">Track and manage maintenance requests</p>
+            <h4 class="mb-1">{{ __('Maintenance Management') }}</h4>
+            <p class="text-muted mb-0">{{ __('Track and manage maintenance requests') }}</p>
         </div>
         <button wire:click="openModal" class="btn btn-primary">
-            <i class="ti ti-plus me-1"></i> New Request
+            <i class="ti ti-plus me-1"></i> {{ __('New Request') }}
         </button>
     </div>
 
@@ -29,7 +29,7 @@
     @if($hotels->count() > 1)
         <div class="card shadow-sm mb-4">
             <div class="card-body">
-                <label class="form-label">Select Hotel</label>
+                <label class="form-label">{{ __('Select Hotel') }}</label>
                 <select wire:model.live="selectedHotel" class="form-select">
                     @foreach($hotels as $hotel)
                         <option value="{{ $hotel->id }}">{{ $hotel->name }}</option>
@@ -46,14 +46,14 @@
                 <button class="nav-link {{ $activeTab === 'requests' ? 'active' : '' }}"
                         wire:click="switchTab('requests')"
                         type="button">
-                    <i class="ti ti-tool me-1"></i> Maintenance Requests
+                    <i class="ti ti-tool me-1"></i> {{ __('Maintenance Requests') }}
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link {{ $activeTab === 'preventive' ? 'active' : '' }}"
                         wire:click="switchTab('preventive')"
                         type="button">
-                    <i class="ti ti-calendar-event me-1"></i> Preventive Maintenance
+                    <i class="ti ti-calendar-event me-1"></i> {{ __('Preventive Maintenance') }}
                 </button>
             </li>
         </ul>
@@ -72,7 +72,7 @@
                                         <i class="ti ti-alert-circle"></i>
                                     </div>
                                     <div>
-                                        <h6 class="text-muted mb-1">Open</h6>
+                                        <h6 class="text-muted mb-1">{{ __('Open') }}</h6>
                                         <h3 class="mb-0">{{ $stats['open'] }}</h3>
                                     </div>
                                 </div>
@@ -87,7 +87,7 @@
                                         <i class="ti ti-loader"></i>
                                     </div>
                                     <div>
-                                        <h6 class="text-muted mb-1">In Progress</h6>
+                                        <h6 class="text-muted mb-1">{{ __('In Progress') }}</h6>
                                         <h3 class="mb-0">{{ $stats['in_progress'] }}</h3>
                                     </div>
                                 </div>
@@ -102,7 +102,7 @@
                                         <i class="ti ti-urgent"></i>
                                     </div>
                                     <div>
-                                        <h6 class="text-muted mb-1">Urgent</h6>
+                                        <h6 class="text-muted mb-1">{{ __('Urgent') }}</h6>
                                         <h3 class="mb-0">{{ $stats['urgent'] }}</h3>
                                     </div>
                                 </div>
@@ -117,7 +117,7 @@
                                         <i class="ti ti-currency-dollar"></i>
                                     </div>
                                     <div>
-                                        <h6 class="text-muted mb-1">Total Cost</h6>
+                                        <h6 class="text-muted mb-1">{{ __('Total Cost') }}</h6>
                                         <h3 class="mb-0">{{ number_format($stats['total_cost'], 2) }}</h3>
                                     </div>
                                 </div>
@@ -131,39 +131,39 @@
                     <div class="card-body">
                         <div class="row g-3">
                             <div class="col-md-3">
-                                <label class="form-label">Search</label>
-                                <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="Search...">
+                                <label class="form-label">{{ __('Search') }}</label>
+                                <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="{{ __('Search...') }}">
                             </div>
                             <div class="col-md-3">
-                                <label class="form-label">Category</label>
+                                <label class="form-label">{{ __('Category') }}</label>
                                 <select wire:model.live="categoryFilter" class="form-select">
-                                    <option value="">All Categories</option>
-                                    <option value="plumbing">Plumbing</option>
-                                    <option value="electrical">Electrical</option>
-                                    <option value="AC">AC</option>
-                                    <option value="furniture">Furniture</option>
-                                    <option value="network">Network</option>
-                                    <option value="other">Other</option>
+                                    <option value="">{{ __('All Categories') }}</option>
+                                    <option value="plumbing">{{ __('Plumbing') }}</option>
+                                    <option value="electrical">{{ __('Electrical') }}</option>
+                                    <option value="AC">{{ __('AC') }}</option>
+                                    <option value="furniture">{{ __('Furniture') }}</option>
+                                    <option value="network">{{ __('Network') }}</option>
+                                    <option value="other">{{ __('Other') }}</option>
                                 </select>
                             </div>
                             <div class="col-md-3">
-                                <label class="form-label">Priority</label>
+                                <label class="form-label">{{ __('Priority') }}</label>
                                 <select wire:model.live="priorityFilter" class="form-select">
-                                    <option value="">All Priorities</option>
-                                    <option value="urgent">Urgent</option>
-                                    <option value="high">High</option>
-                                    <option value="normal">Normal</option>
-                                    <option value="low">Low</option>
+                                    <option value="">{{ __('All Priorities') }}</option>
+                                    <option value="urgent">{{ __('Urgent') }}</option>
+                                    <option value="high">{{ __('High') }}</option>
+                                    <option value="normal">{{ __('Normal') }}</option>
+                                    <option value="low">{{ __('Low') }}</option>
                                 </select>
                             </div>
                             <div class="col-md-3">
-                                <label class="form-label">Status</label>
+                                <label class="form-label">{{ __('Status') }}</label>
                                 <select wire:model.live="statusFilter" class="form-select">
-                                    <option value="">All Status</option>
-                                    <option value="open">Open</option>
-                                    <option value="in_progress">In Progress</option>
-                                    <option value="resolved">Resolved</option>
-                                    <option value="closed">Closed</option>
+                                    <option value="">{{ __('All Status') }}</option>
+                                    <option value="open">{{ __('Open') }}</option>
+                                    <option value="in_progress">{{ __('In Progress') }}</option>
+                                    <option value="resolved">{{ __('Resolved') }}</option>
+                                    <option value="closed">{{ __('Closed') }}</option>
                                 </select>
                             </div>
                         </div>
@@ -177,14 +177,14 @@
                             <table class="table table-hover align-middle">
                                 <thead>
                                     <tr>
-                                        <th>Room/Area</th>
-                                        <th>Category</th>
-                                        <th>Description</th>
-                                        <th>Priority</th>
-                                        <th>Status</th>
-                                        <th>Assigned To</th>
-                                        <th>Cost</th>
-                                        <th>Actions</th>
+                                        <th>{{ __('Room/Area') }}</th>
+                                        <th>{{ __('Category') }}</th>
+                                        <th>{{ __('Description') }}</th>
+                                        <th>{{ __('Priority') }}</th>
+                                        <th>{{ __('Status') }}</th>
+                                        <th>{{ __('Assigned To') }}</th>
+                                        <th>{{ __('Cost') }}</th>
+                                        <th>{{ __('Actions') }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -192,9 +192,9 @@
                                         <tr>
                                             <td>
                                                 @if($request->room)
-                                                    <span class="badge bg-primary">Room {{ $request->room->number }}</span>
+                                                    <span class="badge bg-primary">{{ __('Room') }} {{ $request->room->number }}</span>
                                                 @else
-                                                    <span class="badge bg-secondary">Common Area</span>
+                                                    <span class="badge bg-secondary">{{ __('Common Area') }}</span>
                                                 @endif
                                             </td>
                                             <td>
@@ -209,7 +209,7 @@
                                                     ];
                                                 @endphp
                                                 <span class="badge bg-{{ $categoryColors[$request->category] ?? 'secondary' }}">
-                                                    {{ ucfirst($request->category) }}
+                                                    {{ __(ucfirst($request->category)) }}
                                                 </span>
                                             </td>
                                             <td>
@@ -225,7 +225,7 @@
                                                     ];
                                                 @endphp
                                                 <span class="badge bg-{{ $priorityColors[$request->priority] ?? 'secondary' }}">
-                                                    {{ ucfirst($request->priority) }}
+                                                    {{ __(ucfirst($request->priority)) }}
                                                 </span>
                                             </td>
                                             <td>
@@ -238,14 +238,14 @@
                                                     ];
                                                 @endphp
                                                 <span class="badge bg-{{ $statusColors[$request->status] ?? 'secondary' }}">
-                                                    {{ ucfirst(str_replace('_', ' ', $request->status)) }}
+                                                    {{ __(ucfirst(str_replace('_', ' ', $request->status))) }}
                                                 </span>
                                             </td>
                                             <td>
                                                 @if($request->assignedTo)
                                                     <small>{{ $request->assignedTo->name }}</small>
                                                 @else
-                                                    <span class="text-muted">Unassigned</span>
+                                                    <span class="text-muted">{{ __('Unassigned') }}</span>
                                                 @endif
                                             </td>
                                             <td>
@@ -262,25 +262,25 @@
                                                     @if($request->status === 'open')
                                                         <button wire:click="updateStatus('{{ $request->id }}', 'in_progress')"
                                                                 class="btn btn-sm btn-outline-info"
-                                                                title="Start Work">
+                                                                title="{{ __('Start Work') }}">
                                                             <i class="ti ti-player-play"></i>
                                                         </button>
                                                     @elseif($request->status === 'in_progress')
                                                         <button wire:click="updateStatus('{{ $request->id }}', 'resolved')"
                                                                 class="btn btn-sm btn-outline-success"
-                                                                title="Mark Resolved">
+                                                                title="{{ __('Mark Resolved') }}">
                                                             <i class="ti ti-check"></i>
                                                         </button>
                                                     @endif
                                                     <button wire:click="editRequest('{{ $request->id }}')"
                                                             class="btn btn-sm btn-outline-primary"
-                                                            title="Edit">
+                                                            title="{{ __('Edit') }}">
                                                         <i class="ti ti-edit"></i>
                                                     </button>
                                                     <button wire:click="delete('{{ $request->id }}')"
-                                                            wire:confirm="Are you sure you want to delete this request?"
+                                                            wire:confirm="{{ __('Are you sure you want to delete this request?') }}"
                                                             class="btn btn-sm btn-outline-danger"
-                                                            title="Delete">
+                                                            title="{{ __('Delete') }}">
                                                         <i class="ti ti-trash"></i>
                                                     </button>
                                                 </div>
@@ -290,7 +290,7 @@
                                         <tr>
                                             <td colspan="8" class="text-center py-5">
                                                 <i class="ti ti-tool fs-1 text-muted"></i>
-                                                <p class="text-muted mt-2">No maintenance requests found</p>
+                                                <p class="text-muted mt-2">{{ __('No maintenance requests found') }}</p>
                                             </td>
                                         </tr>
                                     @endforelse
@@ -311,9 +311,9 @@
                 <div class="card shadow-sm">
                     <div class="card-body text-center py-5">
                         <i class="ti ti-calendar-event fs-1 text-muted"></i>
-                        <h5 class="mt-3">Preventive Maintenance Schedule</h5>
-                        <p class="text-muted">Schedule and track preventive maintenance tasks for equipment and facilities</p>
-                        <p class="text-info"><small>This feature will include scheduled maintenance tasks, equipment tracking, and automated reminders</small></p>
+                        <h5 class="mt-3">{{ __('Preventive Maintenance Schedule') }}</h5>
+                        <p class="text-muted">{{ __('Schedule and track preventive maintenance tasks for equipment and facilities') }}</p>
+                        <p class="text-info"><small>{{ __('This feature will include scheduled maintenance tasks, equipment tracking, and automated reminders') }}</small></p>
                     </div>
                 </div>
             @endif
@@ -322,8 +322,8 @@
         <div class="card shadow-sm">
             <div class="card-body text-center py-5">
                 <i class="ti ti-bed fs-1 text-muted"></i>
-                <h5 class="mt-3">No Hotel Selected</h5>
-                <p class="text-muted">Please select a hotel to manage maintenance</p>
+                <h5 class="mt-3">{{ __('No Hotel Selected') }}</h5>
+                <p class="text-muted">{{ __('Please select a hotel to manage maintenance') }}</p>
             </div>
         </div>
     @endif
@@ -336,7 +336,7 @@
                     <div class="modal-header">
                         <h5 class="modal-title">
                             <i class="ti ti-tool me-2"></i>
-                            {{ $editMode ? 'Edit Maintenance Request' : 'New Maintenance Request' }}
+                            {{ $editMode ? __('Edit Maintenance Request') : __('New Maintenance Request') }}
                         </h5>
                         <button type="button" class="btn-close" wire:click="closeModal"></button>
                     </div>
@@ -344,50 +344,50 @@
                         <form wire:submit.prevent="save">
                             <div class="row g-3">
                                 <div class="col-md-6">
-                                    <label class="form-label">Room/Area</label>
+                                    <label class="form-label">{{ __('Room/Area') }}</label>
                                     <select wire:model="room_id" class="form-select @error('room_id') is-invalid @enderror">
-                                        <option value="">Common Area</option>
+                                        <option value="">{{ __('Common Area') }}</option>
                                         @foreach($rooms as $room)
-                                            <option value="{{ $room->id }}">Room {{ $room->number }}</option>
+                                            <option value="{{ $room->id }}">{{ __('Room') }} {{ $room->number }}</option>
                                         @endforeach
                                     </select>
                                     @error('room_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">Category <span class="text-danger">*</span></label>
+                                    <label class="form-label">{{ __('Category') }} <span class="text-danger">*</span></label>
                                     <select wire:model="category" class="form-select @error('category') is-invalid @enderror">
-                                        <option value="plumbing">Plumbing</option>
-                                        <option value="electrical">Electrical</option>
-                                        <option value="AC">AC</option>
-                                        <option value="furniture">Furniture</option>
-                                        <option value="network">Network</option>
-                                        <option value="other">Other</option>
+                                        <option value="plumbing">{{ __('Plumbing') }}</option>
+                                        <option value="electrical">{{ __('Electrical') }}</option>
+                                        <option value="AC">{{ __('AC') }}</option>
+                                        <option value="furniture">{{ __('Furniture') }}</option>
+                                        <option value="network">{{ __('Network') }}</option>
+                                        <option value="other">{{ __('Other') }}</option>
                                     </select>
                                     @error('category')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
                                 <div class="col-12">
-                                    <label class="form-label">Description <span class="text-danger">*</span></label>
-                                    <textarea wire:model="description" class="form-control @error('description') is-invalid @enderror" rows="3" placeholder="Describe the issue..."></textarea>
+                                    <label class="form-label">{{ __('Description') }} <span class="text-danger">*</span></label>
+                                    <textarea wire:model="description" class="form-control @error('description') is-invalid @enderror" rows="3" placeholder="{{ __('Describe the issue...') }}"></textarea>
                                     @error('description')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
                                 <div class="col-md-4">
-                                    <label class="form-label">Priority <span class="text-danger">*</span></label>
+                                    <label class="form-label">{{ __('Priority') }} <span class="text-danger">*</span></label>
                                     <select wire:model="priority" class="form-select @error('priority') is-invalid @enderror">
-                                        <option value="low">Low</option>
-                                        <option value="normal">Normal</option>
-                                        <option value="high">High</option>
-                                        <option value="urgent">Urgent</option>
+                                        <option value="low">{{ __('Low') }}</option>
+                                        <option value="normal">{{ __('Normal') }}</option>
+                                        <option value="high">{{ __('High') }}</option>
+                                        <option value="urgent">{{ __('Urgent') }}</option>
                                     </select>
                                     @error('priority')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
 
                                 <div class="col-md-4">
-                                    <label class="form-label">Assigned To</label>
+                                    <label class="form-label">{{ __('Assigned To') }}</label>
                                     <select wire:model="assigned_to" class="form-select">
-                                        <option value="">Unassigned</option>
+                                        <option value="">{{ __('Unassigned') }}</option>
                                         @foreach($staff as $member)
                                             <option value="{{ $member->id }}">{{ $member->name }}</option>
                                         @endforeach
@@ -395,13 +395,13 @@
                                 </div>
 
                                 <div class="col-md-4">
-                                    <label class="form-label">Estimated Cost</label>
+                                    <label class="form-label">{{ __('Estimated Cost') }}</label>
                                     <input type="number" wire:model="estimated_cost" class="form-control" step="0.01" min="0">
                                 </div>
 
                                 @if($editMode)
                                     <div class="col-md-12">
-                                        <label class="form-label">Actual Cost</label>
+                                        <label class="form-label">{{ __('Actual Cost') }}</label>
                                         <input type="number" wire:model="actual_cost" class="form-control" step="0.01" min="0">
                                     </div>
                                 @endif
@@ -410,11 +410,11 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" wire:click="closeModal">
-                            <i class="ti ti-x me-1"></i> Cancel
+                            <i class="ti ti-x me-1"></i> {{ __('Cancel') }}
                         </button>
                         <button type="button" class="btn btn-primary" wire:click="save">
                             <i class="ti ti-device-floppy me-1"></i>
-                            {{ $editMode ? 'Update Request' : 'Create Request' }}
+                            {{ $editMode ? __('Update Request') : __('Create Request') }}
                         </button>
                     </div>
                 </div>

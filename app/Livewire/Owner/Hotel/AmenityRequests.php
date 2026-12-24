@@ -117,15 +117,15 @@ class AmenityRequests extends Component
 
             if ($this->editMode && $this->requestId) {
                 HotelAmenityRequest::findOrFail($this->requestId)->update($data);
-                session()->flash('message', 'Amenity request updated successfully.');
+                session()->flash('message', __('Amenity request updated successfully.'));
             } else {
                 HotelAmenityRequest::create($data);
-                session()->flash('message', 'Amenity request created successfully.');
+                session()->flash('message', __('Amenity request created successfully.'));
             }
 
             $this->closeModal();
         } catch (\Exception $e) {
-            session()->flash('error', 'Operation failed: ' . $e->getMessage());
+            session()->flash('error', __('Operation failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -151,9 +151,9 @@ class AmenityRequests extends Component
     {
         try {
             HotelAmenityRequest::findOrFail($id)->update(['status' => 'in_progress']);
-            session()->flash('message', 'Request marked as in progress.');
+            session()->flash('message', __('Request marked as in progress.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Update failed: ' . $e->getMessage());
+            session()->flash('error', __('Update failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -165,9 +165,9 @@ class AmenityRequests extends Component
                 'delivered_at' => now(),
                 'delivered_by' => Auth::user()->staff->id ?? null,
             ]);
-            session()->flash('message', 'Request marked as delivered.');
+            session()->flash('message', __('Request marked as delivered.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Delivery failed: ' . $e->getMessage());
+            session()->flash('error', __('Delivery failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -175,9 +175,9 @@ class AmenityRequests extends Component
     {
         try {
             HotelAmenityRequest::findOrFail($id)->update(['status' => 'cancelled']);
-            session()->flash('message', 'Request cancelled.');
+            session()->flash('message', __('Request cancelled.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Cancel failed: ' . $e->getMessage());
+            session()->flash('error', __('Cancel failed: :error', ['error' => $e->getMessage()]));
         }
     }
 

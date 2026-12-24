@@ -3,7 +3,7 @@
         <div class="mb-8 d-md-flex justify-content-between align-items-center">
             <div>
                 <h1 class="mb-3 h2">{{ $title }}</h1>
-                <nav aria-label="breadcrumb">
+                <nav aria-label="{{ __('breadcrumb') }}">
                     <ol class="breadcrumb">
                         @foreach($breadcrumbs as $crumb)
                             @if(!$loop->last)

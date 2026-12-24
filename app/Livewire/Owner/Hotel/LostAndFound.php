@@ -121,7 +121,7 @@ class LostAndFound extends Component
 
         try {
             if (!$this->selectedHotel) {
-                session()->flash('error', 'Please select a hotel first.');
+                session()->flash('error', __('Please select a hotel first.'));
                 return;
             }
 
@@ -131,7 +131,7 @@ class LostAndFound extends Component
                 ->first();
 
             if (!$defaultBranch) {
-                session()->flash('error', 'No active branch found for this hotel. Please create a branch first.');
+                session()->flash('error', __('No active branch found for this hotel. Please create a branch first.'));
                 return;
             }
 
@@ -165,15 +165,15 @@ class LostAndFound extends Component
             if ($this->editMode && $this->itemId) {
                 $item = LostAndFoundModel::findOrFail($this->itemId);
                 $item->update($data);
-                session()->flash('message', 'Lost & Found item updated successfully.');
+                session()->flash('message', __('Lost & Found item updated successfully.'));
             } else {
                 LostAndFoundModel::create($data);
-                session()->flash('message', 'Lost & Found item logged successfully.');
+                session()->flash('message', __('Lost & Found item logged successfully.'));
             }
 
             $this->closeModal();
         } catch (\Exception $e) {
-            session()->flash('error', 'Failed to log item: ' . $e->getMessage());
+            session()->flash('error', __('Failed to log item: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -182,9 +182,9 @@ class LostAndFound extends Component
         try {
             $item = LostAndFoundModel::findOrFail($itemId);
             $item->update(['status' => $newStatus]);
-            session()->flash('message', 'Item status updated to ' . ucfirst($newStatus));
+            session()->flash('message', __('Item status updated to :new_status', ['new_status' => __(ucfirst($newStatus))]));
         } catch (\Exception $e) {
-            session()->flash('error', 'Update failed: ' . $e->getMessage());
+            session()->flash('error', __('Update failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -211,9 +211,9 @@ class LostAndFound extends Component
     {
         try {
             LostAndFoundModel::findOrFail($id)->delete();
-            session()->flash('message', 'Lost & Found item deleted successfully.');
+            session()->flash('message', __('Lost & Found item deleted successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Failed to delete item: ' . $e->getMessage());
+            session()->flash('error', __('Failed to delete item: :error', ['error' => $e->getMessage()]));
         }
     }
 

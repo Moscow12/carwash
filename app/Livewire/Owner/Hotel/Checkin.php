@@ -70,7 +70,7 @@ class Checkin extends Component
             ->findOrFail($reservationId);
 
         if (!in_array($reservation->status, ['confirmed', 'pending'])) {
-            session()->flash('error', 'Only confirmed or pending reservations can be checked in.');
+            session()->flash('error', __('Only confirmed or pending reservations can be checked in.'));
             return;
         }
 
@@ -144,11 +144,11 @@ class Checkin extends Component
 
             DB::commit();
 
-            session()->flash('message', "Guest successfully checked in to Room {$room->number}.");
+            session()->flash('message', __('Guest successfully checked in to Room :number.', ['number' => $room->number]));
             $this->closeModal();
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Check-in failed: ' . $e->getMessage());
+            session()->flash('error', __('Check-in failed: :error', ['error' => $e->getMessage()]));
         }
     }
 

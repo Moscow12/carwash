@@ -2,11 +2,11 @@
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h4 class="mb-1">Product stock history</h4>
-            <p class="text-muted mb-0">View all stock transactions for your products</p>
+            <h4 class="mb-1">{{ __('Product stock history') }}</h4>
+            <p class="text-muted mb-0">{{ __('View all stock transactions for your products') }}</p>
         </div>
         <a href="{{ route('owner.list-items') }}" class="btn btn-outline-secondary">
-            <i class="ti ti-arrow-left me-1"></i> Back to Products
+            <i class="ti ti-arrow-left me-1"></i> {{ __('Back to Products') }}
         </a>
     </div>
 
@@ -20,8 +20,8 @@
                 <div class="col-md-6">
                     <x-forms.select2
                         name="selectedBusiness"
-                        label="Business Location"
-                        placeholder="Select Location"
+                        :label="__('Business Location')"
+                        :placeholder="__('Select Location')"
                         :options="$businesses->pluck('name', 'id')"
                         wire:model.live="selectedBusiness"
                         wrapper="false"
@@ -30,8 +30,8 @@
                 <div class="col-md-6">
                     <x-forms.select2
                         name="itemId"
-                        label="Product"
-                        placeholder="Select Product"
+                        :label="__('Product')"
+                        :placeholder="__('Select Product')"
                         :options="collect($itemsList)->pluck('name', 'id')"
                         wire:model.live="itemId"
                         wrapper="false"
@@ -51,57 +51,57 @@
                 <div class="row">
                     <!-- Quantities In -->
                     <div class="col-md-4">
-                        <h6 class="text-primary mb-3">Quantities In</h6>
+                        <h6 class="text-primary mb-3">{{ __('Quantities In') }}</h6>
                         <table class="table table-sm table-borderless">
                             <tr>
-                                <td class="text-muted">Total Purchase</td>
-                                <td class="text-end fw-medium">{{ number_format($totalPurchase, 2) }} {{ $item->unit?->symbol ?? 'Pc(s)' }}</td>
+                                <td class="text-muted">{{ __('Total Purchase') }}</td>
+                                <td class="text-end fw-medium">{{ number_format($totalPurchase, 2) }} {{ $item->unit?->symbol ?? __('Pc(s)') }}</td>
                             </tr>
                             <tr>
-                                <td class="text-muted">Opening Stock</td>
-                                <td class="text-end fw-medium">{{ number_format($openingStock, 2) }} {{ $item->unit?->symbol ?? 'Pc(s)' }}</td>
+                                <td class="text-muted">{{ __('Opening Stock') }}</td>
+                                <td class="text-end fw-medium">{{ number_format($openingStock, 2) }} {{ $item->unit?->symbol ?? __('Pc(s)') }}</td>
                             </tr>
                             <tr>
-                                <td class="text-muted">Total Sell Return</td>
-                                <td class="text-end fw-medium">{{ number_format($totalSellReturn, 2) }} {{ $item->unit?->symbol ?? 'Pc(s)' }}</td>
+                                <td class="text-muted">{{ __('Total Sell Return') }}</td>
+                                <td class="text-end fw-medium">{{ number_format($totalSellReturn, 2) }} {{ $item->unit?->symbol ?? __('Pc(s)') }}</td>
                             </tr>
                             <tr>
-                                <td class="text-muted">Stock Transfers (In)</td>
-                                <td class="text-end fw-medium">{{ number_format($stockTransfersIn, 2) }} {{ $item->unit?->symbol ?? 'Pc(s)' }}</td>
+                                <td class="text-muted">{{ __('Stock Transfers (In)') }}</td>
+                                <td class="text-end fw-medium">{{ number_format($stockTransfersIn, 2) }} {{ $item->unit?->symbol ?? __('Pc(s)') }}</td>
                             </tr>
                         </table>
                     </div>
 
                     <!-- Quantities Out -->
                     <div class="col-md-4">
-                        <h6 class="text-danger mb-3">Quantities Out</h6>
+                        <h6 class="text-danger mb-3">{{ __('Quantities Out') }}</h6>
                         <table class="table table-sm table-borderless">
                             <tr>
-                                <td class="text-muted">Total Sold</td>
-                                <td class="text-end fw-medium">{{ number_format($totalSold, 2) }} {{ $item->unit?->symbol ?? 'Pc(s)' }}</td>
+                                <td class="text-muted">{{ __('Total Sold') }}</td>
+                                <td class="text-end fw-medium">{{ number_format($totalSold, 2) }} {{ $item->unit?->symbol ?? __('Pc(s)') }}</td>
                             </tr>
                             <tr>
-                                <td class="text-muted">Total Stock Adjustment</td>
-                                <td class="text-end fw-medium">{{ number_format($totalAdjustment, 2) }} {{ $item->unit?->symbol ?? 'Pc(s)' }}</td>
+                                <td class="text-muted">{{ __('Total Stock Adjustment') }}</td>
+                                <td class="text-end fw-medium">{{ number_format($totalAdjustment, 2) }} {{ $item->unit?->symbol ?? __('Pc(s)') }}</td>
                             </tr>
                             <tr>
-                                <td class="text-muted">Total Purchase Return</td>
-                                <td class="text-end fw-medium">{{ number_format($totalPurchaseReturn, 2) }} {{ $item->unit?->symbol ?? 'Pc(s)' }}</td>
+                                <td class="text-muted">{{ __('Total Purchase Return') }}</td>
+                                <td class="text-end fw-medium">{{ number_format($totalPurchaseReturn, 2) }} {{ $item->unit?->symbol ?? __('Pc(s)') }}</td>
                             </tr>
                             <tr>
-                                <td class="text-muted">Stock Transfers (Out)</td>
-                                <td class="text-end fw-medium">{{ number_format($stockTransfersOut, 2) }} {{ $item->unit?->symbol ?? 'Pc(s)' }}</td>
+                                <td class="text-muted">{{ __('Stock Transfers (Out)') }}</td>
+                                <td class="text-end fw-medium">{{ number_format($stockTransfersOut, 2) }} {{ $item->unit?->symbol ?? __('Pc(s)') }}</td>
                             </tr>
                         </table>
                     </div>
 
                     <!-- Totals -->
                     <div class="col-md-4">
-                        <h6 class="text-success mb-3">Totals</h6>
+                        <h6 class="text-success mb-3">{{ __('Totals') }}</h6>
                         <table class="table table-sm table-borderless">
                             <tr>
-                                <td class="text-muted">Current stock</td>
-                                <td class="text-end fw-bold fs-5 text-success">{{ number_format($currentStock, 2) }} {{ $item->unit?->symbol ?? 'Pc(s)' }}</td>
+                                <td class="text-muted">{{ __('Current stock') }}</td>
+                                <td class="text-end fw-bold fs-5 text-success">{{ number_format($currentStock, 2) }} {{ $item->unit?->symbol ?? __('Pc(s)') }}</td>
                             </tr>
                         </table>
                     </div>
@@ -115,30 +115,30 @@
                 <!-- Table Controls -->
                 <div class="row g-3 mb-3 align-items-end" data-print-exclude>
                     <div class="col-md-2">
-                        <label class="form-label small">Show</label>
+                        <label class="form-label small">{{ __('Show') }}</label>
                         <x-forms.select2
                             name="perPage"
-                            placeholder="Show entries"
+                            :placeholder="__('Show entries')"
                             :options="collect(['10' => '10', '25' => '25', '50' => '50', '100' => '100'])"
                             wire:model.live="perPage"
                             wrapper="false"
                         />
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label small">Type</label>
+                        <label class="form-label small">{{ __('Type') }}</label>
                         <x-forms.select2
                             name="typeFilter"
-                            placeholder="All Types"
-                            :options="collect(['' => 'All Types', 'sale' => 'Sale', 'purchase' => 'Purchase', 'restock' => 'Restock', 'adjustment' => 'Adjustment', 'initial_stock' => 'Initial Stock', 'return' => 'Return', 'refund' => 'Refund'])"
+                            :placeholder="__('All Types')"
+                            :options="collect(['' => __('All Types'), 'sale' => __('Sale'), 'purchase' => __('Purchase'), 'restock' => __('Restock'), 'adjustment' => __('Adjustment'), 'initial_stock' => __('Initial Stock'), 'return' => __('Return'), 'refund' => __('Refund')])"
                             wire:model.live="typeFilter"
                             wrapper="false"
                         />
                     </div>
                     <div class="col-md-7">
                         <div class="btn-group btn-group-sm">
-                            <x-print.button title="Stock History" :business="$item->business_id" all class="btn btn-outline-secondary" :meta="[
+                            <x-print.button :title="__('Stock History')" :business="$item->business_id" all class="btn btn-outline-secondary" :meta="[
                                 'Item' => $item->name.($item->sku ? ' (SKU '.$item->sku.')' : ''),
-                                'Type' => $typeFilter ? ucwords(str_replace('_', ' ', $typeFilter)) : 'All transactions',
+                                'Type' => $typeFilter ? ucwords(str_replace('_', ' ', $typeFilter)) : __('All transactions'),
                             ]" />
                         </div>
                     </div>
@@ -149,12 +149,12 @@
                     <table class="table table-hover table-sm mb-0">
                         <thead class="table-light">
                             <tr>
-                                <th>Type</th>
-                                <th class="text-end">Quantity change</th>
-                                <th class="text-end">New Quantity</th>
-                                <th>Date</th>
-                                <th>Reference No</th>
-                                <th>Customer/Supplier</th>
+                                <th>{{ __('Type') }}</th>
+                                <th class="text-end">{{ __('Quantity change') }}</th>
+                                <th class="text-end">{{ __('New Quantity') }}</th>
+                                <th>{{ __('Date') }}</th>
+                                <th>{{ __('Reference No') }}</th>
+                                <th>{{ __('Customer/Supplier') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -167,7 +167,7 @@
                                 <tr>
                                     <td>
                                         <span class="badge bg-{{ $transaction->stock_type === 'in' ? 'success' : 'danger' }}-subtle text-{{ $transaction->stock_type === 'in' ? 'success' : 'danger' }}">
-                                            {{ $transaction->transaction_type_label }}
+                                            {{ __($transaction->transaction_type_label) }}
                                         </span>
                                     </td>
                                     <td class="text-end">
@@ -187,7 +187,7 @@
                                     <td colspan="6" class="text-center py-5">
                                         <div class="text-muted">
                                             <i class="ti ti-history-off fs-1 d-block mb-2"></i>
-                                            No transaction history found
+                                            {{ __('No transaction history found') }}
                                         </div>
                                     </td>
                                 </tr>
@@ -201,7 +201,7 @@
             @if($transactions instanceof \Illuminate\Pagination\LengthAwarePaginator && $transactions->hasPages())
                 <div class="card-footer bg-transparent d-flex justify-content-between align-items-center" data-print-exclude>
                     <div class="text-muted small">
-                        Showing {{ $transactions->firstItem() }} to {{ $transactions->lastItem() }} of {{ $transactions->total() }} entries
+                        {{ __('Showing :first_item to :last_item of :count entries', ['first_item' => $transactions->firstItem(), 'last_item' => $transactions->lastItem(), 'count' => $transactions->total()]) }}
                     </div>
                     {{ $transactions->links() }}
                 </div>
@@ -213,7 +213,7 @@
             <div class="card-body text-center py-5">
                 <div class="text-muted">
                     <i class="ti ti-package fs-1 d-block mb-2"></i>
-                    Please select a product to view its stock history
+                    {{ __('Please select a product to view its stock history') }}
                 </div>
             </div>
         </div>

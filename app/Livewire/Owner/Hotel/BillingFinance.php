@@ -148,11 +148,11 @@ class BillingFinance extends Component
             ]);
 
             DB::commit();
-            session()->flash('message', 'Charge added successfully.');
+            session()->flash('message', __('Charge added successfully.'));
             $this->closeModal();
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Failed to add charge: ' . $e->getMessage());
+            session()->flash('error', __('Failed to add charge: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -189,11 +189,11 @@ class BillingFinance extends Component
             ]);
 
             DB::commit();
-            session()->flash('message', 'Payment recorded successfully.');
+            session()->flash('message', __('Payment recorded successfully.'));
             $this->closeModal();
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Failed to record payment: ' . $e->getMessage());
+            session()->flash('error', __('Failed to record payment: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -229,7 +229,7 @@ class BillingFinance extends Component
                     'rate' => $this->tax_rate,
                     'status' => $this->tax_status,
                 ]);
-                session()->flash('message', 'Tax configuration updated successfully.');
+                session()->flash('message', __('Tax configuration updated successfully.'));
             } else {
                 HotelTaxConfig::create([
                     'business_id' => $this->selectedHotel,
@@ -237,12 +237,12 @@ class BillingFinance extends Component
                     'rate' => $this->tax_rate,
                     'status' => $this->tax_status,
                 ]);
-                session()->flash('message', 'Tax configuration created successfully.');
+                session()->flash('message', __('Tax configuration created successfully.'));
             }
 
             $this->closeModal();
         } catch (\Exception $e) {
-            session()->flash('error', 'Operation failed: ' . $e->getMessage());
+            session()->flash('error', __('Operation failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -250,9 +250,9 @@ class BillingFinance extends Component
     {
         try {
             HotelTaxConfig::findOrFail($id)->delete();
-            session()->flash('message', 'Tax configuration deleted successfully.');
+            session()->flash('message', __('Tax configuration deleted successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', 'Delete failed: ' . $e->getMessage());
+            session()->flash('error', __('Delete failed: :error', ['error' => $e->getMessage()]));
         }
     }
 

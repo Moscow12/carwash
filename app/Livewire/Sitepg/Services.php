@@ -14,6 +14,6 @@ class Services extends Component
 
         return view('livewire.sitepg.services', [
             'publishedServices' => $services,
-        ])->layout('components.layouts.sitepg', ['title' => 'Our Services - BIMS']);
+        ])->layout('components.layouts.sitepg', ['title' => __('Our Services - BIMS')]);
     }
 }

@@ -60,7 +60,7 @@ class ImportLocations extends Component
                 : public_path('tanzania_regions_districts_wards.json');
 
             if (!File::exists($jsonPath)) {
-                session()->flash('error', 'Tanzania locations JSON file not found.');
+                session()->flash('error', __('Tanzania locations JSON file not found.'));
                 $this->importing = false;
                 return;
             }
@@ -70,7 +70,7 @@ class ImportLocations extends Component
             $data = json_decode($jsonContent, true);
 
             if (!$data || !isset($data['data'])) {
-                session()->flash('error', 'Invalid JSON file format.');
+                session()->flash('error', __('Invalid JSON file format.'));
                 $this->importing = false;
                 return;
             }
@@ -160,11 +160,9 @@ class ImportLocations extends Component
 
             DB::commit();
 
-            $message = "Successfully imported {$this->stats['regions']} regions, {$this->stats['districts']} districts, {$this->stats['wards']} wards";
-            if ($this->includeStreets) {
-                $message .= ", and {$this->stats['streets']} streets";
-            }
-            $message .= "!";
+            $message = $this->includeStreets
+                ? __('Successfully imported :regions regions, :districts districts, :wards wards, and :streets streets!', $this->stats)
+                : __('Successfully imported :regions regions, :districts districts, :wards wards!', $this->stats);
 
             session()->flash('success', $message);
             $this->importing = false;
@@ -172,7 +170,7 @@ class ImportLocations extends Component
 
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Import failed: ' . $e->getMessage());
+            session()->flash('error', __('Import failed: :error', ['error' => $e->getMessage()]));
             $this->importing = false;
         }
     }

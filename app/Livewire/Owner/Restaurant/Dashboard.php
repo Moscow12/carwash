@@ -130,7 +130,7 @@ class Dashboard extends Component
             ->toArray();
 
         // Add "All Outlets" option
-        $this->availableOutlets = ['all' => 'All Outlets'] + $this->availableOutlets;
+        $this->availableOutlets = ['all' => __('All Outlets')] + $this->availableOutlets;
 
         if (!$this->selectedOutlet) {
             $this->selectedOutlet = 'all';
@@ -215,7 +215,7 @@ class Dashboard extends Component
 
         $this->revenueData = $revenueByDate->map(function($item) {
             return [
-                'date' => Carbon::parse($item->date)->format('M d'),
+                'date' => Carbon::parse($item->date)->translatedFormat('M d'),
                 'revenue' => (float) $item->revenue,
                 'orders' => (int) $item->orders,
             ];

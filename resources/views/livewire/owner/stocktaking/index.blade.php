@@ -17,22 +17,22 @@
     {{-- Header --}}
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h3 class="mb-1">Stocktaking</h3>
-            <p class="text-muted mb-0">Count your products and approve to update item balances</p>
+            <h3 class="mb-1">{{ __('Stocktaking') }}</h3>
+            <p class="text-muted mb-0">{{ __('Count your products and approve to update item balances') }}</p>
         </div>
         <button wire:click="startCount" class="btn btn-primary" @disabled(!$selectedBusiness)>
             <i class="ti ti-clipboard-plus me-1"></i>
-            {{ $stats['drafts'] > 0 && $selectedBusiness ? 'Continue Draft Count' : 'New Stock Count' }}
+            {{ $stats['drafts'] > 0 && $selectedBusiness ? __('Continue Draft Count') : __('New Stock Count') }}
         </button>
     </div>
 
     {{-- Stats Cards --}}
     @php
         $cards = [
-            ['label' => 'Total Counts', 'value' => number_format($stats['total']), 'icon' => 'clipboard-list', 'color' => 'primary'],
-            ['label' => 'Drafts', 'value' => number_format($stats['drafts']), 'icon' => 'file-pencil', 'color' => 'warning'],
-            ['label' => 'Approved', 'value' => number_format($stats['approved']), 'icon' => 'circle-check', 'color' => 'success'],
-            ['label' => 'Last Approved', 'value' => $stats['last_approved_at'] ? \Illuminate\Support\Carbon::parse($stats['last_approved_at'])->format('d M Y') : '-', 'icon' => 'calendar-check', 'color' => 'info'],
+            ['label' => __('Total Counts'), 'value' => number_format($stats['total']), 'icon' => 'clipboard-list', 'color' => 'primary'],
+            ['label' => __('Drafts'), 'value' => number_format($stats['drafts']), 'icon' => 'file-pencil', 'color' => 'warning'],
+            ['label' => __('Approved'), 'value' => number_format($stats['approved']), 'icon' => 'circle-check', 'color' => 'success'],
+            ['label' => __('Last Approved'), 'value' => $stats['last_approved_at'] ? \Illuminate\Support\Carbon::parse($stats['last_approved_at'])->translatedFormat('d M Y') : '-', 'icon' => 'calendar-check', 'color' => 'info'],
         ];
     @endphp
     <div class="row g-3 mb-4">
@@ -64,7 +64,7 @@
                         <span class="input-group-text bg-transparent border-end-0">
                             <i class="ti ti-search"></i>
                         </span>
-                        <input type="text" wire:model.live.debounce.300ms="search" class="form-control border-start-0 ps-0" placeholder="Search by reference...">
+                        <input type="text" wire:model.live.debounce.300ms="search" class="form-control border-start-0 ps-0" placeholder="{{ __('Search by reference...') }}">
                     </div>
                 </div>
                 <div class="col-md-3">
@@ -76,13 +76,13 @@
                 </div>
                 <div class="col-md-3">
                     <select class="form-select" wire:model.live="statusFilter">
-                        <option value="">All Statuses</option>
-                        <option value="draft">Draft</option>
-                        <option value="approved">Approved</option>
+                        <option value="">{{ __('All Statuses') }}</option>
+                        <option value="draft">{{ __('Draft') }}</option>
+                        <option value="approved">{{ __('Approved') }}</option>
                     </select>
                 </div>
                 <div class="col-md-2 text-end">
-                    <span class="text-muted small">{{ $stocks->total() }} count(s)</span>
+                    <span class="text-muted small">{{ __(':count count(s)', ['count' => $stocks->total()]) }}</span>
                 </div>
             </div>
         </div>
@@ -95,14 +95,14 @@
                 <thead class="table-light">
                     <tr>
                         <th class="border-0" style="width: 50px;">#</th>
-                        <th class="border-0">Reference</th>
-                        <th class="border-0">Date</th>
-                        <th class="border-0 text-end">Items Counted</th>
-                        <th class="border-0 text-end">Net Variance</th>
-                        <th class="border-0">Counted By</th>
-                        <th class="border-0">Approved By</th>
-                        <th class="border-0 text-center">Status</th>
-                        <th class="border-0 text-end" style="width: 120px;">Actions</th>
+                        <th class="border-0">{{ __('Reference') }}</th>
+                        <th class="border-0">{{ __('Date') }}</th>
+                        <th class="border-0 text-end">{{ __('Items Counted') }}</th>
+                        <th class="border-0 text-end">{{ __('Net Variance') }}</th>
+                        <th class="border-0">{{ __('Counted By') }}</th>
+                        <th class="border-0">{{ __('Approved By') }}</th>
+                        <th class="border-0 text-center">{{ __('Status') }}</th>
+                        <th class="border-0 text-end" style="width: 120px;">{{ __('Actions') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -120,7 +120,7 @@
                                 @endif
                             </td>
                             <td>
-                                <div class="fw-medium">{{ $stock->stock_date->format('M d, Y') }}</div>
+                                <div class="fw-medium">{{ $stock->stock_date->translatedFormat('M d, Y') }}</div>
                                 <small class="text-muted">{{ $stock->business?->name }}</small>
                             </td>
                             <td class="text-end fw-medium">{{ number_format($stock->items_count) }}</td>
@@ -131,23 +131,23 @@
                             <td>
                                 {{ $stock->approvedBy?->name ?? '-' }}
                                 @if($stock->approved_at)
-                                    <small class="text-muted d-block">{{ $stock->approved_at->format('M d, Y h:i A') }}</small>
+                                    <small class="text-muted d-block">{{ $stock->approved_at->translatedFormat('M d, Y h:i A') }}</small>
                                 @endif
                             </td>
                             <td class="text-center">
                                 @if($stock->isDraft())
-                                    <span class="badge bg-warning-subtle text-warning">Draft</span>
+                                    <span class="badge bg-warning-subtle text-warning">{{ __('Draft') }}</span>
                                 @else
-                                    <span class="badge bg-success-subtle text-success">Approved</span>
+                                    <span class="badge bg-success-subtle text-success">{{ __('Approved') }}</span>
                                 @endif
                             </td>
                             <td class="text-end">
                                 <div class="btn-group btn-group-sm">
-                                    <a href="{{ route('owner.stocktaking.sheet', $stock) }}" class="btn btn-outline-primary" title="{{ $stock->isDraft() ? 'Continue' : 'View' }}">
+                                    <a href="{{ route('owner.stocktaking.sheet', $stock) }}" class="btn btn-outline-primary" title="{{ $stock->isDraft() ? __('Continue') : __('View') }}">
                                         <i class="ti ti-{{ $stock->isDraft() ? 'edit' : 'eye' }}"></i>
                                     </a>
                                     @if($stock->isDraft())
-                                        <button wire:click="deleteDraft('{{ $stock->id }}')" wire:confirm="Delete this draft stock count?" class="btn btn-outline-danger" title="Delete draft">
+                                        <button wire:click="deleteDraft('{{ $stock->id }}')" wire:confirm="{{ __('Delete this draft stock count?') }}" class="btn btn-outline-danger" title="{{ __('Delete draft') }}">
                                             <i class="ti ti-trash"></i>
                                         </button>
                                     @endif
@@ -160,10 +160,10 @@
                                 <div class="avatar avatar-lg bg-light text-muted rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 64px; height: 64px;">
                                     <i class="ti ti-clipboard-list fs-1"></i>
                                 </div>
-                                <h6 class="text-muted">No stock counts found</h6>
-                                <p class="text-muted small mb-3">Start a stock count to record the current balance of your products</p>
+                                <h6 class="text-muted">{{ __('No stock counts found') }}</h6>
+                                <p class="text-muted small mb-3">{{ __('Start a stock count to record the current balance of your products') }}</p>
                                 <button wire:click="startCount" class="btn btn-primary btn-sm" @disabled(!$selectedBusiness)>
-                                    <i class="ti ti-clipboard-plus me-1"></i> New Stock Count
+                                    <i class="ti ti-clipboard-plus me-1"></i> {{ __('New Stock Count') }}
                                 </button>
                             </td>
                         </tr>

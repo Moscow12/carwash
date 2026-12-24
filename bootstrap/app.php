@@ -13,8 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo('/admin/login');
 
-        // Kick out users whose account has been deactivated, even mid-session.
         $middleware->web(append: [
+            \App\Http\Middleware\SetUserLocale::class,
+            // Kick out users whose account has been deactivated, even mid-session.
             \App\Http\Middleware\EnsureUserIsActive::class,
         ]);
         $middleware->alias([
@@ -22,7 +23,6 @@ return Application::configure(basePath: dirname(__DIR__))
             'business.access' => \App\Http\Middleware\BusinessAccessMiddleware::class,
             'module' => \App\Http\Middleware\EnsureModuleAccess::class,
             'not-rental-only' => \App\Http\Middleware\EnsureNotRentalOnly::class,
-            'user-locale' => \App\Http\Middleware\SetUserLocale::class,
             'subscription.active' => \App\Http\Middleware\EnsureActiveSubscription::class,
         ]);
 

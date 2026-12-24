@@ -9,7 +9,7 @@
         ? $business->loadMissing('settings')
         : ($business ? \App\Models\Business::with('settings')->find($business) : null);
     $settings = $businessModel?->settings;
-    $businessName = $settings?->business_name ?: ($businessModel?->name ?? 'All businesses');
+    $businessName = $settings?->business_name ?: ($businessModel?->name ?? __('All businesses'));
     $address = $settings?->business_address ?: $businessModel?->address;
 @endphp
 <div class="doc-header">
@@ -22,13 +22,13 @@
             <div class="muted">{{ $address }}</div>
         @endif
         @if($settings?->business_phone)
-            <div class="muted">Tel: {{ $settings->business_phone }}</div>
+            <div class="muted">{{ __('Tel') }}: {{ $settings->business_phone }}</div>
         @endif
     </div>
     <div class="meta">
         <h1>{{ $title }}</h1>
         @foreach(array_filter($meta, fn ($value) => $value !== null && $value !== '') as $label => $value)
-            <div><strong>{{ $label }}:</strong> {{ $value }}</div>
+            <div><strong>{{ __($label) }}:</strong> {{ $value }}</div>
         @endforeach
         {{ $slot }}
     </div>

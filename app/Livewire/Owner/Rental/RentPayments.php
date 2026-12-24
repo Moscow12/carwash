@@ -412,7 +412,7 @@ class RentPayments extends Component
                 'businesses' => $this->ownerBusinesses,
                 'agreements' => $agreements,
                 'methods' => $methods,
-                'rollMonthLabel' => $this->rollMonthCarbon()->format('M Y'),
+                'rollMonthLabel' => $this->rollMonthCarbon()->translatedFormat('M Y'),
             ]);
         }
 
@@ -499,7 +499,7 @@ class RentPayments extends Component
             'businesses' => $this->ownerBusinesses,
             'agreements' => $agreements,
             'methods' => $methods,
-            'rollMonthLabel' => $month->format('M Y'),
+            'rollMonthLabel' => $month->translatedFormat('M Y'),
         ]);
     }
 }

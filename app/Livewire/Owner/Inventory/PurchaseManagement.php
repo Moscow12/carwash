@@ -69,7 +69,7 @@ class PurchaseManagement extends Component
         ])->find($purchaseOrderId);
 
         if (!$this->viewingPurchaseOrder) {
-            session()->flash('error', 'Purchase order not found.');
+            session()->flash('error', __('Purchase order not found.'));
             return;
         }
 
@@ -87,7 +87,7 @@ class PurchaseManagement extends Component
         $purchaseOrder = PurchaseOrder::find($purchaseOrderId);
 
         if (!$purchaseOrder) {
-            session()->flash('error', 'Purchase order not found.');
+            session()->flash('error', __('Purchase order not found.'));
             return;
         }
 
@@ -178,10 +178,10 @@ class PurchaseManagement extends Component
 
             DB::commit();
 
-            session()->flash('message', 'Purchase order status updated successfully.');
+            session()->flash('message', __('Purchase order status updated successfully.'));
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Error updating status: ' . $e->getMessage());
+            session()->flash('error', __('Error updating status: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -190,13 +190,13 @@ class PurchaseManagement extends Component
         $purchaseOrder = PurchaseOrder::find($purchaseOrderId);
 
         if (!$purchaseOrder) {
-            session()->flash('error', 'Purchase order not found.');
+            session()->flash('error', __('Purchase order not found.'));
             return;
         }
 
         // Prevent deletion if already received or partially received
         if (in_array($purchaseOrder->status, ['received', 'partially_received'])) {
-            session()->flash('error', 'Cannot delete a purchase order that has items received.');
+            session()->flash('error', __('Cannot delete a purchase order that has items received.'));
             return;
         }
 
@@ -210,10 +210,10 @@ class PurchaseManagement extends Component
 
             DB::commit();
 
-            session()->flash('message', 'Purchase order deleted successfully.');
+            session()->flash('message', __('Purchase order deleted successfully.'));
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Error deleting purchase order: ' . $e->getMessage());
+            session()->flash('error', __('Error deleting purchase order: :error', ['error' => $e->getMessage()]));
             Log::error('Purchase order deletion error: ' . $e->getMessage());
         }
     }

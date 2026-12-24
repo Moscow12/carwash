@@ -135,9 +135,9 @@ class RentalGuideTest extends TestCase
     public function test_language_is_remembered_and_only_known_ones_are_accepted(): void
     {
         $this->withoutMiddleware(\App\Http\Middleware\EnsureUserIsActive::class)->actingAs($this->owner);
-        $this->post('/owner/language/sw')->assertRedirect();
+        $this->post('/language/sw')->assertRedirect();
         $this->assertSame('sw', $this->owner->fresh()->preferredLanguage());
-        $this->post('/owner/language/fr')->assertNotFound();
+        $this->post('/language/fr')->assertNotFound();
 
         app()->setLocale('sw');
         Livewire::actingAs($this->owner)->test(RentalGuide::class)

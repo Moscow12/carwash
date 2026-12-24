@@ -32,6 +32,7 @@
 
     <!-- Navbar nav -->
     <ul class="list-unstyled d-flex align-items-center mb-0 gap-2">
+      <li><x-ui.language-switcher /></li>
       <!-- Light dark mode-->
       <li>
         @if(View::exists('components.ui.theme-switcher'))
@@ -52,7 +53,7 @@
                   <h4 class="mb-0 fs-5">{{ Auth::user()->name }}</h4>
                   <p class="mb-0 text-secondary small">{{ Auth::user()->email }}</p>
                 @else
-                  <h4 class="mb-0 fs-5">Guest</h4>
+                  <h4 class="mb-0 fs-5">{{ __('Guest') }}</h4>
                 @endauth
               </div>
             </div>
@@ -66,11 +67,11 @@
                     <path d="M10 12h4v4h-4z" />
                   </svg>
                 </span>
-                <span>Dashboard</span>
+                <span>{{ __('Dashboard') }}</span>
               </a>
               <a href="{{ route('admin.profile') }}" class="dropdown-item d-flex align-items-center gap-2">
                 <span><i class="ti ti-user fs-5"></i></span>
-                <span>My Profile</span>
+                <span>{{ __('My Profile') }}</span>
               </a>
               <a href="{{ route('admin.settings') }}" class="dropdown-item d-flex align-items-center gap-2">
                 <span>
@@ -80,7 +81,7 @@
                     <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
                   </svg>
                 </span>
-                <span>Settings</span>
+                <span>{{ __('Settings') }}</span>
               </a>
             </div>
 
@@ -97,7 +98,7 @@
                         <path d="M18 15l3 -3" />
                       </svg>
                     </span>
-                    <span>Logout</span>
+                    <span>{{ __('Logout') }}</span>
                   </button>
                 </form>
               @else
@@ -110,7 +111,7 @@
                       <path d="M11 15l-3 -3" />
                     </svg>
                   </span>
-                  <span>Login</span>
+                  <span>{{ __('Login') }}</span>
                 </a>
               @endauth
             </div>

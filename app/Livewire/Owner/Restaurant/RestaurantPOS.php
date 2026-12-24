@@ -404,7 +404,7 @@ class RestaurantPOS extends Component
 
             $this->currentOrder = PosOrder::create($orderData);
         } catch (\Exception $e) {
-            session()->flash('error', 'Error creating order: ' . $e->getMessage());
+            session()->flash('error', __('Error creating order: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -431,7 +431,7 @@ class RestaurantPOS extends Component
                 unset($this->orderItems[$index]);
                 $this->orderItems = array_values($this->orderItems);
             } else {
-                session()->flash('error', 'Cannot remove items already sent to kitchen. Use void instead.');
+                session()->flash('error', __('Cannot remove items already sent to kitchen. Use void instead.'));
             }
         }
 
@@ -460,7 +460,7 @@ class RestaurantPOS extends Component
     public function sendToKitchen()
     {
         if (empty($this->unsentItems)) {
-            session()->flash('error', 'No items to send to kitchen.');
+            session()->flash('error', __('No items to send to kitchen.'));
             return;
         }
 
@@ -538,10 +538,10 @@ class RestaurantPOS extends Component
 
             $this->loadOrder($order->id);
             $this->loadTables();
-            session()->flash('message', 'Order sent to kitchen successfully!');
+            session()->flash('message', __('Order sent to kitchen successfully!'));
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Error sending order to kitchen: ' . $e->getMessage());
+            session()->flash('error', __('Error sending order to kitchen: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -563,7 +563,7 @@ class RestaurantPOS extends Component
     public function voidItem()
     {
         if (!$this->voidReason) {
-            session()->flash('error', 'Please provide a reason for voiding.');
+            session()->flash('error', __('Please provide a reason for voiding.'));
             return;
         }
 
@@ -588,10 +588,10 @@ class RestaurantPOS extends Component
 
                 $this->loadOrder($order->id);
                 $this->closeVoidModal();
-                session()->flash('message', 'Item voided successfully.');
+                session()->flash('message', __('Item voided successfully.'));
             }
         } catch (\Exception $e) {
-            session()->flash('error', 'Error voiding item: ' . $e->getMessage());
+            session()->flash('error', __('Error voiding item: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -654,7 +654,7 @@ class RestaurantPOS extends Component
     public function openPaymentModal()
     {
         if (!$this->currentOrder) {
-            session()->flash('error', 'No active order.');
+            session()->flash('error', __('No active order.'));
             return;
         }
 
@@ -722,7 +722,7 @@ class RestaurantPOS extends Component
     public function processPayment()
     {
         if (!$this->currentOrder) {
-            session()->flash('error', 'No active order to process payment.');
+            session()->flash('error', __('No active order to process payment.'));
             return;
         }
 
@@ -730,13 +730,13 @@ class RestaurantPOS extends Component
         $totalPayment = collect($this->paymentRows)->sum('amount');
 
         if ($totalPayment < $this->total) {
-            session()->flash('error', 'Total payment amount must equal order total.');
+            session()->flash('error', __('Total payment amount must equal order total.'));
             return;
         }
 
         foreach ($this->paymentRows as $index => $row) {
             if (empty($row['method_id']) || $row['amount'] <= 0) {
-                session()->flash('error', 'Please complete all payment rows.');
+                session()->flash('error', __('Please complete all payment rows.'));
                 return;
             }
         }
@@ -746,7 +746,7 @@ class RestaurantPOS extends Component
             $order = PosOrder::find($this->currentOrder['id']);
 
             if (!$order) {
-                throw new \Exception('Order not found.');
+                throw new \Exception(__('Order not found.'));
             }
 
             // Update order status
@@ -786,10 +786,10 @@ class RestaurantPOS extends Component
             $this->closePaymentModal();
             $this->resetSelection();
             $this->loadTables();
-            session()->flash('message', 'Payment processed successfully!');
+            session()->flash('message', __('Payment processed successfully!'));
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Error processing payment: ' . $e->getMessage());
+            session()->flash('error', __('Error processing payment: :error', ['error' => $e->getMessage()]));
         }
     }
 

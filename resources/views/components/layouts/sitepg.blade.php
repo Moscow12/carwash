@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="light">
+<html lang="{{ app()->getLocale() }}" data-bs-theme="light">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="description" content="BIMS - Business Information Management System by TechScales">
     <meta name="author" content="TechScales Company Limited">
-    <title>{{ $title ?? 'BIMS - Business Information Management System' }}</title>
+    <title>{{ $title ?? __('BIMS - Business Information Management System') }}</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon/favicon-32x32.png') }}" />
@@ -371,7 +371,7 @@
         <div class="container">
             <a class="navbar-brand d-flex align-items-center" href="{{ route('site.home') }}">
                 <i class="fas fa-store me-2 text-info fs-4"></i>
-                <span class="navbar-brand-text">BIMS</span>
+                <span class="navbar-brand-text">{{ __('BIMS') }}</span>
             </a>
 
             <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
@@ -381,25 +381,26 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto align-items-center">
                     <li class="nav-item">
-                        <a class="nav-link nav-link-site {{ request()->routeIs('site.home') ? 'active' : '' }}" href="{{ route('site.home') }}">Home</a>
+                        <a class="nav-link nav-link-site {{ request()->routeIs('site.home') ? 'active' : '' }}" href="{{ route('site.home') }}">{{ __('Home') }}</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link nav-link-site {{ request()->routeIs('site.about') ? 'active' : '' }}" href="{{ route('site.about') }}">About</a>
+                        <a class="nav-link nav-link-site {{ request()->routeIs('site.about') ? 'active' : '' }}" href="{{ route('site.about') }}">{{ __('About') }}</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link nav-link-site {{ request()->routeIs('site.services') ? 'active' : '' }}" href="{{ route('site.services') }}">Services</a>
+                        <a class="nav-link nav-link-site {{ request()->routeIs('site.services') ? 'active' : '' }}" href="{{ route('site.services') }}">{{ __('Services') }}</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link nav-link-site {{ request()->routeIs('site.marketplace') || request()->routeIs('site.shop') ? 'active' : '' }}" href="{{ route('site.marketplace') }}">Marketplace</a>
+                        <a class="nav-link nav-link-site {{ request()->routeIs('site.marketplace') || request()->routeIs('site.shop') ? 'active' : '' }}" href="{{ route('site.marketplace') }}">{{ __('Marketplace') }}</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link nav-link-site {{ request()->routeIs('site.contact') ? 'active' : '' }}" href="{{ route('site.contact') }}">Contact Us</a>
+                        <a class="nav-link nav-link-site {{ request()->routeIs('site.contact') ? 'active' : '' }}" href="{{ route('site.contact') }}">{{ __('Contact Us') }}</a>
                     </li>
+                    <li class="nav-item ms-lg-3 my-2 my-lg-0"><x-ui.language-switcher /></li>
                     <li class="nav-item ms-lg-3">
-                        <a class="btn btn-outline-bims btn-sm" href="{{ route('site.login') }}">Login</a>
+                        <a class="btn btn-outline-bims btn-sm" href="{{ route('site.login') }}">{{ __('Login') }}</a>
                     </li>
                     <li class="nav-item ms-2">
-                        <a class="btn btn-bims btn-sm" href="{{ route('site.register') }}">Register</a>
+                        <a class="btn btn-bims btn-sm" href="{{ route('site.register') }}">{{ __('Register') }}</a>
                     </li>
                 </ul>
             </div>
@@ -416,10 +417,10 @@
                 <div class="col-lg-4 col-md-6">
                     <div class="d-flex align-items-center mb-3">
                         <i class="fas fa-store me-2 text-info fs-4"></i>
-                        <span class="navbar-brand-text">BIMS</span>
+                        <span class="navbar-brand-text">{{ __('BIMS') }}</span>
                     </div>
                     <p class="text-white-50 mb-4">
-                        Business Information Management System - one platform to run hotels, restaurants, bars, shops, rentals and carwashes.
+                        {{ __('Business Information Management System - one platform to run hotels, restaurants, bars, shops, rentals and carwashes.') }}
                     </p>
                     <div class="d-flex">
                         <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
@@ -430,25 +431,25 @@
                 </div>
 
                 <div class="col-lg-2 col-md-6">
-                    <h5 class="footer-title">Quick Links</h5>
-                    <a href="{{ route('site.home') }}" class="footer-link">Home</a>
-                    <a href="{{ route('site.about') }}" class="footer-link">About Us</a>
-                    <a href="{{ route('site.services') }}" class="footer-link">Services</a>
-                    <a href="{{ route('site.contact') }}" class="footer-link">Contact</a>
+                    <h5 class="footer-title">{{ __('Quick Links') }}</h5>
+                    <a href="{{ route('site.home') }}" class="footer-link">{{ __('Home') }}</a>
+                    <a href="{{ route('site.about') }}" class="footer-link">{{ __('About Us') }}</a>
+                    <a href="{{ route('site.services') }}" class="footer-link">{{ __('Services') }}</a>
+                    <a href="{{ route('site.contact') }}" class="footer-link">{{ __('Contact') }}</a>
                 </div>
 
                 <div class="col-lg-3 col-md-6">
-                    <h5 class="footer-title">Solutions</h5>
-                    <a href="{{ route('site.services') }}" class="footer-link">Hotel & Lodging</a>
-                    <a href="{{ route('site.services') }}" class="footer-link">Restaurant & Bar</a>
-                    <a href="{{ route('site.services') }}" class="footer-link">POS & Retail</a>
-                    <a href="{{ route('site.services') }}" class="footer-link">Rental & Carwash</a>
+                    <h5 class="footer-title">{{ __('Solutions') }}</h5>
+                    <a href="{{ route('site.services') }}" class="footer-link">{{ __('Hotel & Lodging') }}</a>
+                    <a href="{{ route('site.services') }}" class="footer-link">{{ __('Restaurant & Bar') }}</a>
+                    <a href="{{ route('site.services') }}" class="footer-link">{{ __('POS & Retail') }}</a>
+                    <a href="{{ route('site.services') }}" class="footer-link">{{ __('Rental & Carwash') }}</a>
                 </div>
 
                 <div class="col-lg-3 col-md-6">
-                    <h5 class="footer-title">Contact Info</h5>
+                    <h5 class="footer-title">{{ __('Contact Info') }}</h5>
                     <p class="text-white-50 mb-2">
-                        <i class="fas fa-map-marker-alt me-2 text-info"></i> Dodoma, Tanzania
+                        <i class="fas fa-map-marker-alt me-2 text-info"></i> {{ __('Dodoma, Tanzania') }}
                     </p>
                     <p class="text-white-50 mb-2">
                         <i class="fas fa-phone me-2 text-info"></i> +255 659 811 966
@@ -464,12 +465,12 @@
             <div class="row align-items-center">
                 <div class="col-md-6 text-center text-md-start">
                     <p class="text-white-50 mb-0">
-                        &copy; {{ date('Y') }} BIMS. Developed by <strong class="text-info">TechScales Company Limited</strong>
+                        {{ __('© :date BIMS. Developed by', ['date' => date('Y')]) }} <strong class="text-info">{{ __('TechScales Company Limited') }}</strong>
                     </p>
                 </div>
                 <div class="col-md-6 text-center text-md-end">
-                    <a href="#" class="text-white-50 text-decoration-none me-3">Privacy Policy</a>
-                    <a href="#" class="text-white-50 text-decoration-none">Terms of Service</a>
+                    <a href="#" class="text-white-50 text-decoration-none me-3">{{ __('Privacy Policy') }}</a>
+                    <a href="#" class="text-white-50 text-decoration-none">{{ __('Terms of Service') }}</a>
                 </div>
             </div>
         </div>

@@ -124,7 +124,7 @@ class Category extends Component
         ]);
 
         if (!$this->selectedBusiness) {
-            session()->flash('error', 'Please select a business first.');
+            session()->flash('error', __('Please select a business first.'));
             return;
         }
 
@@ -144,21 +144,21 @@ class Category extends Component
                 if ($category) {
                     // Prevent setting parent to self or own children
                     if ($this->isSubcategory && $this->parent_id === $this->editingId) {
-                        session()->flash('error', 'Category cannot be its own parent.');
+                        session()->flash('error', __('Category cannot be its own parent.'));
                         return;
                     }
                     $category->update($data);
-                    session()->flash('message', 'Category updated successfully.');
+                    session()->flash('message', __('Category updated successfully.'));
                 }
             } else {
                 expense_category::create($data);
-                session()->flash('message', 'Category added successfully.');
+                session()->flash('message', __('Category added successfully.'));
             }
 
             $this->closeModal();
             $this->loadStats();
         } catch (\Exception $e) {
-            session()->flash('error', 'Error saving category: ' . $e->getMessage());
+            session()->flash('error', __('Error saving category: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -169,20 +169,20 @@ class Category extends Component
             if ($category) {
                 // Check if has children
                 if ($category->children()->count() > 0) {
-                    session()->flash('error', 'Cannot delete category with sub-categories. Delete sub-categories first.');
+                    session()->flash('error', __('Cannot delete category with sub-categories. Delete sub-categories first.'));
                     return;
                 }
                 // Check if has expenses
                 if ($category->expenses()->count() > 0) {
-                    session()->flash('error', 'Cannot delete category with expenses. Remove or reassign expenses first.');
+                    session()->flash('error', __('Cannot delete category with expenses. Remove or reassign expenses first.'));
                     return;
                 }
                 $category->delete();
                 $this->loadStats();
-                session()->flash('message', 'Category deleted successfully.');
+                session()->flash('message', __('Category deleted successfully.'));
             }
         } catch (\Exception $e) {
-            session()->flash('error', 'Cannot delete category. It may have associated records.');
+            session()->flash('error', __('Cannot delete category. It may have associated records.'));
         }
     }
 

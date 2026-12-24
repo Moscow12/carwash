@@ -146,11 +146,11 @@ class Itemregister extends Component
             'business_id' => 'required|exists:businesses,id',
             'newCategoryName' => 'required|string|max:255',
         ], [
-            'newCategoryName.required' => 'Enter a name for the new category.',
+            'newCategoryName.required' => __('Enter a name for the new category.'),
         ]);
 
         if (! Auth::user()->assignedBusinesses()->pluck('id')->contains($this->business_id)) {
-            $this->addError('newCategoryName', 'Invalid business selected.');
+            $this->addError('newCategoryName', __('Invalid business selected.'));
             return;
         }
 
@@ -249,7 +249,7 @@ class Itemregister extends Component
         // Verify ownership
         $businessIds = Auth::user()->assignedBusinesses()->pluck('id');
         if (!$businessIds->contains($item->business_id)) {
-            session()->flash('error', 'Unauthorized action.');
+            session()->flash('error', __('Unauthorized action.'));
             $this->showDeleteModal = false;
             return;
         }
@@ -260,7 +260,7 @@ class Itemregister extends Component
         }
 
         $item->delete();
-        session()->flash('message', 'Item deleted successfully.');
+        session()->flash('message', __('Item deleted successfully.'));
         $this->showDeleteModal = false;
         $this->itemId = null;
     }
@@ -272,7 +272,7 @@ class Itemregister extends Component
         // Verify ownership
         $businessIds = Auth::user()->assignedBusinesses()->pluck('id');
         if (!$businessIds->contains($item->business_id)) {
-            session()->flash('error', 'Unauthorized action.');
+            session()->flash('error', __('Unauthorized action.'));
             return;
         }
 
@@ -280,7 +280,7 @@ class Itemregister extends Component
             'status' => $item->status === 'active' ? 'inactive' : 'active'
         ]);
 
-        session()->flash('message', 'Item status updated successfully.');
+        session()->flash('message', __('Item status updated successfully.'));
     }
 
     public function togglePublish($id)
@@ -290,15 +290,15 @@ class Itemregister extends Component
         // Verify ownership
         $businessIds = Auth::user()->assignedBusinesses()->pluck('id');
         if (!$businessIds->contains($item->business_id)) {
-            session()->flash('error', 'Unauthorized action.');
+            session()->flash('error', __('Unauthorized action.'));
             return;
         }
 
         $item->update(['is_published' => ! $item->is_published]);
 
         session()->flash('message', $item->is_published
-            ? 'Item published to the marketplace.'
-            : 'Item unpublished from the marketplace.');
+            ? __('Item published to the marketplace.')
+            : __('Item unpublished from the marketplace.'));
     }
 
     public function save(bool $addAnother = false)
@@ -306,7 +306,7 @@ class Itemregister extends Component
         $this->validate();
 
         if (! category::whereKey($this->category_id)->where('business_id', $this->business_id)->exists()) {
-            $this->addError('category_id', 'Choose a category from this business.');
+            $this->addError('category_id', __('Choose a category from this business.'));
             return;
         }
 
@@ -320,7 +320,7 @@ class Itemregister extends Component
             }
 
             if ($query->exists()) {
-                $this->addError('barcode', 'This barcode is already used by another item in this business.');
+                $this->addError('barcode', __('This barcode is already used by another item in this business.'));
                 return;
             }
         }
@@ -328,7 +328,7 @@ class Itemregister extends Component
         // Verify business ownership
         $businessIds = Auth::user()->assignedBusinesses()->pluck('id');
         if (!$businessIds->contains($this->business_id)) {
-            session()->flash('error', 'Invalid business selected.');
+            session()->flash('error', __('Invalid business selected.'));
             return;
         }
 
@@ -362,7 +362,7 @@ class Itemregister extends Component
         if ($this->editMode) {
             $item = items::whereKey($this->itemId)->whereIn('business_id', $businessIds)->firstOrFail();
             $item->update($data);
-            session()->flash('message', 'Item updated successfully.');
+            session()->flash('message', __('Item updated successfully.'));
         } else {
             $item = items::create($data);
             session()->flash('message', "\"{$item->name}\" added.");

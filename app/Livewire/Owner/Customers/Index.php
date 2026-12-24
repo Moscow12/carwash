@@ -202,8 +202,8 @@ class Index extends Component
             'business_id' => ['required', Rule::in($this->getAccessibleBusinessIds())],
             'status' => 'required|in:active,inactive',
         ], [
-            'business_id.required' => 'Choose a business.',
-            'business_id.in' => 'Choose a business from the list.',
+            'business_id.required' => __('Choose a business.'),
+            'business_id.in' => __('Choose a business from the list.'),
         ]);
 
         try {
@@ -222,17 +222,17 @@ class Index extends Component
                 if ($customer) {
                     unset($data['user_id']); // Don't update user_id on edit
                     $customer->update($data);
-                    session()->flash('message', 'Customer updated successfully.');
+                    session()->flash('message', __('Customer updated successfully.'));
                 }
             } else {
                 customers::create($data);
-                session()->flash('message', 'Customer added successfully.');
+                session()->flash('message', __('Customer added successfully.'));
             }
 
             $this->closeModal();
             $this->loadStats();
         } catch (\Exception $e) {
-            session()->flash('error', 'Error saving customer: ' . $e->getMessage());
+            session()->flash('error', __('Error saving customer: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -244,7 +244,7 @@ class Index extends Component
                 'status' => $customer->status === 'active' ? 'inactive' : 'active',
             ]);
             $this->loadStats();
-            session()->flash('message', 'Customer status updated.');
+            session()->flash('message', __('Customer status updated.'));
         }
     }
 
@@ -254,16 +254,16 @@ class Index extends Component
             $customer = $this->accessibleCustomers()->find($id);
             if ($customer) {
                 if ($customer->hasTransactions()) {
-                    session()->flash('error', "{$customer->name} has transactions and can't be deleted. Deactivate them instead.");
+                    session()->flash('error', __(':customer has transactions and can\'t be deleted. Deactivate them instead.', ['customer' => $customer->name]));
                     return;
                 }
                 $customer->delete();
                 $this->selected = array_values(array_diff($this->selected, [$id]));
                 $this->loadStats();
-                session()->flash('message', 'Customer deleted successfully.');
+                session()->flash('message', __('Customer deleted successfully.'));
             }
         } catch (\Exception $e) {
-            session()->flash('error', 'Cannot delete customer. They may have associated records.');
+            session()->flash('error', __('Cannot delete customer. They may have associated records.'));
         }
     }
 

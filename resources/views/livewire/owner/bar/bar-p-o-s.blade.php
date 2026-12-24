@@ -434,7 +434,7 @@
             </div>
             <div>
                 <select wire:model.live="selectedOutlet" class="form-control-bar" style="width: 200px;">
-                    <option value="">Select Outlet</option>
+                    <option value="">{{ __('Select Outlet') }}</option>
                     @foreach($availableOutlets as $outlet)
                         <option value="{{ $outlet['id'] }}">{{ $outlet['name'] }}</option>
                     @endforeach
@@ -442,17 +442,17 @@
                 @if(count($availableOutlets) === 0 && $selectedBusiness)
                     <a href="{{ route('owner.hotel.pos-outlets') }}" target="_blank"
                        style="color: var(--bar-warning); font-size: 0.75rem; text-decoration: underline; margin-left: 5px;">
-                        + Add Outlet
+                        + {{ __('Add Outlet') }}
                     </a>
                 @endif
             </div>
             @if($currentSession)
                 <div style="color: var(--bar-success); font-weight: 600;">
-                    ● Session Active
+                    ● {{ __('Session Active') }}
                 </div>
             @elseif($selectedOutlet)
                 <div style="color: var(--bar-warning); font-weight: 600;">
-                    ⚠ No Active Session
+                    ⚠ {{ __('No Active Session') }}
                 </div>
             @endif
         </div>
@@ -471,18 +471,18 @@
     <!-- Empty State Alerts -->
     @if(count($availableOutlets) === 0 && $selectedBusiness)
         <div style="padding: 20px; background: var(--bar-warning); color: var(--bar-bg); text-align: center; border-bottom: 2px solid var(--bar-border);">
-            <div style="font-weight: 700; font-size: 1.1rem; margin-bottom: 8px;">⚠ No POS Outlets Found</div>
-            <div style="margin-bottom: 12px;">Please create a POS outlet to start using Bar POS</div>
+            <div style="font-weight: 700; font-size: 1.1rem; margin-bottom: 8px;">⚠ {{ __('No POS Outlets Found') }}</div>
+            <div style="margin-bottom: 12px;">{{ __('Please create a POS outlet to start using Bar POS') }}</div>
             <a href="{{ route('owner.hotel.pos-outlets') }}" class="btn-bar btn-bar-primary" style="display: inline-block; text-decoration: none;">
-                Manage POS Outlets
+                {{ __('Manage POS Outlets') }}
             </a>
         </div>
     @elseif($selectedOutlet && !$currentSession && $sessionRequired)
         <div style="padding: 20px; background: rgba(245, 158, 11, 0.15); color: #f1f5f9; text-align: center; border-bottom: 2px solid var(--bar-warning);">
-            <div style="font-weight: 700; font-size: 1.1rem; margin-bottom: 8px; color: var(--bar-warning);">⚠ No Active POS Session</div>
-            <div style="margin-bottom: 12px; color: #cbd5e1;">Please open a session to process orders and track cash</div>
+            <div style="font-weight: 700; font-size: 1.1rem; margin-bottom: 8px; color: var(--bar-warning);">⚠ {{ __('No Active POS Session') }}</div>
+            <div style="margin-bottom: 12px; color: #cbd5e1;">{{ __('Please open a session to process orders and track cash') }}</div>
             <button wire:click="openSessionModal" class="btn-bar btn-bar-warning" style="display: inline-block;">
-                Open Session
+                {{ __('Open Session') }}
             </button>
         </div>
     @endif
@@ -493,14 +493,14 @@
         <div class="bar-menu">
             <!-- Search -->
             <div style="padding: 15px; background: var(--bar-card);">
-                <input type="text" wire:model.live.debounce.300ms="search" placeholder="Search drinks..." class="search-box">
+                <input type="text" wire:model.live.debounce.300ms="search" placeholder="{{ __('Search drinks...') }}" class="search-box">
             </div>
 
             <!-- Categories -->
             <div class="category-tabs">
                 <button wire:click="$set('selectedCategory', '')"
                         class="category-tab {{ $selectedCategory === '' ? 'active' : '' }}">
-                    All
+                    {{ __('All') }}
                 </button>
                 @foreach($availableCategories as $category)
                     <button wire:click="$set('selectedCategory', '{{ $category['id'] }}')"
@@ -517,7 +517,7 @@
                          class="menu-item-card {{ isset($item['happy_hour_prices']) && count($item['happy_hour_prices']) > 0 ? 'happy-hour' : '' }}">
 
                         @if(isset($item['happy_hour_prices']) && count($item['happy_hour_prices']) > 0)
-                            <div class="happy-hour-tag">HAPPY HOUR</div>
+                            <div class="happy-hour-tag">{{ __('HAPPY HOUR') }}</div>
                         @endif
 
                         <div class="item-name">{{ $item['name'] }}</div>
@@ -545,18 +545,18 @@
                     <div style="grid-column: 1 / -1; text-align: center; padding: 60px 40px; color: #94a3b8;">
                         @if(!$selectedOutlet)
                             <div style="font-size: 2.5rem; margin-bottom: 15px;">📍</div>
-                            <div style="font-size: 1.2rem; font-weight: 600; margin-bottom: 8px; color: #cbd5e1;">Please Select an Outlet</div>
-                            <p style="color: #64748b;">Choose a POS outlet from the dropdown above to view menu items</p>
+                            <div style="font-size: 1.2rem; font-weight: 600; margin-bottom: 8px; color: #cbd5e1;">{{ __('Please Select an Outlet') }}</div>
+                            <p style="color: #64748b;">{{ __('Choose a POS outlet from the dropdown above to view menu items') }}</p>
                         @else
                             <div style="font-size: 2.5rem; margin-bottom: 15px;">🍹</div>
-                            <div style="font-size: 1.2rem; font-weight: 600; margin-bottom: 8px; color: #cbd5e1;">No Menu Items</div>
-                            <p style="color: #64748b; margin-bottom: 15px;">This outlet doesn't have any menu items configured yet</p>
+                            <div style="font-size: 1.2rem; font-weight: 600; margin-bottom: 8px; color: #cbd5e1;">{{ __('No Menu Items') }}</div>
+                            <p style="color: #64748b; margin-bottom: 15px;">{{ __('This outlet doesn\'t have any menu items configured yet') }}</p>
                             @if(count($availableCategories) === 0)
-                                <p style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 15px;">Tip: Create menu categories first, then add items</p>
+                                <p style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 15px;">{{ __('Tip: Create menu categories first, then add items') }}</p>
                             @endif
                             <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
                                 <a href="{{ route('owner.hotel.pos-outlets') }}" target="_blank" class="btn-bar btn-bar-primary" style="text-decoration: none;">
-                                    Manage Menu Items
+                                    {{ __('Manage Menu Items') }}
                                 </a>
                             </div>
                         @endif
@@ -568,19 +568,19 @@
         <!-- Cart Section -->
         <div class="bar-cart">
             <div class="cart-header">
-                <div style="font-size: 1.25rem; font-weight: 700; margin-bottom: 12px;">Current Order</div>
+                <div style="font-size: 1.25rem; font-weight: 700; margin-bottom: 12px;">{{ __('Current Order') }}</div>
 
                 <!-- Customer Selection -->
                 <div style="margin-bottom: 12px;">
                     <div style="display: flex; gap: 8px; align-items: stretch;">
                         <select wire:model="customer_id" class="form-control-bar" style="flex: 1;">
-                            <option value="">Select Customer (Optional)</option>
+                            <option value="">{{ __('Select Customer (Optional)') }}</option>
                             @foreach($availableCustomers as $id => $name)
                                 <option value="{{ $id }}">{{ $name }}</option>
                             @endforeach
                         </select>
                         <button wire:click="openCustomerModal" class="btn-bar btn-bar-primary" style="padding: 8px 12px; white-space: nowrap;">
-                            + Add
+                            + {{ __('Add') }}
                         </button>
                     </div>
                 </div>
@@ -589,20 +589,20 @@
                 <div class="order-mode-selector">
                     <button wire:click="setOrderMode('immediate')"
                             class="mode-btn {{ $orderMode === 'immediate' ? 'active' : '' }}">
-                        Pay Now
+                        {{ __('Pay Now') }}
                     </button>
                     <button wire:click="setOrderMode('tab')"
                             class="mode-btn {{ $orderMode === 'tab' ? 'active' : '' }}">
-                        Add to Tab
+                        {{ __('Add to Tab') }}
                     </button>
                     <button wire:click="openNewTabModal()" class="mode-btn">
-                        New Tab
+                        {{ __('New Tab') }}
                     </button>
                 </div>
 
                 @if($selectedTab)
                     <div style="background: var(--bar-success); padding: 8px 12px; border-radius: 6px; text-align: center; margin-top: 10px;">
-                        <strong>Tab: {{ $selectedTab['tab_no'] }} - {{ $selectedTab['tab_name'] }}</strong>
+                        <strong>{{ __('Tab') }}: {{ $selectedTab['tab_no'] }} - {{ $selectedTab['tab_name'] }}</strong>
                     </div>
                 @endif
             </div>
@@ -636,19 +636,19 @@
                     </div>
                 @empty
                     <div style="text-align: center; padding: 40px; color: #64748b;">
-                        <p>Cart is empty</p>
-                        <p style="font-size: 0.875rem;">Tap items to add</p>
+                        <p>{{ __('Cart is empty') }}</p>
+                        <p style="font-size: 0.875rem;">{{ __('Tap items to add') }}</p>
                     </div>
                 @endforelse
             </div>
 
             <div class="cart-summary">
                 <div class="summary-row">
-                    <span>Items</span>
+                    <span>{{ __('Items') }}</span>
                     <span>{{ $cartItemsCount }}</span>
                 </div>
                 <div class="summary-row total">
-                    <span>Total</span>
+                    <span>{{ __('Total') }}</span>
                     <span>TSh {{ number_format($cartTotal, 0) }}</span>
                 </div>
 
@@ -657,20 +657,20 @@
                         @if($orderMode === 'immediate')
                             <!-- Quick Cash Payment -->
                             <button wire:click="payWithCash" class="btn-bar btn-bar-success" style="width: 100%; font-size: 1.1rem; padding: 15px;">
-                                💵 Pay Cash - TSh {{ number_format($cartTotal, 0) }}
+                                💵 {{ __('Pay Cash') }} - TSh {{ number_format($cartTotal, 0) }}
                             </button>
                             <!-- Other Payment Methods -->
                             <button wire:click="openPaymentModal" class="btn-bar btn-bar-primary" style="width: 100%;">
-                                💳 Other Payment Methods
+                                💳 {{ __('Other Payment Methods') }}
                             </button>
                         @else
                             <button wire:click="processOrder" class="btn-bar btn-bar-warning" style="width: 100%; font-size: 1.1rem; padding: 15px;">
-                                ➕ Add to Tab
+                                ➕ {{ __('Add to Tab') }}
                             </button>
                         @endif
                         <!-- Clear Cart -->
                         <button wire:click="clearCart" class="btn-bar btn-bar-danger" style="width: 100%;">
-                            🗑️ Clear Cart
+                            🗑️ {{ __('Clear Cart') }}
                         </button>
                     </div>
                 @endif
@@ -683,7 +683,7 @@
         <div class="bar-modal" wire:click="closeTabSelector">
             <div class="bar-modal-content" wire:click.stop>
                 <div class="bar-modal-header">
-                    <div class="bar-modal-title">Select Open Tab</div>
+                    <div class="bar-modal-title">{{ __('Select Open Tab') }}</div>
                     <button wire:click="closeTabSelector" class="btn-bar btn-bar-danger">✕</button>
                 </div>
 
@@ -691,15 +691,15 @@
                     <div wire:click="selectTab('{{ $tab['id'] }}')" class="tab-list-item">
                         <div style="font-weight: 700; margin-bottom: 5px;">{{ $tab['tab_no'] }} - {{ $tab['tab_name'] }}</div>
                         <div style="color: #94a3b8; font-size: 0.875rem;">
-                            Balance: TSh {{ number_format($tab['balance'], 0) }}
+                            {{ __('Balance: TSh') }} {{ number_format($tab['balance'], 0) }}
                             @if(isset($tab['customer']['name']))
-                                | Customer: {{ $tab['customer']['name'] }}
+                                | {{ __('Customer') }}: {{ $tab['customer']['name'] }}
                             @endif
                         </div>
                     </div>
                 @empty
                     <div style="text-align: center; padding: 40px; color: #64748b;">
-                        No open tabs found
+                        {{ __('No open tabs found') }}
                     </div>
                 @endforelse
             </div>
@@ -711,20 +711,20 @@
         <div class="bar-modal" wire:click="closeCustomerModal">
             <div class="bar-modal-content" wire:click.stop style="max-width: 500px;">
                 <div class="bar-modal-header">
-                    <div class="bar-modal-title">Add New Customer</div>
+                    <div class="bar-modal-title">{{ __('Add New Customer') }}</div>
                     <button wire:click="closeCustomerModal" class="btn-bar btn-bar-danger">✕</button>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Customer Name *</label>
-                    <input type="text" wire:model="newCustomerName" class="form-control-bar" placeholder="Enter full name" autofocus>
+                    <label class="form-label">{{ __('Customer Name') }} *</label>
+                    <input type="text" wire:model="newCustomerName" class="form-control-bar" placeholder="{{ __('Enter full name') }}" autofocus>
                     @error('newCustomerName')
                         <span style="color: var(--bar-danger); font-size: 0.875rem; margin-top: 4px; display: block;">{{ $message }}</span>
                     @enderror
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Phone Number *</label>
+                    <label class="form-label">{{ __('Phone Number') }} *</label>
                     <input type="tel" wire:model="newCustomerPhone" class="form-control-bar" placeholder="+1234567890">
                     @error('newCustomerPhone')
                         <span style="color: var(--bar-danger); font-size: 0.875rem; margin-top: 4px; display: block;">{{ $message }}</span>
@@ -732,7 +732,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Email (Optional)</label>
+                    <label class="form-label">{{ __('Email (Optional)') }}</label>
                     <input type="email" wire:model="newCustomerEmail" class="form-control-bar" placeholder="customer@example.com">
                     @error('newCustomerEmail')
                         <span style="color: var(--bar-danger); font-size: 0.875rem; margin-top: 4px; display: block;">{{ $message }}</span>
@@ -741,10 +741,10 @@
 
                 <div style="display: flex; gap: 10px; margin-top: 20px;">
                     <button wire:click="closeCustomerModal" class="btn-bar btn-bar-danger" style="flex: 1;">
-                        Cancel
+                        {{ __('Cancel') }}
                     </button>
                     <button wire:click="saveCustomer" class="btn-bar btn-bar-success" style="flex: 1;">
-                        Save Customer
+                        {{ __('Save Customer') }}
                     </button>
                 </div>
             </div>
@@ -756,19 +756,19 @@
         <div class="bar-modal" wire:click="closeNewTabModal">
             <div class="bar-modal-content" wire:click.stop>
                 <div class="bar-modal-header">
-                    <div class="bar-modal-title">Create New Tab</div>
+                    <div class="bar-modal-title">{{ __('Create New Tab') }}</div>
                     <button wire:click="closeNewTabModal" class="btn-bar btn-bar-danger">✕</button>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Tab Name *</label>
-                    <input type="text" wire:model="newTabName" class="form-control-bar" placeholder="e.g., John's Tab, Table 5">
+                    <label class="form-label">{{ __('Tab Name') }} *</label>
+                    <input type="text" wire:model="newTabName" class="form-control-bar" placeholder="{{ __('e.g., John\'s Tab, Table 5') }}">
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Customer (Optional)</label>
+                    <label class="form-label">{{ __('Customer (Optional)') }}</label>
                     <select wire:model="newTabCustomerId" class="form-control-bar">
-                        <option value="">Select Customer</option>
+                        <option value="">{{ __('Select Customer') }}</option>
                         @foreach($availableCustomers as $id => $name)
                             <option value="{{ $id }}">{{ $name }}</option>
                         @endforeach
@@ -777,10 +777,10 @@
 
                 <div style="display: flex; gap: 10px; margin-top: 20px;">
                     <button wire:click="closeNewTabModal" class="btn-bar btn-bar-danger" style="flex: 1;">
-                        Cancel
+                        {{ __('Cancel') }}
                     </button>
                     <button wire:click="createNewTab" class="btn-bar btn-bar-success" style="flex: 1;">
-                        Create Tab
+                        {{ __('Create Tab') }}
                     </button>
                 </div>
             </div>
@@ -792,12 +792,12 @@
         <div class="bar-modal" wire:click="closePaymentModal">
             <div class="bar-modal-content" wire:click.stop>
                 <div class="bar-modal-header">
-                    <div class="bar-modal-title">💳 Payment Methods</div>
+                    <div class="bar-modal-title">💳 {{ __('Payment Methods') }}</div>
                     <button wire:click="closePaymentModal" class="btn-bar btn-bar-danger">✕</button>
                 </div>
 
                 <div style="background: var(--bar-bg); padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid var(--bar-success);">
-                    <div style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 5px;">Total Amount</div>
+                    <div style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 5px;">{{ __('Total Amount') }}</div>
                     <div style="font-size: 1.5rem; font-weight: 700; color: var(--bar-success);">
                         TSh {{ number_format($cartTotal, 0) }}
                     </div>
@@ -807,9 +807,9 @@
                 <div style="margin-bottom: 20px;">
                     @if(count($paymentRows) > 1)
                         <div style="background: rgba(99, 102, 241, 0.1); padding: 8px 12px; border-radius: 6px; margin-bottom: 15px; border-left: 3px solid var(--bar-primary);">
-                            <strong style="color: var(--bar-primary);">💰 Split Payment</strong>
+                            <strong style="color: var(--bar-primary);">💰 {{ __('Split Payment') }}</strong>
                             <span style="color: #94a3b8; font-size: 0.875rem; margin-left: 8px;">
-                                ({{ count($paymentRows) }} methods)
+                                {{ __('(:count methods)', ['count' => count($paymentRows)]) }}
                             </span>
                         </div>
                     @endif
@@ -818,21 +818,21 @@
                         <div class="form-group" style="background: var(--bar-bg); padding: 12px; border-radius: 8px; margin-bottom: 10px;">
                             @if(count($paymentRows) > 1)
                                 <div style="color: #cbd5e1; font-size: 0.875rem; margin-bottom: 8px; font-weight: 600;">
-                                    Payment #{{ $index + 1 }}
+                                    {{ __('Payment #') }}{{ $index + 1 }}
                                 </div>
                             @endif
                             <div style="display: flex; gap: 10px; align-items: end;">
                                 <div style="flex: 1;">
-                                    <label class="form-label">Method</label>
+                                    <label class="form-label">{{ __('Method') }}</label>
                                     <select wire:model="paymentRows.{{ $index }}.payment_method_id" class="form-control-bar">
-                                        <option value="">Select Method</option>
+                                        <option value="">{{ __('Select Method') }}</option>
                                         @foreach($availablePaymentMethods as $method)
                                             <option value="{{ $method['id'] }}">{{ $method['name'] }}</option>
                                         @endforeach
                                     </select>
                                 </div>
                                 <div style="flex: 1;">
-                                    <label class="form-label">Amount (TSh)</label>
+                                    <label class="form-label">{{ __('Amount (TSh)') }}</label>
                                     <input type="number" step="1" wire:model="paymentRows.{{ $index }}.amount" class="form-control-bar" placeholder="0">
                                 </div>
                                 @if(count($paymentRows) > 1)
@@ -846,20 +846,20 @@
                 </div>
 
                 <button wire:click="addPaymentRow" class="btn-bar btn-bar-primary" style="width: 100%; margin-bottom: 20px;">
-                    ➕ Add Another Payment Method (Split Payment)
+                    ➕ {{ __('Add Another Payment Method (Split Payment)') }}
                 </button>
 
                 <div class="form-group">
-                    <label class="form-label">Notes (Optional)</label>
-                    <textarea wire:model="orderNotes" class="form-control-bar" rows="2" placeholder="Add any notes about this order..."></textarea>
+                    <label class="form-label">{{ __('Notes (Optional)') }}</label>
+                    <textarea wire:model="orderNotes" class="form-control-bar" rows="2" placeholder="{{ __('Add any notes about this order...') }}"></textarea>
                 </div>
 
                 <div style="display: flex; gap: 10px; margin-top: 20px;">
                     <button wire:click="closePaymentModal" class="btn-bar btn-bar-danger" style="flex: 1;">
-                        Cancel
+                        {{ __('Cancel') }}
                     </button>
                     <button wire:click="processOrder" class="btn-bar btn-bar-success" style="flex: 2; font-size: 1.05rem;">
-                        ✓ Complete Payment
+                        ✓ {{ __('Complete Payment') }}
                     </button>
                 </div>
             </div>
@@ -871,26 +871,26 @@
         <div class="bar-modal" wire:click="closeSessionModal">
             <div class="bar-modal-content" wire:click.stop style="max-width: 500px;">
                 <div class="bar-modal-header">
-                    <div class="bar-modal-title">Open POS Session</div>
+                    <div class="bar-modal-title">{{ __('Open POS Session') }}</div>
                     <button wire:click="closeSessionModal" class="btn-bar btn-bar-danger">✕</button>
                 </div>
 
                 <div style="background: rgba(99, 102, 241, 0.1); padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid var(--bar-primary);">
                     <div style="font-size: 0.95rem; color: #cbd5e1; line-height: 1.5;">
-                        <strong style="color: #f1f5f9;">Opening a session allows you to:</strong>
+                        <strong style="color: #f1f5f9;">{{ __('Opening a session allows you to') }}:</strong>
                         <ul style="margin: 8px 0 0 0; padding-left: 20px;">
-                            <li>Track cash float and transactions</li>
-                            <li>Process orders and payments</li>
-                            <li>Reconcile at end of shift</li>
+                            <li>{{ __('Track cash float and transactions') }}</li>
+                            <li>{{ __('Process orders and payments') }}</li>
+                            <li>{{ __('Reconcile at end of shift') }}</li>
                         </ul>
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Opening Float (TSh) *</label>
-                    <input type="number" step="0.01" wire:model="openingFloat" class="form-control-bar" placeholder="Enter starting cash amount" autofocus>
+                    <label class="form-label">{{ __('Opening Float (TSh)') }} *</label>
+                    <input type="number" step="0.01" wire:model="openingFloat" class="form-control-bar" placeholder="{{ __('Enter starting cash amount') }}" autofocus>
                     <div style="font-size: 0.85rem; color: #94a3b8; margin-top: 5px;">
-                        The amount of cash in the register at the start of your shift
+                        {{ __('The amount of cash in the register at the start of your shift') }}
                     </div>
                     @error('openingFloat')
                         <span style="color: var(--bar-danger); font-size: 0.875rem; margin-top: 4px; display: block;">{{ $message }}</span>
@@ -899,10 +899,10 @@
 
                 <div style="display: flex; gap: 10px; margin-top: 20px;">
                     <button wire:click="closeSessionModal" class="btn-bar btn-bar-danger" style="flex: 1;">
-                        Cancel
+                        {{ __('Cancel') }}
                     </button>
                     <button wire:click="startSession" class="btn-bar btn-bar-success" style="flex: 2;">
-                        Open Session
+                        {{ __('Open Session') }}
                     </button>
                 </div>
             </div>
@@ -913,7 +913,7 @@
     @if (session()->has('message'))
         <div id="flash-message" style="position: fixed; top: 80px; right: 20px; background: var(--bar-success); color: white; padding: 15px 50px 15px 20px; border-radius: 8px; z-index: 2000; animation: slideIn 0.3s; box-shadow: 0 4px 12px rgba(0,0,0,0.3); max-width: 400px;">
             <button onclick="this.parentElement.remove()" style="position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.2); border: none; color: white; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center;">✕</button>
-            <div style="font-weight: 600; margin-bottom: 4px;">✓ Success</div>
+            <div style="font-weight: 600; margin-bottom: 4px;">✓ {{ __('Success') }}</div>
             <div>{{ session('message') }}</div>
         </div>
     @endif
@@ -921,7 +921,7 @@
     @if (session()->has('error'))
         <div id="flash-error" style="position: fixed; top: 80px; right: 20px; background: var(--bar-danger); color: white; padding: 15px 50px 15px 20px; border-radius: 8px; z-index: 2000; animation: slideIn 0.3s; box-shadow: 0 4px 12px rgba(0,0,0,0.3); max-width: 400px;">
             <button onclick="this.parentElement.remove()" style="position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.2); border: none; color: white; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center;">✕</button>
-            <div style="font-weight: 600; margin-bottom: 4px;">✗ Error</div>
+            <div style="font-weight: 600; margin-bottom: 4px;">✗ {{ __('Error') }}</div>
             <div>{{ session('error') }}</div>
         </div>
     @endif
@@ -929,7 +929,7 @@
     @if (session()->has('warning'))
         <div id="flash-warning" style="position: fixed; top: 80px; right: 20px; background: var(--bar-warning); color: var(--bar-bg); padding: 15px 50px 15px 20px; border-radius: 8px; z-index: 2000; animation: slideIn 0.3s; box-shadow: 0 4px 12px rgba(0,0,0,0.3); max-width: 400px;">
             <button onclick="this.parentElement.remove()" style="position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.2); border: none; color: var(--bar-bg); width: 24px; height: 24px; border-radius: 4px; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center;">✕</button>
-            <div style="font-weight: 600; margin-bottom: 4px;">⚠ Warning</div>
+            <div style="font-weight: 600; margin-bottom: 4px;">⚠ {{ __('Warning') }}</div>
             <div>{{ session('warning') }}</div>
         </div>
     @endif

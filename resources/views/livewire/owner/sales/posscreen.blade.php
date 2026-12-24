@@ -466,23 +466,23 @@
                 <span class="store-icon bg-primary-subtle text-primary"><i class="ti ti-building-store fs-4"></i></span>
                 <div class="min-w-0">
                     @if(count($ownerBusinesses) > 1)
-                        <select wire:model.live="selectedBusiness" class="form-select form-select-sm fw-semibold border-0 ps-0 bg-transparent shadow-none" style="min-height: auto;" aria-label="Business">
+                        <select wire:model.live="selectedBusiness" class="form-select form-select-sm fw-semibold border-0 ps-0 bg-transparent shadow-none" style="min-height: auto;" aria-label="{{ __('Business') }}">
                             @foreach($ownerBusinesses as $id => $name)
                                 <option value="{{ $id }}" wire:key="pos-business-{{ $id }}">{{ $name }}</option>
                             @endforeach
                         </select>
                     @else
-                        <div class="fw-semibold text-truncate">{{ $ownerBusinesses[$selectedBusiness] ?? 'No business' }}</div>
+                        <div class="fw-semibold text-truncate">{{ $ownerBusinesses[$selectedBusiness] ?? __('No business') }}</div>
                     @endif
-                    <small class="text-muted d-none d-sm-block">{{ now()->format('D, M d Y · H:i') }}</small>
+                    <small class="text-muted d-none d-sm-block">{{ now()->translatedFormat('D, M d Y · H:i') }}</small>
                 </div>
             </div>
             <div class="d-flex gap-2 align-items-center">
-                <button wire:click="openRecentModal" class="btn btn-sm btn-outline-secondary" title="Recent sales">
-                    <i class="ti ti-history"></i><span class="d-none d-md-inline ms-1">Recent</span>
+                <button wire:click="openRecentModal" class="btn btn-sm btn-outline-secondary" title="{{ __('Recent sales') }}">
+                    <i class="ti ti-history"></i><span class="d-none d-md-inline ms-1">{{ __('Recent') }}</span>
                 </button>
-                <a href="{{ route('owner.dashboard') }}" class="btn btn-sm btn-outline-secondary" title="Back to dashboard">
-                    <i class="ti ti-arrow-left"></i><span class="d-none d-md-inline ms-1">Back</span>
+                <a href="{{ route('owner.dashboard') }}" class="btn btn-sm btn-outline-secondary" title="{{ __('Back to dashboard') }}">
+                    <i class="ti ti-arrow-left"></i><span class="d-none d-md-inline ms-1">{{ __('Back') }}</span>
                 </a>
             </div>
         </div>
@@ -511,10 +511,10 @@
     {{-- Mobile Tabs --}}
     <div class="pos-tabs">
         <button type="button" :class="{ 'active': view === 'products' }" @click="view = 'products'">
-            <i class="ti ti-layout-grid me-1"></i> Products
+            <i class="ti ti-layout-grid me-1"></i> {{ __('Products') }}
         </button>
         <button type="button" :class="{ 'active': view === 'cart' }" @click="view = 'cart'">
-            <i class="ti ti-shopping-cart me-1"></i> Cart
+            <i class="ti ti-shopping-cart me-1"></i> {{ __('Cart') }}
             @if($cartItemsCount > 0)
                 <span class="badge rounded-pill bg-danger ms-1">{{ $cartItemsCount }}</span>
             @endif
@@ -527,15 +527,15 @@
             <div class="p-3 pb-2 bg-body border-bottom">
                 <div class="input-group mb-2">
                     <span class="input-group-text bg-body"><i class="ti ti-search"></i></span>
-                    <input type="search" wire:model.live.debounce.300ms="search" class="form-control" placeholder="Search products or services..." aria-label="Search products">
-                    <button wire:click="openScanner" class="btn btn-primary" type="button" title="Scan barcode">
-                        <i class="ti ti-scan"></i><span class="d-none d-sm-inline ms-1">Scan</span>
+                    <input type="search" wire:model.live.debounce.300ms="search" class="form-control" placeholder="{{ __('Search products or services...') }}" aria-label="{{ __('Search products') }}">
+                    <button wire:click="openScanner" class="btn btn-primary" type="button" title="{{ __('Scan barcode') }}">
+                        <i class="ti ti-scan"></i><span class="d-none d-sm-inline ms-1">{{ __('Scan') }}</span>
                     </button>
                 </div>
                 @if(count($availableCategories) > 0)
                     <div class="category-chips">
                         <button type="button" wire:click="$set('selectedCategory', '')" class="btn btn-sm {{ $selectedCategory === '' ? 'btn-primary' : 'btn-outline-secondary' }}">
-                            All
+                            {{ __('All') }}
                         </button>
                         @foreach($availableCategories as $categoryId => $categoryName)
                             <button type="button" wire:key="category-chip-{{ $categoryId }}" wire:click="$set('selectedCategory', '{{ $categoryId }}')" class="btn btn-sm {{ $selectedCategory === $categoryId ? 'btn-primary' : 'btn-outline-secondary' }}">
@@ -575,7 +575,7 @@
                             <span class="fw-bold text-primary small">TZS {{ number_format($item['selling_price'], 0) }}</span>
                             <span class="d-inline-flex align-items-center gap-1">
                                 @if($item['require_plate_number'] === 'yes')
-                                    <i class="ti ti-car text-muted" title="Requires plate number"></i>
+                                    <i class="ti ti-car text-muted" title="{{ __('Requires plate number') }}"></i>
                                 @endif
                                 <span class="product-add" aria-hidden="true"><i class="ti ti-plus"></i></span>
                             </span>
@@ -584,10 +584,10 @@
                 @empty
                     <div class="text-center py-5 text-muted" style="grid-column: 1 / -1;">
                         <i class="ti ti-package-off fs-1 d-block mb-2"></i>
-                        {{ $search || $selectedCategory ? 'No products match your filters.' : 'No products available for this business.' }}
+                        {{ $search || $selectedCategory ? __('No products match your filters.') : __('No products available for this business.') }}
                         @if($search || $selectedCategory)
                             <div class="mt-2">
-                                <button type="button" wire:click="clearFilters" class="btn btn-sm btn-outline-primary">Clear filters</button>
+                                <button type="button" wire:click="clearFilters" class="btn btn-sm btn-outline-primary">{{ __('Clear filters') }}</button>
                             </div>
                         @endif
                     </div>
@@ -606,22 +606,22 @@
                 <div class="pos-field served-by d-flex align-items-center gap-2 {{ $staffName ? '' : 'border border-danger' }}">
                     <span class="avatar-initials {{ $staffName ? '' : 'bg-danger' }}">{{ $staffInitials }}</span>
                     <div class="flex-grow-1 min-w-0">
-                        <small class="text-muted d-block lh-1">Served by</small>
+                        <small class="text-muted d-block lh-1">{{ __('Served by') }}</small>
                         {{-- Keyed by business: a reused select keeps showing the previous option, not the staff the sale is recorded under --}}
-                        <select wire:key="served-by-{{ $selectedBusiness }}" wire:model.live="selectedStaff" class="form-select form-select-sm" aria-label="Served by">
+                        <select wire:key="served-by-{{ $selectedBusiness }}" wire:model.live="selectedStaff" class="form-select form-select-sm" aria-label="{{ __('Served by') }}">
                             @if(!$staffName)
-                                <option value="">Select staff member</option>
+                                <option value="">{{ __('Select staff member') }}</option>
                             @endif
                             @foreach($availableStaffs as $staffId => $name)
                                 <option value="{{ $staffId }}" wire:key="staff-option-{{ $staffId }}">
-                                    {{ $name }}{{ $staffId === $defaultStaffId ? ' (You)' : '' }}
+                                    {{ $name }}{{ $staffId === $defaultStaffId ? (' ('.__('You').')') : '' }}
                                 </option>
                             @endforeach
                         </select>
                     </div>
                     @if($defaultStaffId && $selectedStaff !== $defaultStaffId)
-                        <button type="button" wire:click="$set('selectedStaff', '{{ $defaultStaffId }}')" class="btn btn-sm btn-link text-decoration-none" title="Switch back to yourself">
-                            <i class="ti ti-arrow-back-up"></i> Me
+                        <button type="button" wire:click="$set('selectedStaff', '{{ $defaultStaffId }}')" class="btn btn-sm btn-link text-decoration-none" title="{{ __('Switch back to yourself') }}">
+                            <i class="ti ti-arrow-back-up"></i> {{ __('Me') }}
                         </button>
                     @endif
                 </div>
@@ -635,15 +635,15 @@
                             <div class="fw-semibold text-truncate lh-sm">{{ $customer['name'] }}</div>
                             <small class="d-block text-truncate">
                                 @if($customer['balance'] > 0)
-                                    <span class="text-danger fw-semibold"><i class="ti ti-alert-circle"></i> Owes TZS {{ number_format($customer['balance'], 0) }}</span>
-                                    <span class="text-muted">· {{ $customer['invoices'] }} unpaid {{ Str::plural('invoice', $customer['invoices']) }}</span>
+                                    <span class="text-danger fw-semibold"><i class="ti ti-alert-circle"></i> {{ __('Owes TZS') }} {{ number_format($customer['balance'], 0) }}</span>
+                                    <span class="text-muted">· {{ trans_choice(':count unpaid invoice|:count unpaid invoices', $customer['invoices']) }}</span>
                                 @else
-                                    <span class="text-success"><i class="ti ti-circle-check"></i> No pending balance</span>
+                                    <span class="text-success"><i class="ti ti-circle-check"></i> {{ __('No pending balance') }}</span>
                                     @if($customer['phone'])<span class="text-muted">· {{ $customer['phone'] }}</span>@endif
                                 @endif
                             </small>
                         </div>
-                        <button type="button" wire:click="clearCustomer" class="btn btn-sm btn-outline-secondary field-action" title="Change to walk-in customer" aria-label="Remove customer">
+                        <button type="button" wire:click="clearCustomer" class="btn btn-sm btn-outline-secondary field-action" title="{{ __('Change to walk-in customer') }}" aria-label="{{ __('Remove customer') }}">
                             <i class="ti ti-x"></i>
                         </button>
                     </div>
@@ -652,16 +652,16 @@
                          x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
                         <span class="avatar-initials"><i class="ti ti-user"></i></span>
                         <div class="flex-grow-1 min-w-0">
-                            <small class="text-muted d-block lh-1">Customer</small>
+                            <small class="text-muted d-block lh-1">{{ __('Customer') }}</small>
                             <input type="search"
                                    wire:model.live.debounce.250ms="customerSearch"
                                    wire:keydown.enter.prevent="selectFirstCustomer"
                                    x-on:focus="open = true" x-on:input="open = true"
-                                   class="customer-search-input" placeholder="Walk-in · search name or phone"
-                                   autocomplete="off" aria-label="Search customer by name or phone">
+                                   class="customer-search-input" placeholder="{{ __('Walk-in · search name or phone') }}"
+                                   autocomplete="off" aria-label="{{ __('Search customer by name or phone') }}">
                         </div>
                         <span wire:loading wire:target="customerSearch" class="spinner-border spinner-border-sm text-primary"></span>
-                        <button type="button" wire:click="openCustomerModal" class="btn btn-sm btn-outline-primary field-action" title="Add new customer" aria-label="Add new customer">
+                        <button type="button" wire:click="openCustomerModal" class="btn btn-sm btn-outline-primary field-action" title="{{ __('Add new customer') }}" aria-label="{{ __('Add new customer') }}">
                             <i class="ti ti-user-plus"></i>
                         </button>
 
@@ -671,19 +671,19 @@
                                     <button type="button" wire:key="customer-result-{{ $result['id'] }}" wire:click="selectCustomer('{{ $result['id'] }}')" class="customer-result">
                                         <span class="min-w-0">
                                             <span class="d-block fw-semibold text-truncate">{{ $result['name'] }}</span>
-                                            <small class="text-muted">{{ $result['phone'] ?: 'No phone' }}</small>
+                                            <small class="text-muted">{{ $result['phone'] ?: __('No phone') }}</small>
                                         </span>
                                         @if($result['balance'] > 0)
-                                            <span class="badge bg-danger-subtle text-danger-emphasis ms-auto">Owes TZS {{ number_format($result['balance'], 0) }}</span>
+                                            <span class="badge bg-danger-subtle text-danger-emphasis ms-auto">{{ __('Owes TZS') }} {{ number_format($result['balance'], 0) }}</span>
                                         @else
-                                            <span class="badge bg-success-subtle text-success-emphasis ms-auto">No balance</span>
+                                            <span class="badge bg-success-subtle text-success-emphasis ms-auto">{{ __('No balance') }}</span>
                                         @endif
                                     </button>
                                 @empty
                                     <div class="p-3 text-center small text-muted">
-                                        No customer matches "{{ $customerSearch }}".
+                                        {{ __('No customer matches "') }}{{ $customerSearch }}".
                                         <button type="button" wire:click="openCustomerModal" class="btn btn-sm btn-primary d-block mx-auto mt-2">
-                                            <i class="ti ti-user-plus me-1"></i> Add "{{ Str::limit($customerSearch, 20) }}" as new customer
+                                            <i class="ti ti-user-plus me-1"></i> {{ __('Add ":customer_search" as new customer', ['customer_search' => Str::limit($customerSearch, 20)]) }}
                                         </button>
                                     </div>
                                 @endforelse
@@ -700,20 +700,20 @@
                         <div class="d-flex justify-content-between gap-2">
                             <div class="min-w-0">
                                 <div class="fw-semibold text-truncate">{{ $item['name'] }}</div>
-                                <small class="text-muted">TZS {{ number_format($item['price'], 0) }} each</small>
+                                <small class="text-muted">{{ __('TZS :price each', ['price' => number_format($item['price'], 0)]) }}</small>
                                 @if($item['plate_number'])
                                     <span class="badge bg-primary-subtle text-primary ms-1"><i class="ti ti-car"></i> {{ $item['plate_number'] }}</span>
                                 @endif
                             </div>
-                            <button wire:click="removeFromCart('{{ $key }}')" class="btn btn-sm btn-link text-danger p-0 align-self-start" title="Remove {{ $item['name'] }}">
+                            <button wire:click="removeFromCart('{{ $key }}')" class="btn btn-sm btn-link text-danger p-0 align-self-start" title="{{ __('Remove') }} {{ $item['name'] }}">
                                 <i class="ti ti-trash fs-5"></i>
                             </button>
                         </div>
                         <div class="d-flex justify-content-between align-items-center mt-2">
                             <div class="qty-stepper">
-                                <button type="button" wire:click="decrementQuantity('{{ $key }}')" aria-label="Decrease quantity"><i class="ti ti-minus"></i></button>
-                                <input type="number" min="1" inputmode="numeric" value="{{ $item['quantity'] }}" wire:change="updateQuantity('{{ $key }}', $event.target.value)" aria-label="Quantity">
-                                <button type="button" wire:click="incrementQuantity('{{ $key }}')" aria-label="Increase quantity"><i class="ti ti-plus"></i></button>
+                                <button type="button" wire:click="decrementQuantity('{{ $key }}')" aria-label="{{ __('Decrease quantity') }}"><i class="ti ti-minus"></i></button>
+                                <input type="number" min="1" inputmode="numeric" value="{{ $item['quantity'] }}" wire:change="updateQuantity('{{ $key }}', $event.target.value)" aria-label="{{ __('Quantity') }}">
+                                <button type="button" wire:click="incrementQuantity('{{ $key }}')" aria-label="{{ __('Increase quantity') }}"><i class="ti ti-plus"></i></button>
                             </div>
                             <span class="fw-bold">TZS {{ number_format($item['price'] * $item['quantity'], 0) }}</span>
                         </div>
@@ -721,11 +721,11 @@
                 @empty
                     <div class="text-center text-muted py-5 px-3">
                         <div class="cart-empty-icon"><i class="ti ti-shopping-cart fs-1"></i></div>
-                        <div class="fw-semibold">Cart is empty</div>
-                        <small><span class="d-none d-lg-inline">Click</span><span class="d-lg-none">Tap</span> a product to add it.</small>
+                        <div class="fw-semibold">{{ __('Cart is empty') }}</div>
+                        <small><span class="d-none d-lg-inline">{{ __('Click') }}</span><span class="d-lg-none">{{ __('Tap') }}</span> {{ __('a product to add it.') }}</small>
                         <div class="d-lg-none mt-3">
                             <button type="button" class="btn btn-outline-primary btn-sm" @click="view = 'products'">
-                                <i class="ti ti-layout-grid me-1"></i> Browse products
+                                <i class="ti ti-layout-grid me-1"></i> {{ __('Browse products') }}
                             </button>
                         </div>
                     </div>
@@ -735,38 +735,38 @@
             {{-- Totals & payment --}}
             <div class="cart-footer">
                 <div class="d-flex justify-content-between small text-muted mb-1">
-                    <span>{{ $cartItemsCount }} {{ Str::plural('item', $cartItemsCount) }}</span>
-                    <span>Subtotal TZS {{ number_format($cartTotal + $cartDiscount, 0) }}</span>
+                    <span>{{ trans_choice(':count item|:count items', $cartItemsCount) }}</span>
+                    <span>{{ __('Subtotal TZS') }} {{ number_format($cartTotal + $cartDiscount, 0) }}</span>
                 </div>
                 @if($cartDiscount > 0)
                     <div class="d-flex justify-content-between small mb-1">
-                        <span class="text-muted">Discount</span>
+                        <span class="text-muted">{{ __('Discount') }}</span>
                         <span class="text-danger">- TZS {{ number_format($cartDiscount, 0) }}</span>
                     </div>
                 @endif
                 <div class="d-flex justify-content-between align-items-baseline mb-3">
-                    <span class="fw-semibold">Total</span>
+                    <span class="fw-semibold">{{ __('Total') }}</span>
                     <span class="cart-total fs-3 fw-bold text-primary" wire:key="cart-total-{{ $cartTotal }}">TZS {{ number_format($cartTotal, 0) }}</span>
                 </div>
 
                 <button wire:click="quickCashOut" wire:loading.attr="disabled" class="btn btn-success pay-btn w-100 mb-2" @disabled(empty($cart))>
-                    <span wire:loading.remove wire:target="quickCashOut"><i class="ti ti-cash me-1"></i> Pay Cash · TZS {{ number_format($cartTotal, 0) }}</span>
-                    <span wire:loading wire:target="quickCashOut"><span class="spinner-border spinner-border-sm me-1"></span> Processing...</span>
+                    <span wire:loading.remove wire:target="quickCashOut"><i class="ti ti-cash me-1"></i> {{ __('Pay Cash') }} · TZS {{ number_format($cartTotal, 0) }}</span>
+                    <span wire:loading wire:target="quickCashOut"><span class="spinner-border spinner-border-sm me-1"></span> {{ __('Processing...') }}</span>
                 </button>
                 <div class="d-grid gap-2" style="grid-template-columns: repeat(3, 1fr);">
                     <button wire:click="openPaymentModal('card')" class="btn btn-outline-primary pay-btn" @disabled(empty($cart))>
-                        <i class="ti ti-credit-card d-block fs-5"></i><small>Card</small>
+                        <i class="ti ti-credit-card d-block fs-5"></i><small>{{ __('Card') }}</small>
                     </button>
                     <button wire:click="openPaymentModal('multiple')" class="btn btn-outline-primary pay-btn" @disabled(empty($cart))>
-                        <i class="ti ti-arrows-split-2 d-block fs-5"></i><small>Split</small>
+                        <i class="ti ti-arrows-split-2 d-block fs-5"></i><small>{{ __('Split') }}</small>
                     </button>
                     <button wire:click="openPaymentModal('credit')" class="btn btn-outline-primary pay-btn" @disabled(empty($cart))>
-                        <i class="ti ti-file-invoice d-block fs-5"></i><small>Credit</small>
+                        <i class="ti ti-file-invoice d-block fs-5"></i><small>{{ __('Credit') }}</small>
                     </button>
                 </div>
                 @if(!empty($cart))
-                    <button wire:click="clearCart" wire:confirm="Remove all items from the cart?" class="btn btn-link text-danger w-100 mt-1 text-decoration-none">
-                        <i class="ti ti-trash me-1"></i> Clear cart
+                    <button wire:click="clearCart" wire:confirm="{{ __('Remove all items from the cart?') }}" class="btn btn-link text-danger w-100 mt-1 text-decoration-none">
+                        <i class="ti ti-trash me-1"></i> {{ __('Clear cart') }}
                     </button>
                 @endif
             </div>
@@ -778,7 +778,7 @@
         <button type="button" class="btn btn-primary w-100 pay-btn d-flex justify-content-between align-items-center px-3" @click="view = 'cart'" @disabled(empty($cart))>
             <span>
                 <i class="ti ti-shopping-cart me-1"></i>
-                View cart
+                {{ __('View cart') }}
                 @if($cartItemsCount > 0)
                     <span class="badge rounded-pill bg-light text-primary ms-1">{{ $cartItemsCount }}</span>
                 @endif
@@ -793,28 +793,28 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow">
                 <div class="modal-header border-0 pb-0">
-                    <h5 class="modal-title"><i class="ti ti-user-plus me-2"></i> Add Customer</h5>
+                    <h5 class="modal-title"><i class="ti ti-user-plus me-2"></i> {{ __('Add Customer') }}</h5>
                     <button type="button" class="btn-close" wire:click="closeCustomerModal"></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
-                        <label class="form-label">Name <span class="text-danger">*</span></label>
-                        <input type="text" wire:model="newCustomerName" class="form-control" placeholder="Customer name">
+                        <label class="form-label">{{ __('Name') }} <span class="text-danger">*</span></label>
+                        <input type="text" wire:model="newCustomerName" class="form-control" placeholder="{{ __('Customer name') }}">
                         @error('newCustomerName') <small class="text-danger">{{ $message }}</small> @enderror
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Phone <span class="text-danger">*</span></label>
-                        <input type="tel" wire:model="newCustomerPhone" class="form-control" placeholder="Phone number">
+                        <label class="form-label">{{ __('Phone') }} <span class="text-danger">*</span></label>
+                        <input type="tel" wire:model="newCustomerPhone" class="form-control" placeholder="{{ __('Phone number') }}">
                         @error('newCustomerPhone') <small class="text-danger">{{ $message }}</small> @enderror
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Email</label>
-                        <input type="email" wire:model="newCustomerEmail" class="form-control" placeholder="Email (optional)">
+                        <label class="form-label">{{ __('Email') }}</label>
+                        <input type="email" wire:model="newCustomerEmail" class="form-control" placeholder="{{ __('Email (optional)') }}">
                     </div>
                     <div class="d-flex gap-2">
-                        <button wire:click="closeCustomerModal" class="btn btn-light flex-fill">Cancel</button>
+                        <button wire:click="closeCustomerModal" class="btn btn-light flex-fill">{{ __('Cancel') }}</button>
                         <button wire:click="saveCustomer" class="btn btn-primary flex-fill">
-                            <i class="ti ti-check me-1"></i> Save
+                            <i class="ti ti-check me-1"></i> {{ __('Save') }}
                         </button>
                     </div>
                 </div>
@@ -829,7 +829,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow">
                 <div class="modal-header border-0 pb-0">
-                    <h5 class="modal-title"><i class="ti ti-car me-2"></i> Enter Plate Number</h5>
+                    <h5 class="modal-title"><i class="ti ti-car me-2"></i> {{ __('Enter Plate Number') }}</h5>
                     <button type="button" class="btn-close" wire:click="closePlateModal"></button>
                 </div>
                 <div class="modal-body">
@@ -839,12 +839,12 @@
                     </div>
                     @endif
                     <div class="mb-3">
-                        <input type="text" wire:model="plateNumber" wire:keydown.enter="addItemWithPlate" x-init="$nextTick(() => $el.focus())" class="form-control form-control-lg text-center text-uppercase" placeholder="T 123 ABC" style="font-size: 24px; letter-spacing: 2px;" autocomplete="off">
+                        <input type="text" wire:model="plateNumber" wire:keydown.enter="addItemWithPlate" x-init="$nextTick(() => $el.focus())" class="form-control form-control-lg text-center text-uppercase" placeholder="{{ __('T 123 ABC') }}" style="font-size: 24px; letter-spacing: 2px;" autocomplete="off">
                     </div>
                     <div class="d-flex gap-2">
-                        <button wire:click="closePlateModal" class="btn btn-light flex-fill py-3">Cancel</button>
+                        <button wire:click="closePlateModal" class="btn btn-light flex-fill py-3">{{ __('Cancel') }}</button>
                         <button wire:click="addItemWithPlate" class="btn btn-primary flex-fill py-3">
-                            <i class="ti ti-check me-1"></i> Add to Cart
+                            <i class="ti ti-check me-1"></i> {{ __('Add to Cart') }}
                         </button>
                     </div>
                 </div>
@@ -860,7 +860,7 @@
             <div class="modal-content border-0 shadow">
                 <div class="modal-header border-0 pb-0">
                     <h5 class="modal-title">
-                        <i class="ti ti-cash-banknote me-2"></i> Payment
+                        <i class="ti ti-cash-banknote me-2"></i> {{ __('Payment') }}
                     </h5>
                     <button type="button" class="btn-close" wire:click="closePaymentModal"></button>
                 </div>
@@ -874,25 +874,25 @@
                             @if(! $creditCustomer)
                                 <div class="alert alert-warning mb-3">
                                     <i class="ti ti-user-exclamation me-2"></i>
-                                    Select a customer first. A credit sale has to be recorded against someone so they can pay it later.
-                                    <button type="button" wire:click="closePaymentModal" class="btn btn-sm btn-warning d-block mt-2">Choose customer</button>
+                                    {{ __('Select a customer first. A credit sale has to be recorded against someone so they can pay it later.') }}
+                                    <button type="button" wire:click="closePaymentModal" class="btn btn-sm btn-warning d-block mt-2">{{ __('Choose customer') }}</button>
                                 </div>
                             @else
                                 <div class="alert alert-info mb-3">
                                     <i class="ti ti-info-circle me-2"></i>
-                                    This sale will be recorded as <strong>unpaid</strong> for <strong>{{ $creditCustomer['name'] }}</strong>. They can pay later.
+                                    {{ __('This sale will be recorded as') }} <strong>{{ __('unpaid') }}</strong> {{ __('for') }} <strong>{{ $creditCustomer['name'] }}</strong>. {{ __('They can pay later.') }}
                                 </div>
                                 <div class="row g-2 mb-3 text-center">
                                     <div class="col-4">
-                                        <div class="small text-muted">Owes now</div>
+                                        <div class="small text-muted">{{ __('Owes now') }}</div>
                                         <div class="fw-semibold">TZS {{ number_format($creditCustomer['balance'], 0) }}</div>
                                     </div>
                                     <div class="col-4">
-                                        <div class="small text-muted">This sale</div>
+                                        <div class="small text-muted">{{ __('This sale') }}</div>
                                         <div class="fw-semibold">+ TZS {{ number_format($cartTotal, 0) }}</div>
                                     </div>
                                     <div class="col-4">
-                                        <div class="small text-muted">New balance</div>
+                                        <div class="small text-muted">{{ __('New balance') }}</div>
                                         <div class="fw-bold text-danger">TZS {{ number_format($creditCustomer['balance'] + $cartTotal, 0) }}</div>
                                     </div>
                                 </div>
@@ -905,7 +905,7 @@
                                     <div class="card-body p-3">
                                         <div class="row g-2 align-items-end">
                                             <div class="col-md-4">
-                                                <label class="form-label small mb-1">Amount <span class="text-danger">*</span></label>
+                                                <label class="form-label small mb-1">{{ __('Amount') }} <span class="text-danger">*</span></label>
                                                 <div class="input-group input-group-sm">
                                                     <span class="input-group-text">TSh</span>
                                                     <input type="number"
@@ -918,28 +918,28 @@
                                                 </div>
                                             </div>
                                             <div class="col-md-4">
-                                                <label class="form-label small mb-1">Payment Method <span class="text-danger">*</span></label>
+                                                <label class="form-label small mb-1">{{ __('Payment Method') }} <span class="text-danger">*</span></label>
                                                 <x-forms.select2
                                                     name="paymentRows.{{ $index }}.payment_method_id"
                                                     :options="$availablePaymentMethods"
                                                     wire:model.live="paymentRows.{{ $index }}.payment_method_id"
-                                                    placeholder="Select Method"
+                                                    :placeholder="__('Select Method')"
                                                     wrapper="false"
                                                     class="form-select-sm"
                                                 />
                                             </div>
                                             <div class="col-md-3">
-                                                <label class="form-label small mb-1">Note</label>
+                                                <label class="form-label small mb-1">{{ __('Note') }}</label>
                                                 <input type="text"
                                                        wire:model="paymentRows.{{ $index }}.note"
                                                        class="form-control form-control-sm"
-                                                       placeholder="Note...">
+                                                       placeholder="{{ __('Note...') }}">
                                             </div>
                                             <div class="col-md-1">
                                                 @if(count($paymentRows) > 1)
                                                 <button wire:click="removePaymentRow({{ $index }})"
                                                         class="btn btn-outline-danger btn-sm w-100"
-                                                        title="Remove">
+                                                        title="{{ __('Remove') }}">
                                                     <i class="ti ti-x"></i>
                                                 </button>
                                                 @endif
@@ -952,19 +952,19 @@
 
                             {{-- Add Payment Row Button --}}
                             <button wire:click="addPaymentRow" class="btn btn-primary w-100 mb-3">
-                                <i class="ti ti-plus me-1"></i> Add Payment Row
+                                <i class="ti ti-plus me-1"></i> {{ __('Add Payment Row') }}
                             </button>
                             @endif
 
                             {{-- Notes Section --}}
                             <div class="row g-2">
                                 <div class="col-md-6">
-                                    <label class="form-label small">Sell note:</label>
-                                    <textarea wire:model="sellNote" class="form-control form-control-sm" rows="2" placeholder="Sell note"></textarea>
+                                    <label class="form-label small">{{ __('Sell note') }}:</label>
+                                    <textarea wire:model="sellNote" class="form-control form-control-sm" rows="2" placeholder="{{ __('Sell note') }}"></textarea>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label small">Staff note:</label>
-                                    <textarea wire:model="staffNote" class="form-control form-control-sm" rows="2" placeholder="Staff note"></textarea>
+                                    <label class="form-label small">{{ __('Staff note') }}:</label>
+                                    <textarea wire:model="staffNote" class="form-control form-control-sm" rows="2" placeholder="{{ __('Staff note') }}"></textarea>
                                 </div>
                             </div>
                         </div>
@@ -973,28 +973,28 @@
                         <div class="col-md-4 bg-body-tertiary p-3 d-flex flex-column order-first order-md-last">
                             <div class="flex-grow-1">
                                 <div class="mb-3">
-                                    <div class="text-muted small">Total Items:</div>
+                                    <div class="text-muted small">{{ __('Total Items') }}:</div>
                                     <div class="fs-4 fw-bold">{{ number_format($cartItemsCount, 2) }}</div>
                                 </div>
 
                                 <div class="mb-3">
-                                    <div class="text-muted small">Total Payable:</div>
+                                    <div class="text-muted small">{{ __('Total Payable') }}:</div>
                                     <div class="fs-5 fw-bold">TSh {{ number_format($cartTotal, 2) }}</div>
                                 </div>
 
                                 @if($paymentType !== 'credit')
                                 <div class="mb-3">
-                                    <div class="text-muted small">Total Paying:</div>
+                                    <div class="text-muted small">{{ __('Total Paying') }}:</div>
                                     <div class="fs-5 fw-bold">TSh {{ number_format($this->totalPaying, 2) }}</div>
                                 </div>
 
                                 <div class="mb-3">
-                                    <div class="text-muted small">Change Return:</div>
+                                    <div class="text-muted small">{{ __('Change Return') }}:</div>
                                     <div class="fs-5 fw-bold text-success">TSh {{ number_format($this->changeReturn, 2) }}</div>
                                 </div>
 
                                 <div class="mb-3 pb-3 border-bottom">
-                                    <div class="text-muted small">Balance:</div>
+                                    <div class="text-muted small">{{ __('Balance') }}:</div>
                                     <div class="fs-5 fw-bold {{ $this->balanceDue > 0 ? 'text-danger' : '' }}">
                                         TSh {{ number_format($this->balanceDue, 2) }}
                                     </div>
@@ -1005,16 +1005,16 @@
                             {{-- Action Buttons --}}
                             <div class="d-flex gap-2 mt-auto">
                                 <button wire:click="closePaymentModal" class="btn btn-light flex-fill">
-                                    Close
+                                    {{ __('Close') }}
                                 </button>
                                 <button wire:click="processSale"
                                         class="btn btn-primary flex-fill"
                                         {{ ($paymentType !== 'credit' && $this->totalPaying <= 0) || ($paymentType === 'credit' && ! $this->selectedCustomer) ? 'disabled' : '' }}>
                                     <span wire:loading.remove wire:target="processSale">
-                                        <i class="ti ti-check me-1"></i> Finalize Payment
+                                        <i class="ti ti-check me-1"></i> {{ __('Finalize Payment') }}
                                     </span>
                                     <span wire:loading wire:target="processSale">
-                                        <span class="spinner-border spinner-border-sm me-1"></span> Processing...
+                                        <span class="spinner-border spinner-border-sm me-1"></span> {{ __('Processing...') }}
                                     </span>
                                 </button>
                             </div>
@@ -1032,7 +1032,7 @@
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content border-0 shadow">
                 <div class="modal-header border-0 pb-0">
-                    <h5 class="modal-title"><i class="ti ti-history me-2"></i> Recent Transactions</h5>
+                    <h5 class="modal-title"><i class="ti ti-history me-2"></i> {{ __('Recent Transactions') }}</h5>
                     <button type="button" class="btn-close" wire:click="closeRecentModal"></button>
                 </div>
                 <div class="modal-body p-0" style="max-height: 60vh; overflow-y: auto;">
@@ -1042,26 +1042,26 @@
                         <div class="p-3 border-bottom">
                             <div class="d-flex justify-content-between align-items-start mb-2">
                                 <div>
-                                    <span class="fw-bold">INV-{{ strtoupper(substr($sale['id'], 0, 8)) }}</span>
+                                    <span class="fw-bold">{{ __('INV') }}-{{ strtoupper(substr($sale['id'], 0, 8)) }}</span>
                                     <br>
-                                    <small class="text-muted">{{ $sale['customer']['name'] ?? 'Walk-In' }}</small>
+                                    <small class="text-muted">{{ $sale['customer']['name'] ?? __('Walk-In') }}</small>
                                 </div>
                                 <span class="badge bg-{{ $sale['payment_status'] === 'paid' ? 'success' : ($sale['payment_status'] === 'partial' ? 'warning' : 'danger') }}">
-                                    {{ ucfirst($sale['payment_status']) }}
+                                    {{ __(ucfirst($sale['payment_status'])) }}
                                 </span>
                             </div>
                             <div class="d-flex justify-content-between align-items-center">
-                                <small class="text-muted">{{ \Carbon\Carbon::parse($sale['sale_date'])->format('M d, H:i') }}</small>
+                                <small class="text-muted">{{ \Carbon\Carbon::parse($sale['sale_date'])->translatedFormat('M d, H:i') }}</small>
                                 <div class="d-flex align-items-center gap-2">
                                     <span class="fw-bold text-primary">TZS {{ number_format($sale['total_amount'], 0) }}</span>
-                                    <button wire:click="showReceipt('{{ $sale['id'] }}')" class="btn btn-sm btn-outline-primary" title="Print Receipt">
+                                    <button wire:click="showReceipt('{{ $sale['id'] }}')" class="btn btn-sm btn-outline-primary" title="{{ __('Print Receipt') }}">
                                         <i class="ti ti-printer"></i>
                                     </button>
                                 </div>
                             </div>
                         </div>
                         @empty
-                        <div class="text-center py-5 text-muted">No recent sales</div>
+                        <div class="text-center py-5 text-muted">{{ __('No recent sales') }}</div>
                         @endforelse
                     </div>
 
@@ -1070,40 +1070,40 @@
                         <table class="table table-hover mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Date</th>
-                                    <th>Invoice</th>
-                                    <th>Customer</th>
-                                    <th class="text-end">Amount</th>
-                                    <th class="text-center">Status</th>
-                                    <th class="text-center">Action</th>
+                                    <th>{{ __('Date') }}</th>
+                                    <th>{{ __('Invoice') }}</th>
+                                    <th>{{ __('Customer') }}</th>
+                                    <th class="text-end">{{ __('Amount') }}</th>
+                                    <th class="text-center">{{ __('Status') }}</th>
+                                    <th class="text-center">{{ __('Action') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @forelse($recentSales as $sale)
                                 <tr>
                                     <td>
-                                        <div class="small">{{ \Carbon\Carbon::parse($sale['sale_date'])->format('M d, Y') }}</div>
+                                        <div class="small">{{ \Carbon\Carbon::parse($sale['sale_date'])->translatedFormat('M d, Y') }}</div>
                                         <small class="text-muted">{{ \Carbon\Carbon::parse($sale['sale_date'])->format('h:i A') }}</small>
                                     </td>
                                     <td>
-                                        <span class="fw-medium">INV-{{ strtoupper(substr($sale['id'], 0, 8)) }}</span>
+                                        <span class="fw-medium">{{ __('INV') }}-{{ strtoupper(substr($sale['id'], 0, 8)) }}</span>
                                     </td>
-                                    <td>{{ $sale['customer']['name'] ?? 'Walk-In' }}</td>
+                                    <td>{{ $sale['customer']['name'] ?? __('Walk-In') }}</td>
                                     <td class="text-end fw-bold">TZS {{ number_format($sale['total_amount'], 0) }}</td>
                                     <td class="text-center">
                                         <span class="badge bg-{{ $sale['payment_status'] === 'paid' ? 'success' : ($sale['payment_status'] === 'partial' ? 'warning' : 'danger') }}">
-                                            {{ ucfirst($sale['payment_status']) }}
+                                            {{ __(ucfirst($sale['payment_status'])) }}
                                         </span>
                                     </td>
                                     <td class="text-center">
-                                        <button wire:click="showReceipt('{{ $sale['id'] }}')" class="btn btn-sm btn-outline-primary" title="Print Receipt">
+                                        <button wire:click="showReceipt('{{ $sale['id'] }}')" class="btn btn-sm btn-outline-primary" title="{{ __('Print Receipt') }}">
                                             <i class="ti ti-printer"></i>
                                         </button>
                                     </td>
                                 </tr>
                                 @empty
                                 <tr>
-                                    <td colspan="6" class="text-center py-4 text-muted">No recent sales</td>
+                                    <td colspan="6" class="text-center py-4 text-muted">{{ __('No recent sales') }}</td>
                                 </tr>
                                 @endforelse
                             </tbody>
@@ -1111,7 +1111,7 @@
                     </div>
                 </div>
                 <div class="modal-footer border-0">
-                    <button wire:click="closeRecentModal" class="btn btn-light">Close</button>
+                    <button wire:click="closeRecentModal" class="btn btn-light">{{ __('Close') }}</button>
                 </div>
             </div>
         </div>
@@ -1124,7 +1124,7 @@
         <div class="modal-dialog modal-dialog-centered modal-sm">
             <div class="modal-content border-0 shadow">
                 <div class="modal-header border-0 py-2">
-                    <h6 class="modal-title"><i class="ti ti-receipt me-2"></i> Receipt</h6>
+                    <h6 class="modal-title"><i class="ti ti-receipt me-2"></i> {{ __('Receipt') }}</h6>
                     <button type="button" class="btn-close" wire:click="closeReceiptModal"></button>
                 </div>
                 <div class="modal-body p-0">
@@ -1137,13 +1137,13 @@
                                 $logoUrl = $businessInfo['logo'] ?? null;
                             @endphp
                             @if($showLogo && $logoUrl)
-                                <img src="{{ asset('storage/' . $logoUrl) }}" alt="Logo" class="receipt-logo" style="max-width: 120px; max-height: 60px; margin-bottom: 5px;">
+                                <img src="{{ asset('storage/' . $logoUrl) }}" alt="{{ __('Logo') }}" class="receipt-logo" style="max-width: 120px; max-height: 60px; margin-bottom: 5px;">
                             @endif
-                            <div class="shop-name">{{ $businessSettings['business_name'] ?? $businessInfo['name'] ?? 'SHOP NAME' }}</div>
+                            <div class="shop-name">{{ $businessSettings['business_name'] ?? $businessInfo['name'] ?? __('SHOP NAME') }}</div>
                             <div class="shop-address">{{ $businessSettings['business_address'] ?? $businessInfo['address'] ?? '' }}</div>
                             <div class="shop-contact">
                                 @if($businessSettings['business_phone'] ?? $businessInfo['phone'] ?? false)
-                                    Mobile: {{ $businessSettings['business_phone'] ?? $businessInfo['phone'] }}
+                                    {{ __('Mobile') }}: {{ $businessSettings['business_phone'] ?? $businessInfo['phone'] }}
                                 @endif
                             </div>
                         </div>
@@ -1157,27 +1157,27 @@
 
                         <div class="receipt-divider">=================================</div>
 
-                        <div class="receipt-title">Invoice</div>
+                        <div class="receipt-title">{{ __('Invoice') }}</div>
 
                         <div class="receipt-divider">---------------------------------</div>
 
                         {{-- Invoice Info --}}
                         <div class="receipt-info">
                             <div class="info-row">
-                                <span>Invoice No.</span>
-                                <span>{{ $lastSale['invoice_number'] ?? 'INV-' . strtoupper(substr($lastSale['id'], 0, 8)) }}</span>
+                                <span>{{ __('Invoice No.') }}</span>
+                                <span>{{ $lastSale['invoice_number'] ?? (__('INV').'-') . strtoupper(substr($lastSale['id'], 0, 8)) }}</span>
                             </div>
                             <div class="info-row">
-                                <span>Date</span>
+                                <span>{{ __('Date') }}</span>
                                 <span>{{ \Carbon\Carbon::parse($lastSale['sale_date'])->format('d/m/Y H:i') }}</span>
                             </div>
                             <div class="info-row">
-                                <span>Customer</span>
-                                <span>{{ $lastSale['customer']['name'] ?? 'Walk-In Customer' }}</span>
+                                <span>{{ __('Customer') }}</span>
+                                <span>{{ $lastSale['customer']['name'] ?? __('Walk-In Customer') }}</span>
                             </div>
                             @if($lastSale['customer']['phone'] ?? false)
                             <div class="info-row">
-                                <span>Mobile</span>
+                                <span>{{ __('Mobile') }}</span>
                                 <span>{{ $lastSale['customer']['phone'] }}</span>
                             </div>
                             @endif
@@ -1189,10 +1189,10 @@
                         <table class="receipt-items">
                             <thead>
                                 <tr>
-                                    <th class="text-left">Product</th>
-                                    <th class="text-center">Qty</th>
-                                    <th class="text-right">Price</th>
-                                    <th class="text-right">Total</th>
+                                    <th class="text-left">{{ __('Product') }}</th>
+                                    <th class="text-center">{{ __('Qty') }}</th>
+                                    <th class="text-right">{{ __('Price') }}</th>
+                                    <th class="text-right">{{ __('Total') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -1219,13 +1219,13 @@
                         <div class="receipt-payments">
                             @foreach($lastSalePayments as $payment)
                             <div class="payment-row">
-                                <span>{{ $payment['payment_method']['name'] ?? 'Payment' }}</span>
+                                <span>{{ $payment['payment_method']['name'] ?? __('Payment') }}</span>
                                 <span>TSh {{ number_format($payment['amount'], 2) }}</span>
                                 <span>{{ \Carbon\Carbon::parse($payment['payment_date'])->format('d/m/Y') }}</span>
                             </div>
                             @endforeach
                             <div class="payment-row total-paid">
-                                <span>Total Paid</span>
+                                <span>{{ __('Total Paid') }}</span>
                                 <span>TSh {{ number_format(collect($lastSalePayments)->sum('amount'), 2) }}</span>
                             </div>
                         </div>
@@ -1235,11 +1235,11 @@
                         {{-- Totals --}}
                         <div class="receipt-totals">
                             <div class="total-row">
-                                <span>Subtotal:</span>
+                                <span>{{ __('Subtotal') }}:</span>
                                 <span>TSh {{ number_format($lastSale['total_amount'], 2) }}</span>
                             </div>
                             <div class="total-row grand-total">
-                                <span>Total:</span>
+                                <span>{{ __('Total') }}:</span>
                                 <span>TSh {{ number_format($lastSale['total_amount'], 2) }}</span>
                             </div>
                             @php
@@ -1248,12 +1248,12 @@
                             @endphp
                             @if($balance > 0)
                             <div class="total-row balance-due">
-                                <span>Balance Due:</span>
+                                <span>{{ __('Balance Due') }}:</span>
                                 <span>TSh {{ number_format($balance, 2) }}</span>
                             </div>
                             @elseif($totalPaid > (float)$lastSale['total_amount'])
                             <div class="total-row change">
-                                <span>Change:</span>
+                                <span>{{ __('Change') }}:</span>
                                 <span>TSh {{ number_format($totalPaid - (float)$lastSale['total_amount'], 2) }}</span>
                             </div>
                             @endif
@@ -1266,19 +1266,19 @@
                             @if($businessSettings['receipt_footer'] ?? false)
                                 <div class="custom-footer">{!! nl2br(e($businessSettings['receipt_footer'])) !!}</div>
                             @else
-                                <div class="thank-you">Thank you for your business!</div>
-                                <div class="visit-again">Please visit again</div>
+                                <div class="thank-you">{{ __('Thank you for your business!') }}</div>
+                                <div class="visit-again">{{ __('Please visit again') }}</div>
                             @endif
-                            <div class="receipt-powered-by">Powered by Tech Scales Co. Ltd</div>
+                            <div class="receipt-powered-by">{{ __('Powered by Tech Scales Co. Ltd') }}</div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer border-0 py-2">
                     <button wire:click="closeReceiptModal" class="btn btn-sm btn-secondary">
-                        <i class="ti ti-x me-1"></i> Close
+                        <i class="ti ti-x me-1"></i> {{ __('Close') }}
                     </button>
                     <button onclick="printThermalReceipt()" class="btn btn-sm btn-primary">
-                        <i class="ti ti-printer me-1"></i> Print
+                        <i class="ti ti-printer me-1"></i> {{ __('Print') }}
                     </button>
                 </div>
             </div>
@@ -1292,7 +1292,7 @@
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content border-0 shadow bg-dark">
                 <div class="modal-header border-0 pb-2 bg-dark text-white">
-                    <h5 class="modal-title"><i class="ti ti-scan me-2"></i> Scan Barcode</h5>
+                    <h5 class="modal-title"><i class="ti ti-scan me-2"></i> {{ __('Scan Barcode') }}</h5>
                     <button type="button" class="btn-close btn-close-white" wire:click="closeScanner"></button>
                 </div>
                 <div class="modal-body p-2 bg-dark">
@@ -1308,7 +1308,7 @@
                         {{-- Loading indicator --}}
                         <div id="scanner-loading" class="position-absolute top-50 start-50 translate-middle text-center text-white">
                             <div class="spinner-border text-primary mb-2" role="status"></div>
-                            <div>Starting camera...</div>
+                            <div>{{ __('Starting camera...') }}</div>
                         </div>
 
                         {{-- Status Messages --}}
@@ -1318,12 +1318,12 @@
                     {{-- Instructions --}}
                     <div class="text-center text-white mt-3">
                         <i class="ti ti-info-circle me-1"></i>
-                        <small>Position the barcode within the frame</small>
+                        <small>{{ __('Position the barcode within the frame') }}</small>
                     </div>
                 </div>
                 <div class="modal-footer border-0 bg-dark">
                     <button wire:click="closeScanner" class="btn btn-light w-100">
-                        <i class="ti ti-x me-1"></i> Close Scanner
+                        <i class="ti ti-x me-1"></i> {{ __('Close Scanner') }}
                     </button>
                 </div>
             </div>
@@ -1775,7 +1775,7 @@
 
                 // Show alert as well for critical error
                 setTimeout(() => {
-                    alert('Failed to access camera. Please grant camera permissions and try again.');
+                    alert(@js(__('Failed to access camera. Please grant camera permissions and try again.')));
                     Livewire.dispatch('stop-scanner');
                 }, 2000);
             }
