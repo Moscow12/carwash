@@ -4,6 +4,7 @@ namespace App\Livewire\Sitepg;
 
 use Illuminate\Support\Facades\Password;
 use Livewire\Component;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class ForgotPassword extends Component
 {
@@ -23,7 +24,19 @@ class ForgotPassword extends Component
         $this->validate();
 
         // Password::sendResetLink emails the reset link (or returns an error status).
-        $status = Password::sendResetLink(['email' => $this->email]);
+        try {
+            $status = Password::sendResetLink(['email' => $this->email]);
+        } catch (TransportExceptionInterface $e) {
+            report($e);
+
+            // The token was saved before the mail failed; drop it so the user can retry without being throttled.
+            if ($user = Password::getUser(['email' => $this->email])) {
+                Password::deleteToken($user);
+            }
+
+            $this->addError('email', __('We could not send the email right now. Please try again later.'));
+            return;
+        }
 
         if ($status === Password::RESET_LINK_SENT) {
             session()->flash('status', __($status));

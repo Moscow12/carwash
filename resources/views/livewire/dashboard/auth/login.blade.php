@@ -134,7 +134,7 @@
                                         {{ __('Remember me') }}
                                     </label>
                                 </div>
-                                <a href="#" class="text-decoration-none" style="color: #0d6efd; font-size: clamp(0.875rem, 2vw, 0.95rem); font-weight: 500;">
+                                <a href="{{ route('password.request') }}" class="text-decoration-none" style="color: #0d6efd; font-size: clamp(0.875rem, 2vw, 0.95rem); font-weight: 500;">
                                     {{ __('Forgot Password?') }}
                                 </a>
                             </div>
