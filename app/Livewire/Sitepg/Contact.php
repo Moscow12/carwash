@@ -2,7 +2,11 @@
 
 namespace App\Livewire\Sitepg;
 
+use App\Mail\ContactMessage;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Component;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class Contact extends Component
 {
@@ -13,18 +17,34 @@ class Contact extends Component
     public $message = '';
 
     protected $rules = [
-        'name' => 'required|min:3',
-        'email' => 'required|email',
-        'phone' => 'required',
-        'subject' => 'required|min:5',
-        'message' => 'required|min:10',
+        'name' => 'required|string|min:3|max:150',
+        'email' => 'required|string|email:rfc|max:200',
+        'phone' => 'required|string|max:25',
+        'subject' => 'required|string|min:5|max:150',
+        'message' => 'required|string|min:10|max:5000',
     ];
 
     public function submit()
     {
-        $this->validate();
+        $details = $this->validate();
 
-        // Here you can add logic to save the message or send email
+        // The form is public, so limit how many emails one visitor can trigger.
+        $limitKey = 'contact-form:'.request()->ip();
+        if (RateLimiter::tooManyAttempts($limitKey, 5)) {
+            $this->addError('form', __('You have sent several messages already. Please try again in a few minutes.'));
+            return;
+        }
+        RateLimiter::hit($limitKey, 600);
+
+        // Sent right away rather than queued, so the visitor is only thanked once the mail server has taken it.
+        try {
+            Mail::to(config('mail.contact_address'))->send(new ContactMessage($details));
+        } catch (TransportExceptionInterface $e) {
+            report($e);
+            $this->addError('form', __('We could not send your message right now. Please try again later or call us.'));
+            return;
+        }
+
         session()->flash('success', __('Thank you for your message! We will get back to you soon.'));
 
         $this->reset(['name', 'email', 'phone', 'subject', 'message']);

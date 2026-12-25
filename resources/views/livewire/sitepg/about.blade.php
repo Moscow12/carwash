@@ -1,9 +1,12 @@
-<div>
+<div class="site-page about-page">
+    <x-ui.site-animations />
+
     <!-- Page Header -->
     <section class="hero-section" style="min-height: 50vh;">
+        <x-ui.site-orbs :icons="['fa-lightbulb', 'fa-handshake', 'fa-heart', 'fa-chart-line']" />
         <div class="container position-relative">
             <div class="row align-items-center" style="min-height: 50vh;">
-                <div class="col-lg-8 mx-auto text-center">
+                <div class="col-lg-8 mx-auto text-center site-intro">
                     <h1 class="hero-title"><x-ui.accent-title :text="__('About *BIMS*')" /></h1>
                     <p class="hero-subtitle">
                         {{ __('The story behind the business information management system built for African SMEs') }}
@@ -17,14 +20,14 @@
     <section class="section-padding">
         <div class="container">
             <div class="row align-items-center g-5">
-                <div class="col-lg-6">
+                <div class="col-lg-6" data-reveal>
                     <div class="position-relative">
-                        <div class="feature-card p-5">
-                            <i class="fas fa-store text-info" style="font-size: 10rem; opacity: 0.8;"></i>
+                        <div class="feature-card p-5 text-center">
+                            <i class="fas fa-store text-info float-animation" style="font-size: 10rem; opacity: 0.8;"></i>
                         </div>
                     </div>
                 </div>
-                <div class="col-lg-6">
+                <div class="col-lg-6" data-reveal>
                     <h2 class="section-title mb-4"><x-ui.accent-title :text="__('Our *Story*')" /></h2>
                     <p class="text-muted mb-4">
                         {{ __('BIMS (Business Information Management System) was developed by') }} <strong>{{ __('TechScales Company Limited') }}</strong>, {{ __('a leading technology solutions provider based in Dodoma, Tanzania.') }}
@@ -37,7 +40,7 @@
                     </p>
 
                     <div class="row g-4 mt-4">
-                        <div class="col-6">
+                        <div class="col-6" data-reveal>
                             <div class="d-flex align-items-center">
                                 <div class="feature-icon" style="width: 50px; height: 50px; border-radius: 12px;">
                                     <i class="fas fa-check" style="font-size: 1.25rem;"></i>
@@ -45,7 +48,7 @@
                                 <span class="ms-3 fw-semibold">{{ __('Reliable') }}</span>
                             </div>
                         </div>
-                        <div class="col-6">
+                        <div class="col-6" data-reveal>
                             <div class="d-flex align-items-center">
                                 <div class="feature-icon" style="width: 50px; height: 50px; border-radius: 12px;">
                                     <i class="fas fa-check" style="font-size: 1.25rem;"></i>
@@ -53,7 +56,7 @@
                                 <span class="ms-3 fw-semibold">{{ __('Efficient') }}</span>
                             </div>
                         </div>
-                        <div class="col-6">
+                        <div class="col-6" data-reveal>
                             <div class="d-flex align-items-center">
                                 <div class="feature-icon" style="width: 50px; height: 50px; border-radius: 12px;">
                                     <i class="fas fa-check" style="font-size: 1.25rem;"></i>
@@ -61,7 +64,7 @@
                                 <span class="ms-3 fw-semibold">{{ __('User-Friendly') }}</span>
                             </div>
                         </div>
-                        <div class="col-6">
+                        <div class="col-6" data-reveal>
                             <div class="d-flex align-items-center">
                                 <div class="feature-icon" style="width: 50px; height: 50px; border-radius: 12px;">
                                     <i class="fas fa-check" style="font-size: 1.25rem;"></i>
@@ -79,7 +82,7 @@
     <section class="section-padding bg-light">
         <div class="container">
             <div class="row g-4">
-                <div class="col-lg-6">
+                <div class="col-lg-6" data-reveal>
                     <div class="feature-card h-100">
                         <div class="feature-icon mb-4">
                             <i class="fas fa-bullseye"></i>
@@ -90,7 +93,7 @@
                         </p>
                     </div>
                 </div>
-                <div class="col-lg-6">
+                <div class="col-lg-6" data-reveal>
                     <div class="feature-card h-100">
                         <div class="feature-icon mb-4">
                             <i class="fas fa-eye"></i>
@@ -108,33 +111,33 @@
     <!-- Stats Section -->
     <section class="section-padding">
         <div class="container">
-            <div class="text-center mb-5">
+            <div class="text-center mb-5" data-reveal>
                 <h2 class="section-title"><x-ui.accent-title :text="__('BIMS by the *Numbers*')" /></h2>
                 <p class="section-subtitle">{{ __('Our growing impact across industries') }}</p>
             </div>
 
             <div class="row g-4">
-                <div class="col-lg-3 col-md-6">
+                <div class="col-lg-3 col-md-6" data-reveal>
                     <div class="stat-item feature-card">
-                        <div class="stat-number">500+</div>
+                        <div class="stat-number" data-count>500+</div>
                         <div class="stat-label">{{ __('Happy Clients') }}</div>
                     </div>
                 </div>
-                <div class="col-lg-3 col-md-6">
+                <div class="col-lg-3 col-md-6" data-reveal>
                     <div class="stat-item feature-card">
-                        <div class="stat-number">6+</div>
+                        <div class="stat-number" data-count>6+</div>
                         <div class="stat-label">{{ __('Industries Served') }}</div>
                     </div>
                 </div>
-                <div class="col-lg-3 col-md-6">
+                <div class="col-lg-3 col-md-6" data-reveal>
                     <div class="stat-item feature-card">
-                        <div class="stat-number">50+</div>
+                        <div class="stat-number" data-count>50+</div>
                         <div class="stat-label">{{ __('Features') }}</div>
                     </div>
                 </div>
-                <div class="col-lg-3 col-md-6">
+                <div class="col-lg-3 col-md-6" data-reveal>
                     <div class="stat-item feature-card">
-                        <div class="stat-number">99%</div>
+                        <div class="stat-number" data-count>99%</div>
                         <div class="stat-label">{{ __('Uptime') }}</div>
                     </div>
                 </div>
@@ -143,10 +146,11 @@
     </section>
 
     <!-- Company Info -->
-    <section class="section-padding" style="background: linear-gradient(135deg, var(--bims-dark) 0%, #16213e 100%);">
+    <section class="section-padding site-cta">
+        <x-ui.site-orbs />
         <div class="container">
             <div class="row align-items-center">
-                <div class="col-lg-6 text-white mb-4 mb-lg-0">
+                <div class="col-lg-6 text-white mb-4 mb-lg-0" data-reveal>
                     <h2 class="fw-bold mb-4">{{ __('TechScales Company Limited') }}</h2>
                     <p class="text-white-50 mb-4">
                         {{ __('A leading technology solutions provider dedicated to creating innovative software that transforms businesses. Based in Dodoma, Tanzania, we serve clients across East Africa and beyond.') }}
@@ -165,7 +169,7 @@
                         <span class="text-white-50">info@techscales.co.tz</span>
                     </div>
                 </div>
-                <div class="col-lg-6 text-center">
+                <div class="col-lg-6 text-center" data-reveal>
                     <div class="feature-card bg-white bg-opacity-10 border-0 p-5">
                         <i class="fas fa-building text-info" style="font-size: 6rem; opacity: 0.8;"></i>
                         <h4 class="text-white mt-4 fw-bold">{{ __('TechScales') }}</h4>
@@ -179,13 +183,13 @@
     <!-- Team Values -->
     <section class="section-padding bg-light">
         <div class="container">
-            <div class="text-center mb-5">
+            <div class="text-center mb-5" data-reveal>
                 <h2 class="section-title"><x-ui.accent-title :text="__('Our Core *Values*')" /></h2>
                 <p class="section-subtitle">{{ __('The principles that guide everything we do') }}</p>
             </div>
 
             <div class="row g-4">
-                <div class="col-lg-4 col-md-6">
+                <div class="col-lg-4 col-md-6" data-reveal>
                     <div class="feature-card h-100 text-center">
                         <div class="feature-icon mx-auto">
                             <i class="fas fa-handshake"></i>
@@ -196,7 +200,7 @@
                         </p>
                     </div>
                 </div>
-                <div class="col-lg-4 col-md-6">
+                <div class="col-lg-4 col-md-6" data-reveal>
                     <div class="feature-card h-100 text-center">
                         <div class="feature-icon mx-auto">
                             <i class="fas fa-lightbulb"></i>
@@ -207,7 +211,7 @@
                         </p>
                     </div>
                 </div>
-                <div class="col-lg-4 col-md-6">
+                <div class="col-lg-4 col-md-6" data-reveal>
                     <div class="feature-card h-100 text-center">
                         <div class="feature-icon mx-auto">
                             <i class="fas fa-heart"></i>
@@ -225,11 +229,11 @@
     <!-- CTA -->
     <section class="section-padding">
         <div class="container">
-            <div class="feature-card text-center p-5" style="background: linear-gradient(135deg, var(--bims-dark) 0%, #16213e 100%);">
+            <div class="feature-card site-cta text-center p-5" data-reveal>
                 <h2 class="text-white fw-bold mb-3">{{ __('Ready to Get Started?') }}</h2>
                 <p class="text-white-50 mb-4">{{ __('Join hundreds of businesses already using BIMS') }}</p>
                 <div class="d-flex justify-content-center gap-3 flex-wrap">
-                    <a href="{{ route('site.register') }}" class="btn btn-bims btn-lg">
+                    <a href="{{ route('site.register') }}" class="btn btn-bims btn-lg site-pulse">
                         {{ __('Start Free Trial') }} <i class="fas fa-arrow-right ms-2"></i>
                     </a>
                     <a href="{{ route('site.marketplace') }}" class="btn btn-outline-light btn-lg">

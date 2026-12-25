@@ -115,4 +115,7 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
+    // Where messages from the public contact page are delivered.
+    'contact_address' => env('MAIL_CONTACT_ADDRESS', 'info@techscales.co.tz'),
+
 ];

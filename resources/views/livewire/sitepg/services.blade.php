@@ -1,9 +1,20 @@
-<div>
+<div class="site-page services-page">
+    <x-ui.site-animations />
+    <style>
+        /* The steps light up in turn, 1 to 4 */
+        .services-step { animation: services-step 6s ease-in-out infinite; }
+        [data-reveal]:nth-child(2) .services-step { animation-delay: 1.5s; }
+        [data-reveal]:nth-child(3) .services-step { animation-delay: 3s; }
+        [data-reveal]:nth-child(4) .services-step { animation-delay: 4.5s; }
+        @keyframes services-step { 0%, 25%, 100% { box-shadow: 0 0 0 0 rgba(0, 180, 216, 0); scale: 1; } 12% { box-shadow: 0 0 0 12px rgba(0, 180, 216, .2); scale: 1.08; } }
+    </style>
+
     <!-- Page Header -->
     <section class="hero-section" style="min-height: 50vh;">
+        <x-ui.site-orbs :icons="['fa-hotel', 'fa-utensils', 'fa-cash-register', 'fa-car']" />
         <div class="container position-relative">
             <div class="row align-items-center" style="min-height: 50vh;">
-                <div class="col-lg-8 mx-auto text-center">
+                <div class="col-lg-8 mx-auto text-center site-intro">
                     <h1 class="hero-title"><x-ui.accent-title :text="__('Our *Services*')" /></h1>
                     <p class="hero-subtitle">
                         {{ __('One platform, many industries. Turn on the modules your business needs') }}
@@ -16,14 +27,14 @@
     <!-- Business Modules -->
     <section class="section-padding">
         <div class="container">
-            <div class="text-center mb-5">
+            <div class="text-center mb-5" data-reveal>
                 <h2 class="section-title"><x-ui.accent-title :text="__('Business *Modules*')" /></h2>
                 <p class="section-subtitle">{{ __('Each module is built for how that industry actually works') }}</p>
             </div>
 
             <div class="row g-4">
-                <div class="col-lg-4 col-md-6">
-                    <div class="service-card h-100">
+                <div class="col-lg-4 col-md-6" data-reveal>
+                    <div class="service-card h-100 tone-hotel">
                         <div class="service-card-img">
                             <i class="fas fa-hotel"></i>
                         </div>
@@ -42,8 +53,8 @@
                     </div>
                 </div>
 
-                <div class="col-lg-4 col-md-6">
-                    <div class="service-card h-100">
+                <div class="col-lg-4 col-md-6" data-reveal>
+                    <div class="service-card h-100 tone-restaurant">
                         <div class="service-card-img">
                             <i class="fas fa-utensils"></i>
                         </div>
@@ -62,8 +73,8 @@
                     </div>
                 </div>
 
-                <div class="col-lg-4 col-md-6">
-                    <div class="service-card h-100">
+                <div class="col-lg-4 col-md-6" data-reveal>
+                    <div class="service-card h-100 tone-retail">
                         <div class="service-card-img">
                             <i class="fas fa-cash-register"></i>
                         </div>
@@ -82,8 +93,8 @@
                     </div>
                 </div>
 
-                <div class="col-lg-4 col-md-6">
-                    <div class="service-card h-100">
+                <div class="col-lg-4 col-md-6" data-reveal>
+                    <div class="service-card h-100 tone-bar">
                         <div class="service-card-img">
                             <i class="fas fa-glass-martini-alt"></i>
                         </div>
@@ -102,8 +113,8 @@
                     </div>
                 </div>
 
-                <div class="col-lg-4 col-md-6">
-                    <div class="service-card h-100">
+                <div class="col-lg-4 col-md-6" data-reveal>
+                    <div class="service-card h-100 tone-rental">
                         <div class="service-card-img">
                             <i class="fas fa-building"></i>
                         </div>
@@ -122,8 +133,8 @@
                     </div>
                 </div>
 
-                <div class="col-lg-4 col-md-6">
-                    <div class="service-card h-100">
+                <div class="col-lg-4 col-md-6" data-reveal>
+                    <div class="service-card h-100 tone-carwash">
                         <div class="service-card-img">
                             <i class="fas fa-car"></i>
                         </div>
@@ -148,13 +159,13 @@
     <!-- BIMS Features -->
     <section class="section-padding bg-light">
         <div class="container">
-            <div class="text-center mb-5">
+            <div class="text-center mb-5" data-reveal>
                 <h2 class="section-title"><x-ui.accent-title :text="__('BIMS *Features*')" /></h2>
                 <p class="section-subtitle">{{ __('Shared tools included with every module') }}</p>
             </div>
 
             <div class="row g-4">
-                <div class="col-lg-3 col-md-6">
+                <div class="col-lg-3 col-md-6" data-reveal>
                     <div class="feature-card h-100 text-center">
                         <div class="feature-icon mx-auto">
                             <i class="fas fa-calendar-alt"></i>
@@ -165,7 +176,7 @@
                         </p>
                     </div>
                 </div>
-                <div class="col-lg-3 col-md-6">
+                <div class="col-lg-3 col-md-6" data-reveal>
                     <div class="feature-card h-100 text-center">
                         <div class="feature-icon mx-auto">
                             <i class="fas fa-receipt"></i>
@@ -176,7 +187,7 @@
                         </p>
                     </div>
                 </div>
-                <div class="col-lg-3 col-md-6">
+                <div class="col-lg-3 col-md-6" data-reveal>
                     <div class="feature-card h-100 text-center">
                         <div class="feature-icon mx-auto">
                             <i class="fas fa-users"></i>
@@ -187,7 +198,7 @@
                         </p>
                     </div>
                 </div>
-                <div class="col-lg-3 col-md-6">
+                <div class="col-lg-3 col-md-6" data-reveal>
                     <div class="feature-card h-100 text-center">
                         <div class="feature-icon mx-auto">
                             <i class="fas fa-chart-bar"></i>
@@ -206,13 +217,13 @@
     @if($publishedServices->isNotEmpty())
     <section class="section-padding">
         <div class="container">
-            <div class="text-center mb-5">
+            <div class="text-center mb-5" data-reveal>
                 <h2 class="section-title"><x-ui.accent-title :text="__('Services on the *Marketplace*')" /></h2>
                 <p class="section-subtitle">{{ __('Bookable services published by businesses on BIMS') }}</p>
             </div>
             <div class="row g-4">
                 @foreach($publishedServices as $card)
-                    <div class="col-lg-3 col-md-4 col-sm-6">
+                    <div class="col-lg-3 col-md-4 col-sm-6" data-reveal>
                         <x-listing-card :card="$card" />
                     </div>
                 @endforeach
@@ -229,42 +240,42 @@
     <!-- Process -->
     <section class="section-padding bg-light">
         <div class="container">
-            <div class="text-center mb-5">
+            <div class="text-center mb-5" data-reveal>
                 <h2 class="section-title"><x-ui.accent-title :text="__('How It *Works*')" /></h2>
                 <p class="section-subtitle">{{ __('Simple steps to get your car cleaned') }}</p>
             </div>
 
             <div class="row g-4">
-                <div class="col-lg-3 col-md-6">
+                <div class="col-lg-3 col-md-6" data-reveal>
                     <div class="text-center">
-                        <div class="feature-icon mx-auto mb-4" style="width: 100px; height: 100px; border-radius: 50%;">
+                        <div class="feature-icon services-step mx-auto mb-4" style="width: 100px; height: 100px; border-radius: 50%;">
                             <span class="fs-3 fw-bold text-white">1</span>
                         </div>
                         <h5 class="fw-bold mb-3">{{ __('Book Online') }}</h5>
                         <p class="text-muted">{{ __('Choose your service and book a convenient time slot') }}</p>
                     </div>
                 </div>
-                <div class="col-lg-3 col-md-6">
+                <div class="col-lg-3 col-md-6" data-reveal>
                     <div class="text-center">
-                        <div class="feature-icon mx-auto mb-4" style="width: 100px; height: 100px; border-radius: 50%;">
+                        <div class="feature-icon services-step mx-auto mb-4" style="width: 100px; height: 100px; border-radius: 50%;">
                             <span class="fs-3 fw-bold text-white">2</span>
                         </div>
                         <h5 class="fw-bold mb-3">{{ __('Drop Your Car') }}</h5>
                         <p class="text-muted">{{ __('Bring your car to our location at the scheduled time') }}</p>
                     </div>
                 </div>
-                <div class="col-lg-3 col-md-6">
+                <div class="col-lg-3 col-md-6" data-reveal>
                     <div class="text-center">
-                        <div class="feature-icon mx-auto mb-4" style="width: 100px; height: 100px; border-radius: 50%;">
+                        <div class="feature-icon services-step mx-auto mb-4" style="width: 100px; height: 100px; border-radius: 50%;">
                             <span class="fs-3 fw-bold text-white">3</span>
                         </div>
                         <h5 class="fw-bold mb-3">{{ __('We Clean') }}</h5>
                         <p class="text-muted">{{ __('Our professionals handle your car with expert care') }}</p>
                     </div>
                 </div>
-                <div class="col-lg-3 col-md-6">
+                <div class="col-lg-3 col-md-6" data-reveal>
                     <div class="text-center">
-                        <div class="feature-icon mx-auto mb-4" style="width: 100px; height: 100px; border-radius: 50%;">
+                        <div class="feature-icon services-step mx-auto mb-4" style="width: 100px; height: 100px; border-radius: 50%;">
                             <span class="fs-3 fw-bold text-white">4</span>
                         </div>
                         <h5 class="fw-bold mb-3">{{ __('Pick Up') }}</h5>
@@ -276,15 +287,16 @@
     </section>
 
     <!-- CTA -->
-    <section class="section-padding" style="background: linear-gradient(135deg, var(--bims-dark) 0%, #16213e 100%);">
+    <section class="section-padding site-cta">
+        <x-ui.site-orbs />
         <div class="container">
             <div class="row align-items-center">
-                <div class="col-lg-8 text-center text-lg-start text-white">
+                <div class="col-lg-8 text-center text-lg-start text-white" data-reveal>
                     <h2 class="fw-bold mb-3">{{ __('Ready to Run Your Business on BIMS?') }}</h2>
                     <p class="text-white-50 mb-lg-0">{{ __('Create your business account and switch on the modules you need') }}</p>
                 </div>
-                <div class="col-lg-4 text-center text-lg-end">
-                    <a href="{{ route('site.register') }}" class="btn btn-bims btn-lg">
+                <div class="col-lg-4 text-center text-lg-end" data-reveal>
+                    <a href="{{ route('site.register') }}" class="btn btn-bims btn-lg site-pulse">
                         {{ __('Get Started') }} <i class="fas fa-arrow-right ms-2"></i>
                     </a>
                 </div>

@@ -1,9 +1,23 @@
-<div>
+<div class="site-page marketplace-page">
+    <x-ui.site-animations />
+    <style>
+        .market-filters { border-radius: 16px; animation: site-rise .6s .3s ease both; }
+
+        /* Runs for every card as it is added, so new results animate in after filtering too */
+        .market-grid { transition: opacity .2s ease; }
+        .market-grid.is-loading { opacity: .5; }
+        .market-grid > * { animation: site-rise .55s cubic-bezier(.2, .8, .2, 1) both; }
+        .market-grid > :nth-child(4n + 2) { animation-delay: .08s; }
+        .market-grid > :nth-child(4n + 3) { animation-delay: .16s; }
+        .market-grid > :nth-child(4n) { animation-delay: .24s; }
+    </style>
+
     {{-- Page Header --}}
     <section class="hero-section" style="min-height: 40vh;">
+        <x-ui.site-orbs :icons="['fa-shopping-bag', 'fa-bed', 'fa-key', 'fa-tag']" />
         <div class="container position-relative">
             <div class="row align-items-center" style="min-height: 40vh;">
-                <div class="col-lg-8 mx-auto text-center">
+                <div class="col-lg-8 mx-auto text-center site-intro">
                     <h1 class="hero-title"><x-ui.accent-title :text="__('The *Marketplace*')" /></h1>
                     <p class="hero-subtitle">
                         {{ __('Browse products, rentals, hotel rooms and more from businesses on BIMS') }}
@@ -16,7 +30,7 @@
     <section class="section-padding">
         <div class="container">
             {{-- Filters --}}
-            <div class="card border-0 shadow-sm mb-4">
+            <div class="card border-0 shadow-sm mb-4 market-filters">
                 <div class="card-body">
                     <div class="row g-3 align-items-end">
                         <div class="col-lg-4 col-md-6">
@@ -67,7 +81,7 @@
             </div>
 
             {{-- Grid --}}
-            <div class="row g-4">
+            <div class="row g-4 market-grid" wire:loading.class="is-loading">
                 @forelse($listings as $card)
                     <div class="col-lg-3 col-md-4 col-sm-6" wire:key="listing-{{ $card['type'] }}-{{ $card['id'] }}">
                         <x-listing-card :card="$card" />
