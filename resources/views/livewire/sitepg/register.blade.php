@@ -1,5 +1,8 @@
-<div>
+<div class="auth-page">
+    <x-ui.auth-styles />
     <section class="hero-section" style="min-height: 100vh; display: flex; align-items: center; padding: 100px 0;">
+        <span class="auth-orb auth-orb-1" aria-hidden="true"></span>
+        <span class="auth-orb auth-orb-2" aria-hidden="true"></span>
         <div class="container">
             <div class="row justify-content-center">
                 <div class="col-lg-10">
@@ -9,26 +12,26 @@
                             <div class="col-lg-5 d-none d-lg-block">
                                 <div class="auth-sidebar h-100">
                                     <div class="text-center">
-                                        <i class="fas fa-store text-info mb-4" style="font-size: 5rem;"></i>
+                                        <div class="auth-logo mb-4"><i class="fas fa-store text-white" style="font-size: 3rem;"></i></div>
                                         <h2 class="text-white fw-bold mb-3">{{ __('Join BIMS Today!') }}</h2>
                                         <p class="text-white-50 mb-4">
                                             {{ __('Create your account and start managing your business like a pro.') }}
                                         </p>
 
                                         <div class="mt-5">
-                                            <div class="d-flex align-items-center mb-3">
+                                            <div class="auth-perk d-flex align-items-center mb-3">
                                                 <i class="fas fa-check-circle text-info me-3"></i>
                                                 <span class="text-white-50">{{ __('Free trial available') }}</span>
                                             </div>
-                                            <div class="d-flex align-items-center mb-3">
+                                            <div class="auth-perk d-flex align-items-center mb-3">
                                                 <i class="fas fa-check-circle text-info me-3"></i>
                                                 <span class="text-white-50">{{ __('No credit card required') }}</span>
                                             </div>
-                                            <div class="d-flex align-items-center mb-3">
+                                            <div class="auth-perk d-flex align-items-center mb-3">
                                                 <i class="fas fa-check-circle text-info me-3"></i>
                                                 <span class="text-white-50">{{ __('24/7 customer support') }}</span>
                                             </div>
-                                            <div class="d-flex align-items-center">
+                                            <div class="auth-perk d-flex align-items-center">
                                                 <i class="fas fa-check-circle text-info me-3"></i>
                                                 <span class="text-white-50">{{ __('Cancel anytime') }}</span>
                                             </div>
@@ -60,7 +63,24 @@
                                         </div>
                                     @endif
 
-                                    <form wire:submit.prevent="register" novalidate>
+                                    <form wire:submit.prevent="register" novalidate class="auth-form"
+                                          @submit="show = false"
+                                          x-data="{
+                                              show: false,
+                                              pw: '',
+                                              confirmation: '',
+                                              get longEnough() { return [...this.pw].length >= 8 },
+                                              get hasLetter() { return /\p{L}/u.test(this.pw) },
+                                              get hasNumber() { return /\p{N}/u.test(this.pw) },
+                                              get matches() { return this.pw === this.confirmation },
+                                              get level() {
+                                                  if (! this.pw) return 0;
+                                                  const met = this.longEnough + this.hasLetter + this.hasNumber;
+                                                  if (met < 3) return Math.max(1, met);
+                                                  return [...this.pw].length >= 12 || /[^\p{L}\p{N}]/u.test(this.pw) ? 4 : 3;
+                                              },
+                                              get levelColor() { return ['#e3e8ee', '#dc3545', '#fd7e14', '#0096c7', '#198754'][this.level] },
+                                          }">
                                         <div class="row g-3">
                                             <div class="col-12">
                                                 <label for="reg-name" class="form-label fw-semibold">{{ __('Full Name') }}</label>
@@ -126,12 +146,24 @@
                                                         <i class="fas fa-lock text-muted"></i>
                                                     </span>
                                                     <input type="password"
+                                                           :type="show ? 'text' : 'password'"
+                                                           @input="pw = $event.target.value"
                                                            id="reg-password"
                                                            name="password"
                                                            autocomplete="new-password"
                                                            wire:model.blur="password"
                                                            class="form-control form-control-site border-start-0 ps-0 @error('password') is-invalid @enderror"
                                                            placeholder="{{ __('At least 8 characters') }}">
+                                                    <button type="button"
+                                                            class="input-group-text auth-eye"
+                                                            :class="{ 'is-on': show }"
+                                                            @mousedown.prevent
+                                                            @click="show = ! show"
+                                                            :aria-pressed="show.toString()"
+                                                            :title="show ? '{{ __('Hide password') }}' : '{{ __('Show password') }}'"
+                                                            aria-label="{{ __('Show password') }}">
+                                                        <i class="fas" :class="show ? 'fa-eye-slash' : 'fa-eye'"></i>
+                                                    </button>
                                                 </div>
                                                 @error('password')
                                                     <div class="text-danger small mt-1">{{ $message }}</div>
@@ -145,18 +177,59 @@
                                                         <i class="fas fa-lock text-muted"></i>
                                                     </span>
                                                     <input type="password"
+                                                           :type="show ? 'text' : 'password'"
+                                                           @input="confirmation = $event.target.value"
                                                            id="reg-password-confirm"
                                                            name="password_confirmation"
                                                            autocomplete="new-password"
                                                            wire:model.blur="password_confirmation"
                                                            class="form-control form-control-site border-start-0 ps-0"
                                                            placeholder="{{ __('Re-enter your password') }}">
+                                                    <button type="button"
+                                                            class="input-group-text auth-eye"
+                                                            :class="{ 'is-on': show }"
+                                                            @mousedown.prevent
+                                                            @click="show = ! show"
+                                                            :aria-pressed="show.toString()"
+                                                            :title="show ? '{{ __('Hide password') }}' : '{{ __('Show password') }}'"
+                                                            aria-label="{{ __('Show password') }}">
+                                                        <i class="fas" :class="show ? 'fa-eye-slash' : 'fa-eye'"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <!-- Password strength, shown while typing -->
+                                            <div class="col-12 auth-reveal" x-show="pw || confirmation" x-cloak style="display: none;">
+                                                <div class="d-flex align-items-center gap-3 mb-2" x-show="pw">
+                                                    <div class="auth-meter flex-grow-1" :style="{ '--auth-level': levelColor }" aria-hidden="true">
+                                                        <template x-for="step in 4" :key="step"><span :class="{ 'is-on': level >= step }"></span></template>
+                                                    </div>
+                                                    <strong class="small text-body" aria-live="polite">
+                                                        <span x-show="level === 1">{{ __('Weak') }}</span>
+                                                        <span x-show="level === 2">{{ __('Fair') }}</span>
+                                                        <span x-show="level === 3">{{ __('Good') }}</span>
+                                                        <span x-show="level === 4">{{ __('Strong') }}</span>
+                                                    </strong>
+                                                </div>
+                                                <div class="d-flex flex-wrap column-gap-3 row-gap-1 small">
+                                                    <span class="auth-rule" :class="{ 'is-ok': longEnough }">
+                                                        <i class="fas me-1" :class="longEnough ? 'fa-check-circle' : 'fa-circle'"></i>{{ __('At least 8 characters') }}
+                                                    </span>
+                                                    <span class="auth-rule" :class="{ 'is-ok': hasLetter }">
+                                                        <i class="fas me-1" :class="hasLetter ? 'fa-check-circle' : 'fa-circle'"></i>{{ __('One letter') }}
+                                                    </span>
+                                                    <span class="auth-rule" :class="{ 'is-ok': hasNumber }">
+                                                        <i class="fas me-1" :class="hasNumber ? 'fa-check-circle' : 'fa-circle'"></i>{{ __('One number') }}
+                                                    </span>
+                                                    <span class="auth-rule" x-show="confirmation" :class="matches ? 'is-ok' : 'is-bad'">
+                                                        <i class="fas me-1" :class="matches ? 'fa-check-circle' : 'fa-times-circle'"></i><span x-show="matches">{{ __('Passwords match') }}</span><span x-show="! matches">{{ __('Passwords do not match') }}</span>
+                                                    </span>
                                                 </div>
                                             </div>
 
                                             <!-- Register a business toggle -->
                                             <div class="col-12">
-                                                <div class="form-check form-switch p-3 rounded border bg-light d-flex align-items-center" style="padding-left: 3.5rem !important;">
+                                                <div class="form-check form-switch auth-switch p-3 d-flex align-items-center {{ $registerBusiness ? 'is-on' : '' }}" style="padding-left: 3.5rem !important;">
                                                     <input type="checkbox"
                                                            class="form-check-input mt-0"
                                                            id="registerBusiness"
@@ -172,7 +245,7 @@
                                             </div>
 
                                             @if($registerBusiness)
-                                            <div class="col-md-6">
+                                            <div class="col-md-6 auth-reveal" wire:key="reg-business-name">
                                                 <label for="reg-business-name" class="form-label fw-semibold">{{ __('Business Name') }}</label>
                                                 <div class="input-group">
                                                     <span class="input-group-text bg-light border-end-0">
@@ -189,7 +262,7 @@
                                                 @enderror
                                             </div>
 
-                                            <div class="col-md-6">
+                                            <div class="col-md-6 auth-reveal" wire:key="reg-business-type">
                                                 <label for="reg-business-type" class="form-label fw-semibold">{{ __('Business Type') }}</label>
                                                 <div class="input-group">
                                                     <span class="input-group-text bg-light border-end-0">
@@ -229,7 +302,7 @@
 
                                             <div class="col-12">
                                                 <button type="submit"
-                                                        class="btn btn-bims btn-lg w-100"
+                                                        class="btn btn-bims btn-lg w-100 auth-submit"
                                                         wire:loading.attr="disabled"
                                                         wire:target="register">
                                                     <span wire:loading.remove wire:target="register">

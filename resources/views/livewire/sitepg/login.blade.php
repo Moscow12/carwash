@@ -1,5 +1,8 @@
-<div>
-    <section class="hero-section" style="min-height: 100vh; display: flex; align-items: center;">
+<div class="auth-page">
+    <x-ui.auth-styles />
+    <section class="hero-section" style="min-height: 100vh; display: flex; align-items: center; padding: 100px 0;">
+        <span class="auth-orb auth-orb-1" aria-hidden="true"></span>
+        <span class="auth-orb auth-orb-2" aria-hidden="true"></span>
         <div class="container">
             <div class="row justify-content-center">
                 <div class="col-lg-10">
@@ -9,26 +12,26 @@
                             <div class="col-lg-5 d-none d-lg-block">
                                 <div class="auth-sidebar h-100">
                                     <div class="text-center">
-                                        <i class="fas fa-store text-info mb-4" style="font-size: 5rem;"></i>
+                                        <div class="auth-logo mb-4"><i class="fas fa-store text-white" style="font-size: 3rem;"></i></div>
                                         <h2 class="text-white fw-bold mb-3">{{ __('Welcome Back!') }}</h2>
                                         <p class="text-white-50 mb-4">
                                             {{ __('Sign in to access your BIMS dashboard and manage your business efficiently.') }}
                                         </p>
 
                                         <div class="mt-5">
-                                            <div class="d-flex align-items-center mb-3">
+                                            <div class="auth-perk d-flex align-items-center mb-3">
                                                 <i class="fas fa-check-circle text-info me-3"></i>
                                                 <span class="text-white-50">{{ __('Manage bookings') }}</span>
                                             </div>
-                                            <div class="d-flex align-items-center mb-3">
+                                            <div class="auth-perk d-flex align-items-center mb-3">
                                                 <i class="fas fa-check-circle text-info me-3"></i>
                                                 <span class="text-white-50">{{ __('Track customers') }}</span>
                                             </div>
-                                            <div class="d-flex align-items-center mb-3">
+                                            <div class="auth-perk d-flex align-items-center mb-3">
                                                 <i class="fas fa-check-circle text-info me-3"></i>
                                                 <span class="text-white-50">{{ __('View reports') }}</span>
                                             </div>
-                                            <div class="d-flex align-items-center">
+                                            <div class="auth-perk d-flex align-items-center">
                                                 <i class="fas fa-check-circle text-info me-3"></i>
                                                 <span class="text-white-50">{{ __('Process payments') }}</span>
                                             </div>
@@ -55,8 +58,9 @@
                                         </div>
                                     @endif
 
-                                    <form wire:submit.prevent="login" x-data="{ showPassword: false }">
-                                        <div class="mb-4">
+                                    <form wire:submit.prevent="login" class="auth-form" x-data="{ show: false }" @submit="show = false">
+                                        <div class="row g-4">
+                                        <div class="col-12">
                                             <label for="login-email" class="form-label fw-semibold">{{ __('Email Address') }}</label>
                                             <div class="input-group">
                                                 <span class="input-group-text bg-light border-end-0">
@@ -76,7 +80,7 @@
                                             @enderror
                                         </div>
 
-                                        <div class="mb-4">
+                                        <div class="col-12">
                                             <div class="d-flex justify-content-between align-items-center mb-2">
                                                 <label for="login-password" class="form-label fw-semibold mb-0">{{ __('Password') }}</label>
                                                 <a href="{{ route('password.request') }}" class="text-info text-decoration-none small">{{ __('Forgot password?') }}</a>
@@ -85,20 +89,23 @@
                                                 <span class="input-group-text bg-light border-end-0">
                                                     <i class="fas fa-lock text-muted"></i>
                                                 </span>
-                                                <input :type="showPassword ? 'text' : 'password'"
+                                                <input type="password"
+                                                       :type="show ? 'text' : 'password'"
                                                        id="login-password"
                                                        name="password"
                                                        autocomplete="current-password"
                                                        wire:model.blur="password"
-                                                       wire:keydown.enter="login"
                                                        class="form-control form-control-site border-start-0 ps-0 @error('password') is-invalid @enderror"
                                                        placeholder="{{ __('Enter your password') }}">
                                                 <button type="button"
-                                                        class="input-group-text bg-light border-start-0"
-                                                        style="cursor: pointer;"
-                                                        @click="showPassword = !showPassword"
-                                                        tabindex="-1">
-                                                    <i class="fas" :class="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+                                                        class="input-group-text auth-eye"
+                                                        :class="{ 'is-on': show }"
+                                                        @mousedown.prevent
+                                                        @click="show = ! show"
+                                                        :aria-pressed="show.toString()"
+                                                        :title="show ? '{{ __('Hide password') }}' : '{{ __('Show password') }}'"
+                                                        aria-label="{{ __('Show password') }}">
+                                                    <i class="fas" :class="show ? 'fa-eye-slash' : 'fa-eye'"></i>
                                                 </button>
                                             </div>
                                             @error('password')
@@ -106,7 +113,7 @@
                                             @enderror
                                         </div>
 
-                                        <div class="mb-4">
+                                        <div class="col-12">
                                             <div class="form-check d-flex align-items-center">
                                                 <input type="checkbox"
                                                        wire:model="remember"
@@ -119,23 +126,26 @@
                                             </div>
                                         </div>
 
-                                        <button type="submit" class="btn btn-bims btn-lg w-100 mb-4"
-                                                wire:loading.attr="disabled" wire:target="login">
-                                            <span wire:loading.remove wire:target="login">
-                                                <i class="fas fa-sign-in-alt me-2"></i>{{ __('Sign In') }}
-                                            </span>
-                                            <span wire:loading wire:target="login">
-                                                <i class="fas fa-spinner fa-spin me-2"></i>{{ __('Signing in...') }}
-                                            </span>
-                                        </button>
+                                        <div class="col-12">
+                                            <button type="submit" class="btn btn-bims btn-lg w-100 auth-submit"
+                                                    wire:loading.attr="disabled" wire:target="login">
+                                                <span wire:loading.remove wire:target="login">
+                                                    <i class="fas fa-sign-in-alt me-2"></i>{{ __('Sign In') }}
+                                                </span>
+                                                <span wire:loading wire:target="login">
+                                                    <i class="fas fa-spinner fa-spin me-2"></i>{{ __('Signing in...') }}
+                                                </span>
+                                            </button>
+                                        </div>
 
-                                        <div class="text-center">
+                                        <div class="col-12 text-center">
                                             <p class="text-muted mb-0">
                                                 {{ __('Don\'t have an account?') }}
                                                 <a href="{{ route('site.register') }}" class="text-info fw-semibold text-decoration-none">
                                                     {{ __('Create one') }}
                                                 </a>
                                             </p>
+                                        </div>
                                         </div>
                                     </form>
 

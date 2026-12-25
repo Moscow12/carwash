@@ -64,6 +64,18 @@ class Register extends Component
 
     public function updated($field): void
     {
+        // The two password boxes are checked as a pair, and only once the second one has been filled in;
+        // until then the page itself shows which password rules are met.
+        if (in_array($field, ['password', 'password_confirmation'], true)) {
+            $this->resetValidation('password');
+
+            if ($this->password_confirmation !== '') {
+                $this->validateOnly('password');
+            }
+
+            return;
+        }
+
         $this->validateOnly($field);
     }
 
