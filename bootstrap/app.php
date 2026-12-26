@@ -3,6 +3,8 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Livewire\Exceptions\PublicPropertyNotFoundException;
+use Psr\Log\LogLevel;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -36,5 +38,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // A Livewire request for a property the page doesn't have: a bot, or a tab left open since before an update.
+        // Keep it in the log with its sender, but answer "page expired" (Livewire then offers a refresh), not a 500.
+        $exceptions->level(PublicPropertyNotFoundException::class, LogLevel::WARNING);
+        $exceptions->context(fn (Throwable $e) => $e instanceof PublicPropertyNotFoundException
+            ? ['ip' => request()->ip(), 'user_agent' => request()->userAgent(), 'referer' => request()->headers->get('referer')]
+            : []);
+        $exceptions->render(fn (PublicPropertyNotFoundException $e) => config('app.debug') ? null : response('', 419));
     })->create();
