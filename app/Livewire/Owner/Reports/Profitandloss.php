@@ -254,12 +254,13 @@ class Profitandloss extends Component
 
         // Calculate Net Profit
         // Net = Gross Profit + (Sell shipping + Sell additional + Stock recovered + Purchase discount + Sell round off)
-        //     - (Stock Adjustment + Expense + Purchase shipping + Purchase additional + Transfer shipping + Sell discount + Customer reward)
+        //     - (Stock Adjustment + Expense + Purchase shipping + Purchase additional + Transfer shipping + Customer reward)
+        // Sell discount is left out: gross profit is already worked out after discounts
         $additions = (float) $this->totalSellShipping + (float) $this->sellAdditionalExpenses + (float) $this->totalStockRecovered +
                      (float) $this->totalPurchaseDiscount + (float) $this->totalSellRoundOff;
 
         $deductions = (float) $this->totalStockAdjustment + (float) $this->totalExpense + (float) $this->totalPurchaseShipping +
-                      (float) $this->purchaseAdditionalExpenses + (float) $this->totalTransferShipping + (float) $this->totalSellDiscount +
+                      (float) $this->purchaseAdditionalExpenses + (float) $this->totalTransferShipping +
                       (float) $this->totalCustomerReward;
 
         $this->netProfit = (float) $this->grossProfit + $additions - $deductions;

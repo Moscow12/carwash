@@ -5,11 +5,13 @@ namespace App\Livewire\Owner\Sales;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
+use App\Models\CarwashSetting;
 use App\Models\sales;
 use App\Models\sales_item;
 use App\Models\sales_payments;
@@ -20,12 +22,16 @@ use App\Models\staffs;
 use App\Models\payment_method;
 use App\Models\item_balance;
 use App\Services\Sms\SaleSmsNotifier;
+use App\Traits\HasBusinessAccess;
 
 #[Layout('components.layouts.app-owner')]
 class Posscreen extends Component
 {
+    use HasBusinessAccess;
+
     // Business selection
     public $selectedBusiness = '';
+    #[Locked]
     public $ownerBusinesses = [];
 
     // Product filters
@@ -33,10 +39,29 @@ class Posscreen extends Component
     public $selectedCategory = '';
 
     // Cart
+    // Locked: prices only change through savePrice() and the discount rules, never straight from the browser
+    #[Locked]
     public $cart = [];
+    #[Locked]
+    public $cartSubtotal = 0;
+    #[Locked]
     public $cartTotal = 0;
+    /** Discount on the whole sale; cuts on single prices are kept on their lines. */
+    #[Locked]
     public $cartDiscount = 0;
     public $cartItemsCount = 0;
+
+    // Price of one line
+    public $editingPrice = '';
+    public $newPrice = '';
+
+    // Discount on the whole sale
+    public $showDiscount = false;
+    public $discountType = 'amount'; // amount or percent
+    public $discountValue = '';
+    #[Locked]
+    public $discountLimited = false;
+    private ?float $maxDiscount = null;
 
     // Customer
     public $customer_id = '';
@@ -50,6 +75,7 @@ class Posscreen extends Component
     public $selectedStaff = '';
 
     /** Staff record of the logged-in user for the selected business, used as the default. */
+    #[Locked]
     public $defaultStaffId = '';
 
     /** Day the sale is recorded under (Y-m-d). Empty means today. Kept between sales so a past day can be entered in one go. */
@@ -70,12 +96,18 @@ class Posscreen extends Component
     // Plate number for services
     public $plateNumber = '';
     public $showPlateModal = false;
+    #[Locked]
     public $currentItemForPlate = null;
 
     // Data collections
+    // Locked: prices, staff and payment methods are taken from these lists when selling
+    #[Locked]
     public $availableItems = [];
+    #[Locked]
     public $availableCategories = [];
+    #[Locked]
     public $availableStaffs = [];
+    #[Locked]
     public $availablePaymentMethods = [];
 
     // Recent sales
@@ -108,8 +140,19 @@ class Posscreen extends Component
         }
     }
 
+    /** Access can be taken away while the screen is open, so check it on every request. */
+    public function hydrate(): void
+    {
+        if ($this->selectedBusiness) {
+            $this->authorizeBusiness($this->selectedBusiness);
+        }
+    }
+
     public function updatedSelectedBusiness()
     {
+        abort_unless(is_string($this->selectedBusiness) && array_key_exists($this->selectedBusiness, $this->ownerBusinesses), 403);
+
+        $this->maxDiscount = null;
         $this->loadData();
         $this->clearCart();
         $this->saleDate = '';
@@ -435,11 +478,11 @@ class Posscreen extends Component
             $this->cart[$cartKey] = [
                 'id' => $item['id'],
                 'name' => $item['name'],
-                'price' => $item['selling_price'],
+                'price' => (float) $item['selling_price'],
+                'list_price' => (float) $item['selling_price'],
                 'quantity' => 1,
                 'type' => $item['type'],
                 'plate_number' => $plateNumber,
-                'discount' => 0,
                 'commission' => $item['commission'] ?? 0,
                 'commission_type' => $item['commission_type'] ?? 'fixed',
                 'require_plate_number' => $item['require_plate_number'],
@@ -493,9 +536,8 @@ class Posscreen extends Component
     public function clearCart()
     {
         $this->cart = [];
-        $this->cartTotal = 0;
-        $this->cartDiscount = 0;
-        $this->cartItemsCount = 0;
+        $this->cancelPrice();
+        $this->calculateTotals();
         $this->customer_id = '';
         $this->customerSearch = '';
         $this->selectedStaff = $this->defaultStaffId ?: (string) (array_key_first($this->availableStaffs) ?? '');
@@ -503,23 +545,152 @@ class Posscreen extends Component
 
     private function calculateTotals()
     {
-        $total = 0;
+        $subtotal = $priceCuts = 0.0;
         $itemsCount = 0;
 
         foreach ($this->cart as $item) {
-            $lineTotal = ($item['price'] * $item['quantity']) - ($item['discount'] ?? 0);
-            $total += $lineTotal;
+            $subtotal += $this->fullPrice($item) * $item['quantity'];
+            $priceCuts += ($this->fullPrice($item) - $item['price']) * $item['quantity'];
             $itemsCount += $item['quantity'];
         }
 
-        $this->cartTotal = $total - $this->cartDiscount;
+        if ($this->cart === []) {
+            $this->resetDiscount(); // never carry a discount over to the next customer
+        }
+
+        $value = is_numeric($this->discountValue) ? max(0, (float) $this->discountValue) : 0.0;
+        $asked = $this->discountType === 'percent' ? round(($subtotal - $priceCuts) * $value / 100) : round($value, 2);
+        $allowed = max(0, min($subtotal - $priceCuts, $subtotal * $this->maxDiscountPercent() / 100 - $priceCuts));
+
+        $this->cartDiscount = min($asked, round($allowed, 2));
+        $this->discountLimited = $asked > $this->cartDiscount;
+        $this->cartSubtotal = $subtotal;
+        $this->cartTotal = round($subtotal - $priceCuts - $this->cartDiscount, 2);
         $this->cartItemsCount = $itemsCount;
     }
 
-    public function applyDiscount($discount)
+    /** Price before any cut: the item's own price, or the charged one when it was raised. */
+    private function fullPrice(array $line): float
     {
-        $this->cartDiscount = max(0, floatval($discount));
+        return max((float) $line['list_price'], (float) $line['price']);
+    }
+
+    /** Biggest discount the business settings allow, in percent. 0 when discounts are switched off. */
+    public function maxDiscountPercent(): float
+    {
+        return $this->maxDiscount ??= $this->loadMaxDiscount();
+    }
+
+    private function loadMaxDiscount(): float
+    {
+        $settings = CarwashSetting::where('business_id', $this->selectedBusiness)->first(['allow_discount', 'pos_enable_discount', 'max_discount_percent']);
+
+        if (($settings?->allow_discount ?? true) === false || ($settings?->pos_enable_discount ?? true) === false) {
+            return 0.0;
+        }
+
+        return min(100, max(0, (float) ($settings?->max_discount_percent ?? 100)));
+    }
+
+    public function editPrice(string $cartKey): void
+    {
+        if (isset($this->cart[$cartKey])) {
+            $this->resetValidation('newPrice');
+            $this->editingPrice = $cartKey;
+            $this->showDiscount = false; // leave room for the price; the discount itself stays
+            $this->newPrice = (string) ((float) $this->cart[$cartKey]['price']);
+        }
+    }
+
+    public function cancelPrice(): void
+    {
+        $this->editingPrice = '';
+        $this->newPrice = '';
+        $this->resetValidation('newPrice');
+    }
+
+    /** Charge another price for this line, on this sale only. */
+    public function savePrice(): void
+    {
+        if (! isset($this->cart[$this->editingPrice])) {
+            $this->cancelPrice();
+
+            return;
+        }
+
+        $listPrice = (float) $this->cart[$this->editingPrice]['list_price'];
+        $lowest = round($listPrice * (1 - $this->maxDiscountPercent() / 100), 2);
+
+        $this->validate(['newPrice' => ['required', 'numeric', 'min:'.$lowest, 'max:999999999']], [
+            'newPrice.required' => __('Enter a price.'),
+            'newPrice.numeric' => __('Enter a price.'),
+            'newPrice.min' => __('The lowest price allowed is TZS :price.', ['price' => number_format($lowest, 0)]),
+            'newPrice.max' => __('This price is too high.'),
+        ]);
+
+        $this->cart[$this->editingPrice]['price'] = round((float) $this->newPrice, 2);
+        $this->cancelPrice();
         $this->calculateTotals();
+    }
+
+    public function resetPrice(string $cartKey): void
+    {
+        if (isset($this->cart[$cartKey])) {
+            $this->cart[$cartKey]['price'] = $this->cart[$cartKey]['list_price'];
+            $this->cancelPrice();
+            $this->calculateTotals();
+        }
+    }
+
+    public function updatedDiscountValue(): void
+    {
+        $this->calculateTotals();
+    }
+
+    /** 500 shillings must not turn into 500 percent. */
+    public function updatedDiscountType(): void
+    {
+        $this->discountValue = '';
+        $this->calculateTotals();
+    }
+
+    public function removeDiscount(): void
+    {
+        $this->resetDiscount();
+        $this->calculateTotals();
+    }
+
+    private function resetDiscount(): void
+    {
+        $this->showDiscount = false;
+        $this->discountType = 'amount';
+        $this->discountValue = '';
+    }
+
+    /**
+     * What to store for each cart line. Reports read discounts from the lines, so a discount
+     * on the whole sale is shared between them by value; the shares add up to it exactly.
+     *
+     * @return array<string, array{price: float, discount: float}>
+     */
+    private function pricedLines(): array
+    {
+        $net = collect($this->cart)->sum(fn ($line) => $line['price'] * $line['quantity']);
+        $netSoFar = $sharedSoFar = 0.0;
+        $lines = [];
+
+        foreach ($this->cart as $key => $line) {
+            $netSoFar += $line['price'] * $line['quantity'];
+            $shared = $net > 0 ? round($this->cartDiscount * $netSoFar / $net, 2) : 0.0;
+
+            $lines[$key] = [
+                'price' => $this->fullPrice($line),
+                'discount' => round(($this->fullPrice($line) - $line['price']) * $line['quantity'] + $shared - $sharedSoFar, 2),
+            ];
+            $sharedSoFar = $shared;
+        }
+
+        return $lines;
     }
 
     // Customer management
@@ -741,8 +912,20 @@ class Posscreen extends Component
             return;
         }
 
-        // Validate payment rows
+        // Settings may have changed since the cart was filled
+        $this->calculateTotals();
+
         if ($this->paymentType !== 'credit') {
+            foreach ($this->paymentRows as $row) {
+                if ((float) ($row['amount'] ?? 0) > 0 && ! array_key_exists($row['payment_method_id'] ?? '', $this->availablePaymentMethods)) {
+                    session()->flash('error', __('Please select a valid payment method.'));
+                    return;
+                }
+            }
+        }
+
+        // Validate payment rows (a sale discounted to zero has nothing to pay)
+        if ($this->paymentType !== 'credit' && $this->cartTotal > 0) {
             $hasValidPayment = false;
             foreach ($this->paymentRows as $row) {
                 if (!empty($row['payment_method_id']) && (float)$row['amount'] > 0) {
@@ -763,7 +946,7 @@ class Posscreen extends Component
             $balanceDue = $this->balanceDue;
 
             $paymentStatus = 'paid';
-            if ($this->paymentType === 'credit') {
+            if ($this->paymentType === 'credit' && $this->cartTotal > 0) {
                 $paymentStatus = 'unpaid';
             } elseif ($balanceDue > 0) {
                 $paymentStatus = 'partial';
@@ -778,6 +961,8 @@ class Posscreen extends Component
                 $combinedNotes .= ($combinedNotes ? ' | ' : '') . 'Staff Note: ' . $this->staffNote;
             }
 
+            $lines = $this->pricedLines();
+
             // Create sale
             $sale = sales::create([
                 'business_id' => $this->selectedBusiness,
@@ -786,24 +971,26 @@ class Posscreen extends Component
                 'sale_date' => $saleMoment,
                 'payment_date' => $saleMoment,
                 'payment_type' => $this->paymentType === 'credit' ? 'credit' : 'cash',
-                'customer_id' => $this->customer_id ?: null,
+                'customer_id' => $this->selectedCustomer['id'] ?? null,
                 'user_id' => Auth::id(),
+                'subtotal' => $this->cartSubtotal,
+                'discount_amount' => round(array_sum(array_column($lines, 'discount')), 2),
                 'total_amount' => $this->cartTotal,
                 'payment_status' => $paymentStatus,
                 'notes' => $combinedNotes ?: null,
             ]);
 
             // Create sale items
-            foreach ($this->cart as $cartItem) {
+            foreach ($this->cart as $cartKey => $cartItem) {
                 sales_item::create([
                     'sale_id' => $sale->id,
                     'item_id' => $cartItem['id'],
                     'staff_id' => $this->selectedStaff ?: null,
                     'date' => $saleMoment,
                     'plate_number' => $cartItem['plate_number'] ?? null,
-                    'discount' => $cartItem['discount'] ?? 0,
+                    'discount' => $lines[$cartKey]['discount'],
                     'commission' => $cartItem['commission'] ?? 0,
-                    'price' => $cartItem['price'],
+                    'price' => $lines[$cartKey]['price'],
                     'quantity' => $cartItem['quantity'],
                 ]);
 
@@ -933,6 +1120,7 @@ class Posscreen extends Component
     public function showReceipt($saleId)
     {
         $sale = sales::with(['customer', 'user', 'items.item', 'payments.paymentMethod', 'business.settings'])
+            ->where('business_id', $this->selectedBusiness)
             ->find($saleId);
 
         if (!$sale) return;

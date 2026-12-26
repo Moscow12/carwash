@@ -118,7 +118,7 @@ class purchase extends Model
     /**
      * Get status badge class
      */
-    public function getStatusBadgeClassAttribute(): string
+    public function getPurchaseStatusBadgeClassAttribute(): string
     {
         return match($this->purchase_status) {
             'received' => 'success',
@@ -126,6 +126,16 @@ class purchase extends Model
             'canceled' => 'danger',
             default => 'secondary'
         };
+    }
+
+    public function getPurchaseStatusLabelAttribute(): string
+    {
+        return ucfirst((string) $this->purchase_status);
+    }
+
+    public function getPaymentStatusLabelAttribute(): string
+    {
+        return ucfirst((string) $this->payment_status);
     }
 
     /**

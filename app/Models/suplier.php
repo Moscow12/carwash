@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 
 class suplier extends Model
 {
@@ -74,8 +75,7 @@ class suplier extends Model
     {
         return $this->purchases()
             ->received()
-            ->selectRaw('SUM(quantity * price - COALESCE(discount, 0)) as total')
-            ->value('total') ?? 0;
+            ->sum(DB::raw('quantity * price - COALESCE(discount, 0)'));
     }
 
     public function getUnpaidBalanceAttribute()
@@ -83,7 +83,6 @@ class suplier extends Model
         return $this->purchases()
             ->received()
             ->unpaid()
-            ->selectRaw('SUM(quantity * price - COALESCE(discount, 0)) as total')
-            ->value('total') ?? 0;
+            ->sum(DB::raw('quantity * price - COALESCE(discount, 0)'));
     }
 }

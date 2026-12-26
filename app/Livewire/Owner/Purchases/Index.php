@@ -12,11 +12,12 @@ use App\Models\purchase;
 use App\Models\items;
 use App\Models\suplier;
 use App\Models\item_balance;
+use App\Traits\HasBusinessAccess;
 
 #[Layout('components.layouts.app-owner')]
 class Index extends Component
 {
-    use WithPagination;
+    use HasBusinessAccess, WithPagination;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -62,7 +63,6 @@ class Index extends Component
     public function mount()
     {
         $this->ownerBusinesses = Auth::user()->assignedBusinesses()->active()->orderBy('name')->get();
-        $this->availableSuppliers = suplier::orderBy('name')->get();
 
         $firstBusiness = $this->ownerBusinesses->first();
         if ($firstBusiness) {
@@ -73,6 +73,10 @@ class Index extends Component
 
     public function updatedSelectedBusiness()
     {
+        if ($this->selectedBusiness) {
+            $this->authorizeBusiness($this->selectedBusiness);
+        }
+
         $this->loadItems();
         $this->resetPage();
     }
@@ -100,9 +104,17 @@ class Index extends Component
                 ->where('status', 'active')
                 ->orderBy('name')
                 ->get();
+            $this->availableSuppliers = suplier::where('business_id', $this->selectedBusiness)->orderBy('name')->get();
         } else {
             $this->availableItems = [];
+            $this->availableSuppliers = [];
         }
+    }
+
+    /** A purchase of one of the user's own businesses; ids come from the browser. */
+    private function findPurchase($id): ?purchase
+    {
+        return purchase::whereIn('business_id', $this->getAccessibleBusinessIds())->find($id);
     }
 
     // Modal actions
@@ -115,8 +127,12 @@ class Index extends Component
 
     public function openEditModal($id)
     {
-        $purchase = purchase::find($id);
+        $purchase = $this->findPurchase($id);
         if (!$purchase) return;
+
+        // The item and supplier lists must be those of the purchase's own business
+        $this->selectedBusiness = $purchase->business_id;
+        $this->loadItems();
 
         $this->purchaseId = $id;
         $this->item_id = $purchase->item_id;
@@ -142,6 +158,8 @@ class Index extends Component
             'purchase_status' => 'required|in:received,pending,canceled',
         ]);
 
+        $this->authorizeBusiness($this->selectedBusiness);
+
         // Verify item belongs to selected business
         $item = items::where('id', $this->item_id)
             ->where('business_id', $this->selectedBusiness)
@@ -152,10 +170,18 @@ class Index extends Component
             return;
         }
 
+        if (! suplier::where('business_id', $this->selectedBusiness)->whereKey($this->supplier_id)->exists()) {
+            $this->addError('supplier_id', __('Choose a supplier of this business.'));
+            return;
+        }
+
+        $editing = $this->editMode ? $this->findPurchase($this->purchaseId) : null;
+        abort_if($this->editMode && $editing?->business_id !== $this->selectedBusiness, 403);
+
         DB::beginTransaction();
         try {
-            if ($this->editMode && $this->purchaseId) {
-                $purchase = purchase::find($this->purchaseId);
+            if ($editing) {
+                $purchase = $editing;
                 $previousStatus = $purchase->purchase_status;
                 $previousQuantity = $purchase->quantity;
 
@@ -236,7 +262,7 @@ class Index extends Component
 
     public function deletePurchase($id)
     {
-        $purchase = purchase::find($id);
+        $purchase = $this->findPurchase($id);
         if (!$purchase) return;
 
         DB::beginTransaction();
@@ -258,7 +284,7 @@ class Index extends Component
 
     public function updatePurchaseStatus($id, $status)
     {
-        $purchase = purchase::find($id);
+        $purchase = $this->findPurchase($id);
         if (!$purchase) return;
 
         $previousStatus = $purchase->purchase_status;
@@ -286,7 +312,7 @@ class Index extends Component
 
     public function updatePaymentStatus($id, $status)
     {
-        $purchase = purchase::find($id);
+        $purchase = $this->findPurchase($id);
         if (!$purchase) return;
 
         $purchase->update(['payment_status' => $status]);
@@ -348,17 +374,13 @@ class Index extends Component
             // Payment Status
             'paid' => (clone $baseQuery)->paid()->count(),
             'unpaid' => (clone $baseQuery)->unpaid()->count(),
-            'payment_pending' => (clone $baseQuery)->paymentPending()->count(),
             // Values
             'total_value' => (clone $baseQuery)->received()
-                ->selectRaw('SUM(quantity * price - COALESCE(discount, 0)) as total')
-                ->value('total') ?? 0,
+                ->sum(DB::raw('quantity * price - COALESCE(discount, 0)')),
             'unpaid_value' => (clone $baseQuery)->received()->unpaid()
-                ->selectRaw('SUM(quantity * price - COALESCE(discount, 0)) as total')
-                ->value('total') ?? 0,
+                ->sum(DB::raw('quantity * price - COALESCE(discount, 0)')),
             'paid_value' => (clone $baseQuery)->received()->paid()
-                ->selectRaw('SUM(quantity * price - COALESCE(discount, 0)) as total')
-                ->value('total') ?? 0,
+                ->sum(DB::raw('quantity * price - COALESCE(discount, 0)')),
         ];
 
         return view('livewire.owner.purchases.index', [

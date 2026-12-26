@@ -287,6 +287,10 @@
         .qty-stepper input::-webkit-outer-spin-button,
         .qty-stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
+        .price-btn { padding: 2px 6px; margin-left: -6px; border: 0; border-radius: 6px; background: transparent; color: var(--ds-secondary-color); font-size: .8125rem; min-height: 28px; }
+        .price-btn:hover, .price-btn:focus-visible { background: var(--ds-primary-bg-subtle); color: var(--ds-primary-text-emphasis); }
+        .price-editor { border-radius: 10px; background: var(--pos-muted); padding: 10px; animation: pos-fade .15s ease-out; }
+
         .cart-footer {
             border-top: 1px solid var(--pos-border);
             padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
@@ -726,7 +730,14 @@
                         <div class="d-flex justify-content-between gap-2">
                             <div class="min-w-0">
                                 <div class="fw-semibold text-truncate">{{ $item['name'] }}</div>
-                                <small class="text-muted">{{ __('TZS :price each', ['price' => number_format($item['price'], 0)]) }}</small>
+                                <button type="button" class="price-btn" wire:click="editPrice('{{ $key }}')" title="{{ __('Change price') }}">
+                                    @if($item['price'] < $item['list_price'])<del class="me-1">{{ number_format($item['list_price'], 0) }}</del>@endif
+                                    {{ __('TZS :price each', ['price' => number_format($item['price'], 0)]) }}
+                                    <i class="ti ti-pencil ms-1"></i>
+                                </button>
+                                @if($item['price'] != $item['list_price'])
+                                    <span class="badge {{ $item['price'] < $item['list_price'] ? 'bg-warning-subtle text-warning-emphasis' : 'bg-info-subtle text-info-emphasis' }}">{{ $item['price'] < $item['list_price'] ? '−' : '+' }}{{ number_format(abs($item['price'] - $item['list_price']), 0) }}</span>
+                                @endif
                                 @if($item['plate_number'])
                                     <span class="badge bg-primary-subtle text-primary ms-1"><i class="ti ti-car"></i> {{ $item['plate_number'] }}</span>
                                 @endif
@@ -735,6 +746,21 @@
                                 <i class="ti ti-trash fs-5"></i>
                             </button>
                         </div>
+                        @if($editingPrice === (string) $key)
+                            <form class="price-editor mt-2" wire:key="price-editor-{{ $key }}" wire:submit="savePrice" x-on:keydown.escape.stop="$wire.cancelPrice()">
+                                <label class="form-label small mb-1" for="new-price">{{ __('Price for one, on this sale only') }}</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">TZS</span>
+                                    <input id="new-price" type="number" step="any" min="0" inputmode="decimal" wire:model="newPrice" x-init="setTimeout(() => { $el.focus({ preventScroll: true }); $el.select(); $el.closest('.price-editor').scrollIntoView({ block: 'center' }) }, 50)" class="form-control @error('newPrice') is-invalid @enderror">
+                                    <button type="submit" class="btn btn-primary">{{ __('Save') }}</button>
+                                </div>
+                                @error('newPrice')<small class="text-danger d-block mt-1">{{ $message }}</small>@enderror
+                                <div class="d-flex justify-content-between mt-1">
+                                    <button type="button" wire:click="resetPrice('{{ $key }}')" class="btn btn-sm btn-link p-0 text-decoration-none">{{ __('Use normal price (:price)', ['price' => number_format($item['list_price'], 0)]) }}</button>
+                                    <button type="button" wire:click="cancelPrice" class="btn btn-sm btn-link p-0 text-decoration-none text-muted">{{ __('Cancel') }}</button>
+                                </div>
+                            </form>
+                        @endif
                         <div class="d-flex justify-content-between align-items-center mt-2">
                             <div class="qty-stepper">
                                 <button type="button" wire:click="decrementQuantity('{{ $key }}')" aria-label="{{ __('Decrease quantity') }}"><i class="ti ti-minus"></i></button>
@@ -762,13 +788,35 @@
             <div class="cart-footer">
                 <div class="d-flex justify-content-between small text-muted mb-1">
                     <span>{{ trans_choice(':count item|:count items', $cartItemsCount) }}</span>
-                    <span>{{ __('Subtotal TZS') }} {{ number_format($cartTotal + $cartDiscount, 0) }}</span>
+                    <span>{{ __('Subtotal TZS') }} {{ number_format($cartSubtotal, 0) }}</span>
                 </div>
-                @if($cartDiscount > 0)
+                @if($cartSubtotal > $cartTotal)
                     <div class="d-flex justify-content-between small mb-1">
                         <span class="text-muted">{{ __('Discount') }}</span>
-                        <span class="text-danger">- TZS {{ number_format($cartDiscount, 0) }}</span>
+                        <span class="text-danger">- TZS {{ number_format($cartSubtotal - $cartTotal, 0) }}</span>
                     </div>
+                @endif
+                @if(!empty($cart) && $this->maxDiscountPercent() > 0)
+                    @if($showDiscount)
+                        <div class="price-editor mb-2" wire:key="sale-discount">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="small" for="sale-discount">{{ __('Discount on the whole sale') }}</label>
+                                <button type="button" wire:click="removeDiscount" class="btn btn-sm btn-link text-danger p-0 text-decoration-none">{{ __('Remove') }}</button>
+                            </div>
+                            <div class="input-group">
+                                <select wire:model.live="discountType" class="form-select flex-grow-0 w-auto" aria-label="{{ __('Discount type') }}">
+                                    <option value="amount">TZS</option>
+                                    <option value="percent">%</option>
+                                </select>
+                                <input id="sale-discount" type="number" step="any" min="0" inputmode="decimal" wire:model.live.debounce.300ms="discountValue" x-init="$nextTick(() => $el.focus())" class="form-control" placeholder="0">
+                            </div>
+                            @if($discountLimited)
+                                <small class="text-danger d-block mt-1">{{ __('Limited to TZS :amount. The most this sale can be discounted is :percent%.', ['amount' => number_format($cartDiscount, 0), 'percent' => $this->maxDiscountPercent() + 0]) }}</small>
+                            @endif
+                        </div>
+                    @else
+                        <button type="button" wire:click="$set('showDiscount', true)" wire:key="add-discount" class="btn btn-sm btn-link p-0 mb-1 text-decoration-none"><i class="ti ti-discount-2 me-1"></i>{{ $cartDiscount > 0 ? __('Change discount') : __('Add discount') }}</button>
+                    @endif
                 @endif
                 <div class="d-flex justify-content-between align-items-baseline mb-3">
                     <span class="fw-semibold">{{ __('Total') }}</span>
@@ -1265,8 +1313,14 @@
                         <div class="receipt-totals">
                             <div class="total-row">
                                 <span>{{ __('Subtotal') }}:</span>
-                                <span>TSh {{ number_format($lastSale['total_amount'], 2) }}</span>
+                                <span>TSh {{ number_format(collect($lastSaleItems)->sum(fn ($item) => $item['price'] * $item['quantity']), 2) }}</span>
                             </div>
+                            @if(($lastSale['discount_amount'] ?? 0) > 0)
+                            <div class="total-row">
+                                <span>{{ __('Discount') }}:</span>
+                                <span>-TSh {{ number_format($lastSale['discount_amount'], 2) }}</span>
+                            </div>
+                            @endif
                             <div class="total-row grand-total">
                                 <span>{{ __('Total') }}:</span>
                                 <span>TSh {{ number_format($lastSale['total_amount'], 2) }}</span>

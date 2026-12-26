@@ -218,7 +218,7 @@
                     {{ __('Gross Profit + (Total sell shipping charge + Sell additional expenses + Total Stock Recovered + Total Purchase discount + Total sell round off)') }}
                 </small>
                 <small class="text-danger d-block">
-                    - ({{ __('Total Stock Adjustment + Total Expense + Total purchase shipping charge + Total transfer shipping charge + Purchase additional expenses + Total Sell discount + Total customer reward') }})
+                    - ({{ __('Total Stock Adjustment + Total Expense + Total purchase shipping charge + Total transfer shipping charge + Purchase additional expenses + Total customer reward') }})
                 </small>
             </div>
         </div>
