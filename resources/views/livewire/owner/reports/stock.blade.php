@@ -65,7 +65,7 @@
                     <label class="form-label">{{ __('Search') }}:</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="fas fa-search"></i></span>
-                        <input type="text" class="form-control" placeholder="{{ __('Search by name or SKU...') }}"
+                        <input type="text" class="form-control" placeholder="{{ __('Search by name, category or SKU...') }}"
                                wire:model.live.debounce.300ms="search">
                     </div>
                 </div>
@@ -86,7 +86,7 @@
             <div class="card border-0 shadow-sm">
                 <div class="card-body text-center">
                     <small class="text-muted d-block mb-1">{{ __('Closing stock (By purchase price)') }}</small>
-                    <h4 class="text-primary mb-0">TSh {{ number_format($closingStockPurchase, 2) }}</h4>
+                    <h4 class="text-primary mb-0">TSh {{ number_format($summary['cost'], 2) }}</h4>
                 </div>
             </div>
         </div>
@@ -94,7 +94,7 @@
             <div class="card border-0 shadow-sm">
                 <div class="card-body text-center">
                     <small class="text-muted d-block mb-1">{{ __('Closing stock (By sale price)') }}</small>
-                    <h4 class="text-success mb-0">TSh {{ number_format($closingStockSale, 2) }}</h4>
+                    <h4 class="text-success mb-0">TSh {{ number_format($summary['sale'], 2) }}</h4>
                 </div>
             </div>
         </div>
@@ -102,8 +102,8 @@
             <div class="card border-0 shadow-sm">
                 <div class="card-body text-center">
                     <small class="text-muted d-block mb-1">{{ __('Potential profit') }}</small>
-                    <h4 class="{{ $potentialProfit >= 0 ? 'text-success' : 'text-danger' }} mb-0">
-                        TSh {{ number_format($potentialProfit, 2) }}
+                    <h4 class="{{ $summary['profit'] >= 0 ? 'text-success' : 'text-danger' }} mb-0">
+                        TSh {{ number_format($summary['profit'], 2) }}
                     </h4>
                 </div>
             </div>
@@ -112,8 +112,8 @@
             <div class="card border-0 shadow-sm">
                 <div class="card-body text-center">
                     <small class="text-muted d-block mb-1">{{ __('Profit Margin %') }}</small>
-                    <h4 class="{{ $profitMarginPercent >= 0 ? 'text-success' : 'text-danger' }} mb-0">
-                        {{ number_format($profitMarginPercent, 2) }}%
+                    <h4 class="{{ $summary['margin'] >= 0 ? 'text-success' : 'text-danger' }} mb-0">
+                        {{ number_format($summary['margin'], 2) }}%
                     </h4>
                 </div>
             </div>
@@ -164,15 +164,13 @@
                     <tbody>
                         @forelse($stockData as $item)
                         @php
-                            $stock = isset($stockBalances[$item->id])
-                                ? (float) $stockBalances[$item->id]->current_balance
-                                : 0;
+                            $stock = (float) $item->stock_now;
                             $costPrice = (float) ($item->cost_price ?? 0);
                             $sellingPrice = (float) ($item->selling_price ?? 0);
                             $stockValueCost = $stock * $costPrice;
                             $stockValueSale = $stock * $sellingPrice;
                             $itemProfit = $stockValueSale - $stockValueCost;
-                            $totalSold = $this->getTotalUnitsSold($item->id);
+                            $totalSold = (float) $item->units_sold;
                         @endphp
                         <tr wire:key="stock-item-{{ $item->id }}">
                             <td class="text-muted">{{ $stockData->firstItem() + $loop->index }}</td>
@@ -206,10 +204,10 @@
                     <tfoot class="table-light fw-bold">
                         <tr>
                             <td colspan="7" class="text-end">{{ __('Totals') }}:</td>
-                            <td class="text-end">{{ number_format($closingStockPurchase, 2) }}</td>
-                            <td class="text-end">{{ number_format($closingStockSale, 2) }}</td>
-                            <td class="text-end {{ $potentialProfit >= 0 ? 'text-success' : 'text-danger' }}">
-                                {{ number_format($potentialProfit, 2) }}
+                            <td class="text-end">{{ number_format($summary['cost'], 2) }}</td>
+                            <td class="text-end">{{ number_format($summary['sale'], 2) }}</td>
+                            <td class="text-end {{ $summary['profit'] >= 0 ? 'text-success' : 'text-danger' }}">
+                                {{ number_format($summary['profit'], 2) }}
                             </td>
                             <td></td>
                         </tr>

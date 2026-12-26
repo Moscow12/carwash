@@ -6,20 +6,19 @@ use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\WithPagination;
+use App\Traits\HasBusinessAccess;
 use App\Traits\WithPrintMode;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use App\Models\items;
 use App\Models\category;
 use App\Models\unit;
 use App\Models\sales_item;
 use App\Models\item_balance;
-use Carbon\Carbon;
 
 #[Layout('components.layouts.app-owner')]
 class Stock extends Component
 {
-    use WithPagination, WithPrintMode;
+    use HasBusinessAccess, WithPagination, WithPrintMode;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -42,12 +41,6 @@ class Stock extends Component
     public $categories = [];
     public $units = [];
 
-    // Summary data
-    public $closingStockPurchase = 0;
-    public $closingStockSale = 0;
-    public $potentialProfit = 0;
-    public $profitMarginPercent = 0;
-
     public function mount()
     {
         $owner = Auth::user();
@@ -57,30 +50,34 @@ class Stock extends Component
             ->pluck('name', 'id')
             ->toArray();
 
-        if (count($this->businesses) > 0 && empty($this->business_id)) {
-            $this->business_id = array_key_first($this->businesses);
+        // The business can come from the address bar, so only accept one of the user's own
+        if (! array_key_exists($this->business_id, $this->businesses)) {
+            $this->business_id = array_key_first($this->businesses) ?? '';
         }
 
         $this->loadFilterData();
-        $this->calculateSummary();
     }
 
     public function updatedBusinessId()
     {
+        $this->authorizeBusiness($this->business_id);
+
         $this->loadFilterData();
-        $this->calculateSummary();
         $this->resetPage();
     }
 
     public function updatedCategoryId()
     {
-        $this->calculateSummary();
         $this->resetPage();
     }
 
     public function updatedUnitId()
     {
-        $this->calculateSummary();
+        $this->resetPage();
+    }
+
+    public function updatedPerPage()
+    {
         $this->resetPage();
     }
 
@@ -99,7 +96,6 @@ class Stock extends Component
         $this->category_id = '';
         $this->unit_id = '';
         $this->search = '';
-        $this->calculateSummary();
         $this->resetPage();
     }
 
@@ -136,7 +132,8 @@ class Stock extends Component
         if (!empty($this->search)) {
             $query->where(function ($q) {
                 $q->where('name', 'like', '%' . $this->search . '%')
-                    ->orWhere('barcode', 'like', '%' . $this->search . '%');
+                    ->orWhere('barcode', 'like', '%' . $this->search . '%')
+                    ->orWhereHas('category', fn ($category) => $category->where('name', 'like', '%' . $this->search . '%'));
 
                 $sku = ltrim(trim($this->search), '#');
                 if (ctype_digit($sku)) {
@@ -148,90 +145,49 @@ class Stock extends Component
         return $query;
     }
 
-    public function calculateSummary()
+    /**
+     * The matching items with their live stock and units sold. The table, the cards and the
+     * totals row are all built from this, so they always describe the same items.
+     */
+    protected function stockQuery()
     {
-        if (empty($this->business_id)) {
-            return;
-        }
-
-        $items = $this->getBaseQuery()->get();
-
-        $this->closingStockPurchase = 0;
-        $this->closingStockSale = 0;
-
-        // Get all item IDs
-        $itemIds = $items->pluck('id')->toArray();
-
-        // Bulk load latest balances for all items
-        $latestBalances = item_balance::whereIn('item_id', $itemIds)
-            ->where('business_id', $this->business_id)
-            ->orderBy('created_at', 'desc')
-            ->get()
-            ->unique('item_id')
-            ->keyBy('item_id');
-
-        foreach ($items as $item) {
-            $stock = isset($latestBalances[$item->id])
-                ? (float) $latestBalances[$item->id]->current_balance
-                : 0;
-            $costPrice = (float) ($item->cost_price ?? 0);
-            $sellingPrice = (float) ($item->selling_price ?? 0);
-
-            $this->closingStockPurchase += $stock * $costPrice;
-            $this->closingStockSale += $stock * $sellingPrice;
-        }
-
-        $this->potentialProfit = $this->closingStockSale - $this->closingStockPurchase;
-
-        if ($this->closingStockPurchase > 0) {
-            $this->profitMarginPercent = ($this->potentialProfit / $this->closingStockPurchase) * 100;
-        } else {
-            $this->profitMarginPercent = 0;
-        }
+        return $this->getBaseQuery()->select('items.*')->addSelect([
+            'stock_now' => item_balance::select('current_balance')
+                ->whereColumn('item_id', 'items.id')
+                ->where('business_id', $this->business_id)
+                ->latest()
+                ->latest('id')
+                ->limit(1),
+            'units_sold' => sales_item::selectRaw('SUM(quantity)')
+                ->whereColumn('item_id', 'items.id')
+                ->whereHas('sale', fn ($sale) => $sale->where('business_id', $this->business_id)->where('sale_status', 'completed')),
+        ]);
     }
 
-    public function getStockDataProperty()
+    /**
+     * Stock value of every matching item, on all pages.
+     *
+     * @return array{cost: float, sale: float, profit: float, margin: float}
+     */
+    protected function summary(): array
     {
-        return $this->paginateForPrint($this->getBaseQuery()
-            ->with(['category', 'unit'])
-            ->orderBy('name')
-        );
-    }
+        $items = $this->stockQuery()->toBase()->get();
+        $cost = (float) $items->sum(fn ($item) => (float) $item->stock_now * (float) $item->cost_price);
+        $sale = (float) $items->sum(fn ($item) => (float) $item->stock_now * (float) $item->selling_price);
 
-    public function getCurrentStock($itemId)
-    {
-        $lastBalance = item_balance::where('item_id', $itemId)
-            ->where('business_id', $this->business_id)
-            ->latest()
-            ->first();
-
-        return $lastBalance ? (float) $lastBalance->current_balance : 0;
-    }
-
-    public function getTotalUnitsSold($itemId)
-    {
-        return (float) sales_item::whereHas('sale', function ($query) {
-            $query->where('business_id', $this->business_id)
-                ->where('sale_status', 'completed');
-        })->where('item_id', $itemId)->sum('quantity');
+        return [
+            'cost' => $cost,
+            'sale' => $sale,
+            'profit' => $sale - $cost,
+            'margin' => $cost > 0 ? ($sale - $cost) / $cost * 100 : 0.0,
+        ];
     }
 
     public function render()
     {
-        $stockData = $this->stockData;
-
-        // Bulk load stock balances for all items in current page
-        $itemIds = $stockData->pluck('id')->toArray();
-        $latestBalances = item_balance::whereIn('item_id', $itemIds)
-            ->where('business_id', $this->business_id)
-            ->orderBy('created_at', 'desc')
-            ->get()
-            ->unique('item_id')
-            ->keyBy('item_id');
-
         return view('livewire.owner.reports.stock', [
-            'stockData' => $stockData,
-            'stockBalances' => $latestBalances,
+            'stockData' => $this->paginateForPrint($this->stockQuery()->with(['category', 'unit'])->orderBy('name')),
+            'summary' => $this->summary(),
         ]);
     }
 }
