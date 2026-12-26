@@ -1,0 +1,75 @@
+/* Shared date picker (see assets/js/date-picker.js). Colours come from the theme, so dark mode follows. */
+input[data-date-picker] { cursor: pointer; caret-color: transparent; }
+input[data-date-picker]:read-only, input[data-date-picker]:disabled { cursor: not-allowed; }
+.form-control[data-date-picker]:not(.is-invalid) {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23919eab' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5' width='16' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M4 11h16'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right .75rem center;
+    background-size: 1.1rem;
+    padding-right: 2.4rem;
+}
+
+.flatpickr-calendar.date-picker {
+    width: 316px;
+    padding: 8px 4px 0;
+    border: 1px solid var(--ds-border-color);
+    border-radius: 14px;
+    background: var(--ds-body-bg);
+    color: var(--ds-body-color);
+    box-shadow: 0 16px 40px -8px rgba(0, 0, 0, .28);
+    font-family: inherit;
+}
+.flatpickr-calendar.date-picker::before, .flatpickr-calendar.date-picker::after { display: none; }
+.date-picker .flatpickr-innerContainer { justify-content: center; }
+
+.date-picker .flatpickr-months { align-items: center; padding: 0 4px; }
+.date-picker .flatpickr-months .flatpickr-month { height: 40px; color: inherit; fill: currentColor; background: transparent; }
+.date-picker .flatpickr-current-month {
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    height: 40px; padding: 0; font-size: 1rem; font-weight: 600; color: inherit;
+}
+.date-picker .flatpickr-current-month .flatpickr-monthDropdown-months,
+.date-picker .flatpickr-current-month input.cur-year {
+    height: 32px; padding: 0 6px; border-radius: 8px; font-size: 1rem; font-weight: 600; color: inherit; background: transparent;
+}
+.date-picker .flatpickr-current-month .flatpickr-monthDropdown-months:hover,
+.date-picker .flatpickr-current-month .numInputWrapper:hover { background: var(--ds-secondary-bg); border-radius: 8px; }
+.date-picker .flatpickr-monthDropdown-months option { background: var(--ds-body-bg); color: var(--ds-body-color); }
+.date-picker .flatpickr-months .flatpickr-prev-month,
+.date-picker .flatpickr-months .flatpickr-next-month {
+    display: flex; align-items: center; justify-content: center;
+    top: 10px; width: 36px; height: 36px; padding: 0; border-radius: 50%; color: inherit; fill: currentColor;
+}
+.date-picker .flatpickr-months .flatpickr-prev-month { left: 8px; }
+.date-picker .flatpickr-months .flatpickr-next-month { right: 8px; }
+.date-picker .flatpickr-months .flatpickr-prev-month:hover,
+.date-picker .flatpickr-months .flatpickr-next-month:hover { background: var(--ds-secondary-bg); }
+.date-picker .flatpickr-months .flatpickr-prev-month:hover svg,
+.date-picker .flatpickr-months .flatpickr-next-month:hover svg { fill: var(--ds-primary); }
+
+.date-picker .flatpickr-weekdays, .date-picker span.flatpickr-weekday { background: transparent; }
+.date-picker span.flatpickr-weekday { color: var(--ds-secondary-color); font-size: .75rem; font-weight: 600; }
+.date-picker .flatpickr-days { border: 0; background: transparent; }
+
+.date-picker .flatpickr-day, .date-picker .flatpickr-monthSelect-month { border: 1px solid transparent; color: var(--ds-body-color); background: transparent; }
+.date-picker .flatpickr-day { border-radius: 50%; }
+.date-picker .flatpickr-day.prevMonthDay, .date-picker .flatpickr-day.nextMonthDay { opacity: .4; }
+.date-picker .flatpickr-day:hover, .date-picker .flatpickr-day:focus,
+.date-picker .flatpickr-monthSelect-month:hover, .date-picker .flatpickr-monthSelect-month:focus { background: var(--ds-secondary-bg); border-color: var(--ds-primary); outline: 0; }
+.date-picker .today { border-color: var(--ds-primary); color: var(--ds-primary); font-weight: 700; }
+.date-picker .flatpickr-day.selected, .date-picker .flatpickr-monthSelect-month.selected { background: var(--ds-primary); border-color: var(--ds-primary); color: #fff; font-weight: 700; opacity: 1; }
+.date-picker .flatpickr-day.flatpickr-disabled, .date-picker .flatpickr-monthSelect-month.flatpickr-disabled { background: transparent; border-color: transparent; color: var(--ds-body-color); opacity: .25; cursor: not-allowed; }
+
+.date-picker .flatpickr-monthSelect-months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 290px; margin: 8px 0; }
+.date-picker .flatpickr-monthSelect-month { padding: 10px 4px; border-radius: 10px; text-align: center; cursor: pointer; }
+
+.flatpickr-calendar.date-picker .flatpickr-time { height: 44px; max-height: 44px; line-height: 44px; margin-top: 4px; border-top: 1px solid var(--ds-border-color); background: transparent; }
+.date-picker .flatpickr-time input, .date-picker .flatpickr-time .flatpickr-time-separator { color: inherit; background: transparent; }
+.date-picker .flatpickr-time input:hover, .date-picker .flatpickr-time input:focus { background: var(--ds-secondary-bg); }
+
+.date-picker-footer { display: flex; justify-content: space-between; margin: 4px 4px 0; padding: 6px 0; border-top: 1px solid var(--ds-border-color); }
+.date-picker-footer button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--ds-primary); font-size: .875rem; font-weight: 600; }
+.date-picker-footer button::first-letter { text-transform: uppercase; }
+.date-picker-footer button:only-child { margin-left: auto; }
+.date-picker-footer button:hover:not(:disabled), .date-picker-footer button:focus-visible { background: var(--ds-secondary-bg); }
+.date-picker-footer button:disabled { opacity: .4; }
