@@ -47,7 +47,7 @@
                     <td>{{ $loop->iteration }}</td>
                     <td>{{ $line->item?->name ?? '-' }}</td>
                     <td>{{ $line->plate_number ?: '-' }}</td>
-                    <td class="num">{{ rtrim(rtrim(number_format($line->quantity, 2), '0'), '.') }}</td>
+                    <td class="num">{{ rtrim(rtrim(number_format($line->quantity, 3), '0'), '.') }}</td>
                     <td class="num">{{ number_format($line->price, 2) }}</td>
                     <td class="num">{{ number_format($line->discount ?? 0, 2) }}</td>
                     <td class="num">{{ number_format(($line->price * $line->quantity) - ($line->discount ?? 0), 2) }}</td>

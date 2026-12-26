@@ -62,6 +62,7 @@ class ItemRegisterTest extends TestCase
         Schema::create('units', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('name');
+            $table->boolean('allow_decimal')->nullable();
             $table->string('symbol')->nullable();
             $table->string('description')->nullable();
             $table->string('status')->default('active');

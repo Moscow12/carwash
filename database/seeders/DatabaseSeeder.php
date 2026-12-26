@@ -45,6 +45,8 @@ class DatabaseSeeder extends Seeder
             'role' => 'staff',
             'status' => 'active',
         ]);
+
+        $this->call(UnitSeeder::class);
     }
 
 }

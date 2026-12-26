@@ -380,7 +380,7 @@
                                             <td class="text-muted">{{ $loop->iteration }}</td>
                                             <td>{{ $item['item']['name'] ?? '-' }}</td>
                                             <td>{{ $item['plate_number'] ?? '-' }}</td>
-                                            <td class="text-center">{{ $item['quantity'] }}</td>
+                                            <td class="text-center">{{ (float) $item['quantity'] }}</td>
                                             <td class="text-end">TZS {{ number_format($item['price']) }}</td>
                                             <td class="text-end">TZS {{ number_format($item['discount'] ?? 0) }}</td>
                                             <td class="text-end fw-bold">TZS {{ number_format(($item['price'] * $item['quantity']) - ($item['discount'] ?? 0)) }}</td>
@@ -635,7 +635,7 @@
                             <div class="receipt-item">
                                 <div class="item-name-full">{{ $item['item']['name'] ?? __('Item') }}</div>
                                 <div class="item-details">
-                                    <span class="item-qty">{{ number_format($itemQty, 0) }}</span>
+                                    <span class="item-qty">{{ (float) $itemQty }}</span>
                                     <span class="item-price">{{ number_format($itemPrice, 0) }}</span>
                                     <span class="item-total">{{ number_format($itemTotal, 0) }}</span>
                                 </div>

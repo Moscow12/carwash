@@ -237,8 +237,10 @@ class Posscreen extends Component
             ->when($this->selectedCategory, fn($q) => $q->where('category_id', $this->selectedCategory))
             ->when($this->search, fn($q) => $q->where('name', 'like', "%{$this->search}%"))
             ->orderBy('name')
+            ->with('unit:id,name,symbol,allow_decimal')
             ->get([
                 'id',
+                'unit_id',
                 'name',
                 'selling_price',
                 'type',
@@ -473,7 +475,7 @@ class Posscreen extends Component
 
         // Check if item already in cart
         if (isset($this->cart[$cartKey])) {
-            $this->cart[$cartKey]['quantity']++;
+            $this->cart[$cartKey]['quantity'] = round($this->cart[$cartKey]['quantity'] + 1, 3);
         } else {
             $this->cart[$cartKey] = [
                 'id' => $item['id'],
@@ -481,6 +483,8 @@ class Posscreen extends Component
                 'price' => (float) $item['selling_price'],
                 'list_price' => (float) $item['selling_price'],
                 'quantity' => 1,
+                'sold_in_parts' => (bool) ($item['unit']['allow_decimal'] ?? false),
+                'unit' => ($item['unit']['symbol'] ?? '') ?: ($item['unit']['name'] ?? ''),
                 'type' => $item['type'],
                 'plate_number' => $plateNumber,
                 'commission' => $item['commission'] ?? 0,
@@ -492,23 +496,48 @@ class Posscreen extends Component
         $this->calculateTotals();
     }
 
+    /**
+     * Set how much of a line is sold: whole numbers, or parts (0.25) when the item's unit allows it.
+     * Returns the quantity now in the cart, so a refused one can be put back in the box.
+     */
     public function updateQuantity($cartKey, $quantity)
     {
-        if ($quantity <= 0) {
-            $this->removeFromCart($cartKey);
-            return;
+        if (! isset($this->cart[$cartKey])) {
+            return null;
         }
 
-        if (isset($this->cart[$cartKey])) {
-            $this->cart[$cartKey]['quantity'] = $quantity;
-            $this->calculateTotals();
+        $line = $this->cart[$cartKey];
+
+        if (filled($quantity) && (! is_numeric($quantity) || (float) $quantity > 999999999)) {
+            session()->flash('error', __('Enter a valid quantity.'));
+
+            return $line['quantity'];
         }
+
+        $quantity = round((float) $quantity, 3); // stock is kept to 3 decimals
+
+        if ($quantity <= 0) {
+            $this->removeFromCart($cartKey);
+
+            return null;
+        }
+
+        if (! ($line['sold_in_parts'] ?? false) && floor($quantity) !== $quantity) {
+            session()->flash('error', __(':item is sold in whole numbers only.', ['item' => $line['name']]));
+
+            return $line['quantity'];
+        }
+
+        $this->cart[$cartKey]['quantity'] = $quantity;
+        $this->calculateTotals();
+
+        return $quantity;
     }
 
     public function incrementQuantity($cartKey)
     {
         if (isset($this->cart[$cartKey])) {
-            $this->cart[$cartKey]['quantity']++;
+            $this->cart[$cartKey]['quantity'] = round($this->cart[$cartKey]['quantity'] + 1, 3);
             $this->calculateTotals();
         }
     }
@@ -517,7 +546,7 @@ class Posscreen extends Component
     {
         if (isset($this->cart[$cartKey])) {
             if ($this->cart[$cartKey]['quantity'] > 1) {
-                $this->cart[$cartKey]['quantity']--;
+                $this->cart[$cartKey]['quantity'] = round($this->cart[$cartKey]['quantity'] - 1, 3);
             } else {
                 unset($this->cart[$cartKey]);
             }
@@ -551,7 +580,7 @@ class Posscreen extends Component
         foreach ($this->cart as $item) {
             $subtotal += $this->fullPrice($item) * $item['quantity'];
             $priceCuts += ($this->fullPrice($item) - $item['price']) * $item['quantity'];
-            $itemsCount += $item['quantity'];
+            $itemsCount += ($item['sold_in_parts'] ?? false) ? 1 : $item['quantity']; // 0.25 kg of sugar is one item
         }
 
         if ($this->cart === []) {
@@ -1079,6 +1108,7 @@ class Posscreen extends Component
         $lastBalance = item_balance::where('item_id', $itemId)
             ->where('business_id', $this->selectedBusiness)
             ->latest()
+            ->latest('id') // rows saved in the same second
             ->first();
 
         $previousBalance = $lastBalance ? $lastBalance->current_balance : 0;
@@ -1119,7 +1149,7 @@ class Posscreen extends Component
     // Receipt methods
     public function showReceipt($saleId)
     {
-        $sale = sales::with(['customer', 'user', 'items.item', 'payments.paymentMethod', 'business.settings'])
+        $sale = sales::with(['customer', 'user', 'items.item.unit', 'payments.paymentMethod', 'business.settings'])
             ->where('business_id', $this->selectedBusiness)
             ->find($saleId);
 
@@ -1174,8 +1204,10 @@ class Posscreen extends Component
         $item = items::where('business_id', $this->selectedBusiness)
             ->where('status', 'active')
             ->where('barcode', $code)
+            ->with('unit:id,name,symbol,allow_decimal')
             ->first([
                 'id',
+                'unit_id',
                 'name',
                 'selling_price',
                 'type',

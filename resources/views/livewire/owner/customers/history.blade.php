@@ -63,7 +63,7 @@
                                 <div class="d-flex justify-content-between gap-3">
                                     <div>
                                         <div class="fw-semibold">{{ $sale->sale_date?->translatedFormat('D, j M Y · H:i') }}</div>
-                                        <div class="small text-muted">{{ $sale->items->map(fn ($line) => ($line->item?->name ?? __('Item')).((float) $line->quantity > 1 ? ' × '.((float) $line->quantity) : ''))->implode(', ') ?: __('No items') }}</div>
+                                        <div class="small text-muted">{{ $sale->items->map(fn ($line) => ($line->item?->name ?? __('Item')).((float) $line->quantity != 1 ? ' × '.((float) $line->quantity) : ''))->implode(', ') ?: __('No items') }}</div>
                                         @can('view_sale')
                                             <a class="small" href="{{ route('owner.sales.invoice', $sale->id) }}" target="_blank" rel="noopener">{{ $sale->invoice_number }}</a>
                                         @else

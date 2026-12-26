@@ -16,6 +16,7 @@ use App\Models\sales;
 use App\Models\sales_item;
 use App\Models\sales_payments;
 use App\Models\staffs;
+use App\Models\unit;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
@@ -51,7 +52,7 @@ class PosSaleTest extends TestCase
         });
 
         foreach ([Business::class, CarwashSetting::class, CommunicationLog::class, category::class, customers::class, items::class, item_balance::class, payment_method::class,
-            sales::class, sales_item::class, sales_payments::class, staffs::class] as $model) {
+            sales::class, sales_item::class, sales_payments::class, staffs::class, unit::class] as $model) {
             Schema::create((new $model)->getTable(), function (Blueprint $table) use ($model) {
                 $table->uuid('id')->primary();
                 $columns = (new $model)->getFillable() ?: ['name', 'status', 'business_id'];
@@ -103,6 +104,50 @@ class PosSaleTest extends TestCase
             ->call('quickCashOut');
 
         $this->assertSame('2026-12-26 22:30:00', sales::sole()->sale_date->toDateTimeString());
+    }
+
+    /** An item with 10 in stock, measured in the given unit. */
+    private function stocked(string $name, string $unit): items
+    {
+        $item = items::create(['name' => $name, 'selling_price' => 3000, 'type' => 'product', 'product_stock' => 'yes', 'require_plate_number' => 'no',
+            'status' => 'active', 'business_id' => $this->business->id, 'unit_id' => unit::create(['name' => $unit, 'symbol' => $unit])->id]);
+        item_balance::create(['item_id' => $item->id, 'business_id' => $this->business->id, 'current_balance' => 10]);
+
+        return $item;
+    }
+
+    private function stockOf(items $item): float
+    {
+        return (float) item_balance::where('item_id', $item->id)->latest()->latest('id')->first()->current_balance;
+    }
+
+    public function test_part_of_a_kilo_or_litre_can_be_sold_and_leaves_the_stock(): void
+    {
+        [$sugar, $oil] = [$this->stocked('Sugar', 'kg'), $this->stocked('Oil', 'L')];
+
+        Livewire::actingAs($this->owner)->test(Posscreen::class)
+            ->call('addToCart', $sugar->id)->assertSee('0.25 kg')->call('updateQuantity', $sugar->id, 0.25)
+            ->call('addToCart', $oil->id)->call('updateQuantity', $oil->id, '0.5')
+            ->assertSet('cartTotal', 2250.0)->assertSet('cartItemsCount', 2)
+            ->call('quickCashOut')
+            ->assertSeeHtmlInOrder(['receipt-items', 'Sugar', '>0.25<', ' kg<']);
+
+        $this->assertEquals(0.25, sales_item::where('item_id', $sugar->id)->sole()->quantity);
+        $this->assertEquals(2250, sales::sole()->total_amount);
+        $this->assertSame([9.75, 9.5], [$this->stockOf($sugar), $this->stockOf($oil)]);
+    }
+
+    public function test_items_sold_whole_refuse_part_quantities(): void
+    {
+        $soap = $this->stocked('Soap', 'pc');
+
+        Livewire::actingAs($this->owner)->test(Posscreen::class)
+            ->call('addToCart', $soap->id)->assertDontSee('0.25 pc')
+            ->call('updateQuantity', $soap->id, '0.5')->assertSee('Soap is sold in whole numbers only.')->assertSet("cart.{$soap->id}.quantity", 1)
+            ->call('updateQuantity', $soap->id, 'abc')->assertSee('Enter a valid quantity.')
+            ->call('updateQuantity', $soap->id, '3')->call('quickCashOut');
+
+        $this->assertSame(7.0, $this->stockOf($soap));
     }
 
     public function test_future_and_malformed_dates_are_refused(): void

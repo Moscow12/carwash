@@ -222,7 +222,7 @@
                                 <span>{{ $purchase->supplier->name ?? '-' }}</span>
                             </div>
                         </td>
-                        <td class="text-end fw-medium">{{ number_format($purchase->quantity, 0) }}</td>
+                        <td class="text-end fw-medium">{{ (float) $purchase->quantity }}</td>
                         <td class="text-end">TZS {{ number_format($purchase->price, 0) }}</td>
                         <td class="text-end">
                             <div class="fw-medium">TZS {{ number_format($purchase->total, 0) }}</div>

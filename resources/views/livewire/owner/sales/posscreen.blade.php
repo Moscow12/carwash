@@ -287,6 +287,10 @@
         .qty-stepper input::-webkit-outer-spin-button,
         .qty-stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
+        .qty-parts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .qty-parts button { min-height: 34px; padding: 4px 12px; border: 1px solid var(--pos-border); border-radius: 8px; background: transparent; color: inherit; font-size: .8125rem; font-weight: 600; }
+        .qty-parts button:hover, .qty-parts button.active { background: var(--ds-primary-bg-subtle); border-color: var(--ds-primary); color: var(--ds-primary-text-emphasis); }
+
         .price-btn { padding: 2px 6px; margin-left: -6px; border: 0; border-radius: 6px; background: transparent; color: var(--ds-secondary-color); font-size: .8125rem; min-height: 28px; }
         .price-btn:hover, .price-btn:focus-visible { background: var(--ds-primary-bg-subtle); color: var(--ds-primary-text-emphasis); }
         .price-editor { border-radius: 10px; background: var(--pos-muted); padding: 10px; animation: pos-fade .15s ease-out; }
@@ -554,7 +558,7 @@
             </div>
 
             @php
-                $cartQuantities = collect($cart)->groupBy('id')->map(fn ($lines) => $lines->sum('quantity'));
+                $cartQuantities = collect($cart)->groupBy('id')->map(fn ($lines) => round($lines->sum('quantity'), 3));
             @endphp
             <div class="pos-progress" aria-hidden="true">
                 <span wire:loading.delay wire:target="search,selectedCategory,selectedBusiness,addToCart"></span>
@@ -732,7 +736,11 @@
                                 <div class="fw-semibold text-truncate">{{ $item['name'] }}</div>
                                 <button type="button" class="price-btn" wire:click="editPrice('{{ $key }}')" title="{{ __('Change price') }}">
                                     @if($item['price'] < $item['list_price'])<del class="me-1">{{ number_format($item['list_price'], 0) }}</del>@endif
-                                    {{ __('TZS :price each', ['price' => number_format($item['price'], 0)]) }}
+                                    @if($item['sold_in_parts'] ?? false)
+                                        TZS {{ number_format($item['price'], 0) }} / {{ $item['unit'] }}
+                                    @else
+                                        {{ __('TZS :price each', ['price' => number_format($item['price'], 0)]) }}
+                                    @endif
                                     <i class="ti ti-pencil ms-1"></i>
                                 </button>
                                 @if($item['price'] != $item['list_price'])
@@ -761,10 +769,17 @@
                                 </div>
                             </form>
                         @endif
+                        @if($item['sold_in_parts'] ?? false)
+                            <div class="qty-parts" role="group" aria-label="{{ __('Quantity') }}">
+                                @foreach([0.25, 0.5, 1] as $part)
+                                    <button type="button" wire:key="part-{{ $key }}-{{ $part }}" wire:click="updateQuantity('{{ $key }}', {{ $part }})" class="{{ (float) $item['quantity'] === (float) $part ? 'active' : '' }}">{{ $part }} {{ $item['unit'] }}</button>
+                                @endforeach
+                            </div>
+                        @endif
                         <div class="d-flex justify-content-between align-items-center mt-2">
                             <div class="qty-stepper">
                                 <button type="button" wire:click="decrementQuantity('{{ $key }}')" aria-label="{{ __('Decrease quantity') }}"><i class="ti ti-minus"></i></button>
-                                <input type="number" min="1" inputmode="numeric" value="{{ $item['quantity'] }}" wire:change="updateQuantity('{{ $key }}', $event.target.value)" aria-label="{{ __('Quantity') }}">
+                                <input type="number" wire:key="qty-{{ $key }}-{{ $item['quantity'] }}" @if($item['sold_in_parts'] ?? false) min="0" step="any" inputmode="decimal" @else min="1" inputmode="numeric" @endif value="{{ $item['quantity'] }}" x-on:change="$wire.updateQuantity('{{ $key }}', $el.value).then(quantity => { if (quantity) $el.value = quantity })" aria-label="{{ __('Quantity') }}">
                                 <button type="button" wire:click="incrementQuantity('{{ $key }}')" aria-label="{{ __('Increase quantity') }}"><i class="ti ti-plus"></i></button>
                             </div>
                             <span class="fw-bold">TZS {{ number_format($item['price'] * $item['quantity'], 0) }}</span>
@@ -1281,7 +1296,7 @@
                                             <br><small>{{ $item['plate_number'] }}</small>
                                         @endif
                                     </td>
-                                    <td class="text-center">{{ number_format($item['quantity'], 0) }}</td>
+                                    <td class="text-center">{{ (float) $item['quantity'] }}@if($item['item']['unit']['allow_decimal'] ?? false) {{ $item['item']['unit']['symbol'] ?: $item['item']['unit']['name'] }}@endif</td>
                                     <td class="text-right">{{ number_format($item['price'], 0) }}</td>
                                     <td class="text-right">{{ number_format($item['price'] * $item['quantity'], 0) }}</td>
                                 </tr>
