@@ -34,6 +34,7 @@ class KitchenScreen extends Component
 
         // Get accessible businesses (handles both owned and assigned)
         $businessesWithOutlets = $user->assignedBusinesses()
+            ->active()
             ->whereHas('outlets', function($query) {
                 $query->where('type', 'restaurant')
                       ->orWhere('type', 'bar')
@@ -43,6 +44,7 @@ class KitchenScreen extends Component
             ->get(['id', 'name']);
 
         $businessesByType = $user->assignedBusinesses()
+            ->active()
             ->where('type', 'restaurant')
             ->orderBy('name')
             ->get(['id', 'name']);

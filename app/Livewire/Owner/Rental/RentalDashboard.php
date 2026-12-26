@@ -32,6 +32,7 @@ class RentalDashboard extends Component
     private function rentalBusinesses(): Collection
     {
         return Business::where('owner_id', Auth::id())
+            ->active()
             ->where('type', 'rental')
             ->orderBy('name')
             ->get(['id', 'name']);

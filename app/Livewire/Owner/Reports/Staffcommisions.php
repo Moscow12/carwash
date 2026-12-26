@@ -47,7 +47,7 @@ class Staffcommisions extends Component
     public function mount()
     {
         $owner = Auth::user();
-        $businessCollection = $owner->assignedBusinesses()->get();
+        $businessCollection = $owner->assignedBusinesses()->active()->get();
 
         $this->businesses = $businessCollection->map(function ($business) {
             return [

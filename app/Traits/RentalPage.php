@@ -32,6 +32,6 @@ trait RentalPage
 
     private function ownsRentalBusiness(string $id): bool
     {
-        return Business::where('owner_id', Auth::id())->where('type', 'rental')->whereKey($id)->exists();
+        return Business::where('owner_id', Auth::id())->where('type', 'rental')->active()->whereKey($id)->exists();
     }
 }

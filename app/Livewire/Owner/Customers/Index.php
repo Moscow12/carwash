@@ -46,7 +46,7 @@ class Index extends Component
 
     public function mount()
     {
-        $businessIds = $this->getAccessibleBusinessIds();
+        $businessIds = array_keys($this->selectableBusinesses());
         if (count($businessIds) === 1) {
             $this->selectedBusiness = $businessIds[0];
         }
@@ -274,7 +274,8 @@ class Index extends Component
         return view('livewire.owner.customers.index', [
             'customers' => $this->filteredCustomers()->withDebt()->withHasTransactions()->with('business')->orderBy('name')->paginate(15),
             'messageableCount' => $this->messageableCustomers()->count(),
-            'businesses' => $this->getAccessibleBusinesses()->orderBy('name')->pluck('name', 'id')->all(),
+            'businesses' => $this->selectableBusinesses(),
+            'formBusinesses' => $this->selectableBusinesses($this->editingId ? $this->business_id : null),
         ]);
     }
 }

@@ -40,6 +40,7 @@ class EditRole extends Component
         $this->selectedPermissions = $this->role->permissions->pluck('id')->toArray();
 
         $this->ownerBusinesses = Auth::user()->assignedBusinesses()
+            ->activeOr($this->role->business_id)
             ->orderBy('name')
             ->pluck('name', 'id')
             ->toArray();

@@ -92,6 +92,7 @@ class BarPOS extends Component
 
         // Get accessible businesses (handles both owned and assigned)
         $this->ownerBusinesses = $user->assignedBusinesses()
+            ->active()
             ->orderBy('name')
             ->get();
 

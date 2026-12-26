@@ -263,7 +263,7 @@
                                 <label class="form-label">{{ __('Business') }} <span class="text-danger">*</span></label>
                                 <x-forms.select2
                                     name="business_id"
-                                    :options="$businesses"
+                                    :options="$formBusinesses"
                                     wire:model="business_id"
                                     :placeholder="__('Select Business')"
                                     wrapper="false"

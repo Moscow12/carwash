@@ -61,7 +61,7 @@ class Index extends Component
 
     public function mount()
     {
-        $this->ownerBusinesses = Business::where('owner_id', Auth::id())->orderBy('name')->get();
+        $this->ownerBusinesses = Business::where('owner_id', Auth::id())->active()->orderBy('name')->get();
 
         if ($this->ownerBusinesses->count() > 0) {
             $this->selectedBusiness = $this->ownerBusinesses->first()->id;

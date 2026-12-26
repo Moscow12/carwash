@@ -51,6 +51,7 @@ class GuestDocuments extends Component
     public function mount()
     {
         $hotels = Business::where('owner_id', Auth::id())
+            ->active()
             ->where('type', 'hotel')
             ->get();
 
@@ -119,6 +120,7 @@ class GuestDocuments extends Component
     public function render()
     {
         $hotels = Business::where('owner_id', Auth::id())
+            ->active()
             ->where('type', 'hotel')
             ->get();
 

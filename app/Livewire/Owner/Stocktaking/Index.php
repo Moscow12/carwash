@@ -25,7 +25,7 @@ class Index extends Component
 
     public function mount(): void
     {
-        $this->ownerBusinesses = Auth::user()->assignedBusinesses()->orderBy('name')->get();
+        $this->ownerBusinesses = Auth::user()->assignedBusinesses()->active()->orderBy('name')->get();
         $this->selectedBusiness = $this->ownerBusinesses->first()?->id ?? '';
     }
 
@@ -66,7 +66,7 @@ class Index extends Component
     {
         $stock = Stock::draft()
             ->whereKey($id)
-            ->whereIn('business_id', $this->ownerBusinesses->pluck('id'))
+            ->whereIn('business_id', Auth::user()->assignedBusinesses()->pluck('id'))
             ->first();
 
         if (! $stock) {
@@ -81,7 +81,7 @@ class Index extends Component
 
     public function render()
     {
-        $businessIds = $this->ownerBusinesses->pluck('id');
+        $businessIds = Auth::user()->assignedBusinesses()->pluck('id');
 
         $baseQuery = Stock::query()
             ->whereIn('business_id', $businessIds)

@@ -52,7 +52,7 @@ class Index extends Component
 
     public function mount()
     {
-        $firstBusiness = Auth::user()->assignedBusinesses()->first();
+        $firstBusiness = Auth::user()->assignedBusinesses()->active()->first();
         if ($firstBusiness) {
             $this->selectedBusiness = $firstBusiness->id;
             $this->business_id = $firstBusiness->id;
@@ -356,7 +356,7 @@ class Index extends Component
     {
         $this->loadStats();
 
-        $businesses = Auth::user()->assignedBusinesses()->orderBy('name')->pluck('name', 'id');
+        $businesses = Auth::user()->assignedBusinesses()->active()->orderBy('name')->pluck('name', 'id');
 
         $staffs = staffs::query()
             ->when($this->selectedBusiness, fn($q) => $q->where('business_id', $this->selectedBusiness))

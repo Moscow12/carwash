@@ -37,7 +37,7 @@ class Sheet extends Component
 
     public function mount(?Stock $stock = null): void
     {
-        $this->ownerBusinesses = Auth::user()->assignedBusinesses()->orderBy('name')->get();
+        $this->ownerBusinesses = Auth::user()->assignedBusinesses()->activeOr($stock?->business_id)->orderBy('name')->get();
         $businessIds = $this->ownerBusinesses->pluck('id');
 
         if ($stock?->exists) {

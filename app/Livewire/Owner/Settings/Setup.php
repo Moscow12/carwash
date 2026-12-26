@@ -200,6 +200,7 @@ class Setup extends Component
     public function mount()
     {
         $this->ownerBusinesses = Auth::user()->assignedBusinesses()
+            ->active()
             ->orderBy('name')
             ->pluck('name', 'id')
             ->toArray();

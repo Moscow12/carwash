@@ -58,7 +58,7 @@
         @endcan
     </div>
 
-    @if($businesses->isEmpty())
+    @if(! $hasBusiness)
         <div class="card shadow-sm">
             <div class="card-body text-center py-5">
                 <i class="ti ti-building-store display-5 text-muted d-block mb-3"></i>

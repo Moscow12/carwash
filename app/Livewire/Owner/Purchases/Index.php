@@ -61,7 +61,7 @@ class Index extends Component
 
     public function mount()
     {
-        $this->ownerBusinesses = Auth::user()->assignedBusinesses()->orderBy('name')->get();
+        $this->ownerBusinesses = Auth::user()->assignedBusinesses()->active()->orderBy('name')->get();
         $this->availableSuppliers = suplier::orderBy('name')->get();
 
         $firstBusiness = $this->ownerBusinesses->first();

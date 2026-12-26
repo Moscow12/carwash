@@ -49,6 +49,7 @@ class WakeupCalls extends Component
     public function mount()
     {
         $businesses = Business::where('owner_id', Auth::id())
+            ->active()
             ->where('type', 'hotel')
             ->get();
 
@@ -186,6 +187,7 @@ class WakeupCalls extends Component
     public function render()
     {
         $businesses = Business::where('owner_id', Auth::id())
+            ->active()
             ->where('type', 'hotel')
             ->get();
 

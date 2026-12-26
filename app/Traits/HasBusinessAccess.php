@@ -25,6 +25,17 @@ trait HasBusinessAccess
     }
 
     /**
+     * Businesses to offer in a select, as id => name: the active ones, plus the
+     * one a record being edited already belongs to.
+     *
+     * @return array<string, string>
+     */
+    protected function selectableBusinesses(?string $keepId = null): array
+    {
+        return $this->getAccessibleBusinesses()->activeOr($keepId)->orderBy('name')->pluck('name', 'id')->all();
+    }
+
+    /**
      * Check if current user has access to a specific business
      */
     public function hasAccessToBusiness(string $businessId): bool

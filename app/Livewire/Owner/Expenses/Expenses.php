@@ -64,7 +64,7 @@ class Expenses extends Component
     public function mount()
     {
         // With a single location there is nothing to choose between
-        $businessIds = $this->getAccessibleBusinessIds();
+        $businessIds = array_keys($this->selectableBusinesses());
         if (count($businessIds) === 1) {
             $this->selectedBusiness = $businessIds[0];
         }
@@ -110,7 +110,7 @@ class Expenses extends Component
     public function clearFilters(): void
     {
         $this->reset('categoryFilter', 'subcategoryFilter', 'paymentStatusFilter', 'expenseForFilter', 'contactFilter', 'search');
-        if (count($this->getAccessibleBusinessIds()) > 1) {
+        if (count($this->selectableBusinesses()) > 1) {
             $this->selectedBusiness = '';
         }
         $this->setDefaultDates();
@@ -392,7 +392,8 @@ class Expenses extends Component
 
         return view('livewire.owner.expenses.expenses', [
             'expenses' => $expenses,
-            'businesses' => $this->getAccessibleBusinesses()->orderBy('name')->pluck('name', 'id')->all(),
+            'businesses' => $this->selectableBusinesses(),
+            'formBusinesses' => $this->selectableBusinesses($this->editingId ? $this->business_id : null),
             // Filter lists
             'categories' => $this->options(expense_category::query()->parentCategories()->active(), $filterIds),
             'subcategories' => $this->options($this->subcategoriesOf((string) $this->categoryFilter), $filterIds),

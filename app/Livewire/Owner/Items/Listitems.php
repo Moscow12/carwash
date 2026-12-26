@@ -71,7 +71,7 @@ class Listitems extends Component
 
     public function mount()
     {
-        $firstBusiness = Auth::user()->assignedBusinesses()->first();
+        $firstBusiness = Auth::user()->assignedBusinesses()->active()->first();
         if ($firstBusiness) {
             $this->selectedBusiness = $firstBusiness->id;
         }
@@ -331,7 +331,7 @@ class Listitems extends Component
     {
         $this->loadStats();
 
-        $businesses = Auth::user()->assignedBusinesses()->orderBy('name')->get();
+        $businesses = Auth::user()->assignedBusinesses()->active()->orderBy('name')->get();
 
         $items = collect();
 

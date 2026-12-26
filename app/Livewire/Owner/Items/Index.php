@@ -19,7 +19,7 @@ class Index extends Component
 
     public function mount()
     {
-        $firstBusiness = Auth::user()->assignedBusinesses()->first();
+        $firstBusiness = Auth::user()->assignedBusinesses()->active()->first();
         if ($firstBusiness) {
             $this->selectedBusiness = $firstBusiness->id;
         }
@@ -44,7 +44,7 @@ class Index extends Component
             ->with(['business', 'unit'])
             ->paginate(10);
 
-        $businesses = Auth::user()->ownedBusinesses;
+        $businesses = Auth::user()->assignedBusinesses()->active()->orderBy('name')->get();
 
         return view('livewire.owner.items.index', [
             'items' => $items,

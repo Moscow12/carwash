@@ -39,6 +39,7 @@ class WaiterManagement extends Component
     public function mount()
     {
         $businesses = Business::where('owner_id', Auth::id())
+            ->active()
             ->whereIn('type', ['hotel', 'restaurant', 'bar'])
             ->get();
 
@@ -159,6 +160,7 @@ class WaiterManagement extends Component
     public function render()
     {
         $businesses = Business::where('owner_id', Auth::id())
+            ->active()
             ->whereIn('type', ['hotel', 'restaurant', 'bar'])
             ->get();
 

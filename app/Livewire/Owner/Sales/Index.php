@@ -58,7 +58,7 @@ class Index extends Component
 
     public function mount()
     {
-        $firstBusiness = Auth::user()->assignedBusinesses()->orderBy('name')->first();
+        $firstBusiness = Auth::user()->assignedBusinesses()->active()->orderBy('name')->first();
         if ($firstBusiness) {
             $this->selectedBusiness = $firstBusiness->id;
         }
@@ -390,6 +390,7 @@ class Index extends Component
         $this->loadStats();
 
         $businesses = Auth::user()->assignedBusinesses()
+            ->active()
             ->select('businesses.id', 'businesses.name')
             ->orderBy('name')
             ->get();

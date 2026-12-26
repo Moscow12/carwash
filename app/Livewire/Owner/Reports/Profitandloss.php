@@ -74,7 +74,7 @@ class Profitandloss extends Component
     public function mount()
     {
         $owner = Auth::user();
-        $businessCollection = $owner->assignedBusinesses()->get();
+        $businessCollection = $owner->assignedBusinesses()->active()->get();
 
         // Convert to array for Livewire serialization
         $this->businesses = $businessCollection->map(function ($business) {

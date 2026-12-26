@@ -60,7 +60,7 @@ class RentalSetup
     /** The first of the owner's rental businesses that still has steps to do. */
     public static function unfinishedFor(User $user): ?self
     {
-        return Business::where('owner_id', $user->id)->where('type', 'rental')->orderBy('name')->pluck('id')
+        return Business::where('owner_id', $user->id)->where('type', 'rental')->active()->orderBy('name')->pluck('id')
             ->map(fn ($id) => new self($id))
             ->first(fn (self $setup) => ! $setup->isComplete());
     }

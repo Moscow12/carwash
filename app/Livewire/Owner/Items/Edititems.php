@@ -82,7 +82,7 @@ class Edititems extends Component
     public function mount($itemId)
     {
         $this->itemId = $itemId;
-        $this->ownerBusinesses = Auth::user()->assignedBusinesses()->orderBy('name')->get();
+        $this->ownerBusinesses = Auth::user()->assignedBusinesses()->activeOr(items::whereKey($itemId)->value('business_id'))->orderBy('name')->get();
         $this->availableUnits = unit::where('status', 'active')->orderBy('name')->get();
 
         $this->loadItem();

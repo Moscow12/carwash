@@ -96,7 +96,7 @@ class Itemregister extends Component
 
     public function mount()
     {
-        $this->ownerBusinesses = Auth::user()->assignedBusinesses()->orderBy('name')->get();
+        $this->ownerBusinesses = Auth::user()->assignedBusinesses()->active()->orderBy('name')->get();
         $this->availableUnits = unit::where('status', 'active')->orderBy('name')->get();
 
         if ($this->ownerBusinesses->count() === 1) {
@@ -227,6 +227,9 @@ class Itemregister extends Component
         $this->status = $item->status;
         $this->is_published = (bool) $item->is_published;
         $this->business_id = $item->business_id;
+
+        // An inactive business is only offered while editing something that already belongs to it
+        $this->ownerBusinesses = Auth::user()->assignedBusinesses()->activeOr($item->business_id)->orderBy('name')->get();
         $this->category_id = $item->category_id;
         $this->unit_id = $item->unit_id;
         $this->existingImage = $item->image;
@@ -430,6 +433,7 @@ class Itemregister extends Component
         $this->status = 'active';
         $this->is_published = false;
 
+        $this->ownerBusinesses = Auth::user()->assignedBusinesses()->active()->orderBy('name')->get();
         if ($this->ownerBusinesses->count() === 1) {
             $this->business_id = $this->ownerBusinesses->first()->id;
             $this->loadCategories();

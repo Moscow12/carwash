@@ -42,6 +42,12 @@ class Business extends Model
         'status' => 'string',
     ];
 
+    /** For edit forms: active businesses, plus the one the record already belongs to so the form can show it. */
+    public function scopeActiveOr(Builder $query, ?string $businessId): Builder
+    {
+        return $query->where(fn (Builder $q) => $q->active()->when($businessId, fn (Builder $q) => $q->orWhere($q->qualifyColumn('id'), $businessId)));
+    }
+
     // Relationships
     public function owner(): BelongsTo
     {

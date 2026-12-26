@@ -53,6 +53,7 @@ class Stock extends Component
         $owner = Auth::user();
 
         $this->businesses = $owner->assignedBusinesses()
+            ->active()
             ->pluck('name', 'id')
             ->toArray();
 

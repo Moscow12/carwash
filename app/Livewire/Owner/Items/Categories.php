@@ -47,7 +47,7 @@ class Categories extends Component
 
     public function mount()
     {
-        $this->ownerBusinesses = Auth::user()->assignedBusinesses()->orderBy('name')->get();
+        $this->ownerBusinesses = Auth::user()->assignedBusinesses()->active()->orderBy('name')->get();
         $this->hasBusinesses = $this->ownerBusinesses->count() > 0;
 
         if ($this->ownerBusinesses->count() === 1) {
@@ -134,6 +134,9 @@ class Categories extends Component
         $this->description = $category->description ?? '';
         $this->status = $category->status;
         $this->business_id = $category->business_id;
+
+        // An inactive business is only offered while editing something that already belongs to it
+        $this->ownerBusinesses = Auth::user()->assignedBusinesses()->activeOr($category->business_id)->orderBy('name')->get();
 
         $this->editMode = true;
         $this->showModal = true;
@@ -250,6 +253,7 @@ class Categories extends Component
         $this->reset(['categoryId', 'name', 'description', 'status', 'addAnother']);
         $this->status = 'active';
 
+        $this->ownerBusinesses = Auth::user()->assignedBusinesses()->active()->orderBy('name')->get();
         if ($this->ownerBusinesses->count() === 1) {
             $this->business_id = $this->ownerBusinesses->first()->id;
         } else {

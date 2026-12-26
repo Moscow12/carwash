@@ -33,8 +33,14 @@ class Dashboard extends Component
     public function mount(): void
     {
         $this->ownerBusinesses = Auth::user()->assignedBusinesses()
+            ->active()
             ->orderBy('name')->get(['id', 'name', 'type']);
         $this->updatedPeriod();
+
+        // With a single active business there is nothing to choose between
+        if ($this->ownerBusinesses->count() === 1) {
+            $this->selectedBusiness = $this->ownerBusinesses->first()->id;
+        }
     }
 
     public function updatedPeriod(): void
@@ -78,7 +84,7 @@ class Dashboard extends Component
     /** Business ids in scope for every query on this page. */
     protected function scopedBusinessIds(): Collection
     {
-        $ids = $this->ownerBusinesses->pluck('id');
+        $ids = Auth::user()->assignedBusinesses()->pluck('id');
 
         return $this->selectedBusiness ? $ids->intersect([$this->selectedBusiness])->values() : $ids;
     }
@@ -238,6 +244,7 @@ class Dashboard extends Component
                 ->limit(8)
                 ->get(),
             'businesses' => $this->ownerBusinesses,
+            'hasBusiness' => $businessIds->isNotEmpty(),
         ]);
     }
 }

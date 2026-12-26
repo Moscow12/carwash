@@ -80,7 +80,7 @@ class Uploaditems extends Component
 
     public function mount()
     {
-        $this->ownerBusinesses = Auth::user()->assignedBusinesses()->orderBy('name')->get();
+        $this->ownerBusinesses = Auth::user()->assignedBusinesses()->active()->orderBy('name')->get();
         $this->loadUnits();
 
         if ($this->ownerBusinesses->count() === 1) {

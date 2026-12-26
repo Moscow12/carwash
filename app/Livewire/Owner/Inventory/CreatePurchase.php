@@ -40,7 +40,7 @@ class CreatePurchase extends Component
 
     public function mount()
     {
-        $businesses = Business::where('owner_id', Auth::id())->get();
+        $businesses = Business::where('owner_id', Auth::id())->active()->get();
 
         if ($businesses->count() > 0) {
             $this->selectedBusiness = $businesses->first()->id;
@@ -341,7 +341,7 @@ class CreatePurchase extends Component
 
     public function render()
     {
-        $businesses = Business::where('owner_id', Auth::id())->get();
+        $businesses = Business::where('owner_id', Auth::id())->active()->get();
 
         $outlets = collect();
         $suppliers = collect();

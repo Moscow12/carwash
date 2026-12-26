@@ -36,7 +36,7 @@ class History extends Component
 
     public function mount($itemId = null)
     {
-        $firstBusiness = Auth::user()->assignedBusinesses()->first();
+        $firstBusiness = Auth::user()->assignedBusinesses()->active()->first();
         if ($firstBusiness) {
             $this->selectedBusiness = $firstBusiness->id;
         }
@@ -206,7 +206,7 @@ class History extends Component
     {
         $this->loadStats();
 
-        $businesses = Auth::user()->assignedBusinesses()->orderBy('name')->get();
+        $businesses = Auth::user()->assignedBusinesses()->active()->orderBy('name')->get();
         $items = $this->getItems();
         $item = $this->getItem();
 

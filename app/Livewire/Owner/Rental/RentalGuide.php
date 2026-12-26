@@ -20,7 +20,7 @@ class RentalGuide extends Component
 
     public function render()
     {
-        $businesses = Business::where('owner_id', Auth::id())->where('type', 'rental')->orderBy('name')->get(['id', 'name']);
+        $businesses = Business::where('owner_id', Auth::id())->active()->where('type', 'rental')->orderBy('name')->get(['id', 'name']);
         $businessId = $this->selectedBusiness ?: $businesses->first()?->id;
 
         // The browser can change this value, so check it on every request

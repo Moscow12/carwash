@@ -334,7 +334,7 @@
                                 <label class="form-label" for="expenseLocation">{{ __('Business Location') }} <span class="text-danger">*</span></label>
                                 <select id="expenseLocation" wire:model.live="business_id" class="form-select @error('business_id') is-invalid @enderror">
                                     <option value="">{{ __('Select location') }}</option>
-                                    @foreach($businesses as $id => $name)
+                                    @foreach($formBusinesses as $id => $name)
                                         <option value="{{ $id }}" wire:key="form-location-{{ $id }}">{{ $name }}</option>
                                     @endforeach
                                 </select>
