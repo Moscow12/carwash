@@ -67,7 +67,7 @@ return [
     |
     */
 
-    'back_to_system_url' => config('app.url', null),
+    'back_to_system_url' => '/admin',
 
     'back_to_system_label' => null, // Displayed by default: "Back to {{ app.name }}"
 
@@ -116,10 +116,11 @@ return [
     |
     */
 
+    // 'web' gives these requests the same session, CSRF and active-user checks as the page itself, on any domain
     'api_middleware' => [
+        'web',
         'auth',
         'role:admin',
-        \Opcodes\LogViewer\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
         \Opcodes\LogViewer\Http\Middleware\AuthorizeLogViewer::class,
     ],
 

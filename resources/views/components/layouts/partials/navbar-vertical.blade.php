@@ -43,6 +43,12 @@
     </a>
   </li>
   <li class="nav-item">
+    <a class="nav-link" href="{{ route('log-viewer.index') }}">
+      <span class="nav-icon"><i class="ti ti-file-text fs-5"></i></span>
+      <span class="text">{{ __('Log Viewer') }}</span>
+    </a>
+  </li>
+  <li class="nav-item">
     <a class='nav-link {{ request()->routeIs("admin.subscription-plans*") ? "active" : "" }}' href="{{ route('admin.subscription-plans') }}">
       <span class="nav-icon"><i class="ti ti-file-invoice fs-5"></i></span>
       <span class="text">{{ __('Subscription Plans') }}</span>
