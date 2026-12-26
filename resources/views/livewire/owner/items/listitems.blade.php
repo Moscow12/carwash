@@ -9,7 +9,39 @@
         .items-page .item-thumb-placeholder { width: 44px; height: 44px; border-radius: 10px; background: var(--ds-tertiary-bg); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .items-page .table > :not(caption) > * > * { padding-top: .65rem; padding-bottom: .65rem; }
         .items-page .table thead th { white-space: nowrap; font-size: .8rem; text-transform: uppercase; letter-spacing: .02em; color: var(--ds-secondary-color); }
-        .items-page .row-actions .btn { width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+        /* Actions: labelled, the same width on every row, and pinned to the right edge while the table scrolls */
+        .items-page .row-actions { display: inline-grid; grid-template-columns: repeat(3, minmax(88px, auto)); gap: .5rem; }
+        .items-page .row-actions .btn { min-height: 38px; padding: 0 .75rem; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; font-weight: 600; white-space: nowrap; }
+        .items-page .row-actions .dropdown > .btn { width: 100%; }
+        .items-page .row-actions .dropdown-item { padding-top: .6rem; padding-bottom: .6rem; }
+        .items-page .item-name:hover { text-decoration: underline !important; }
+        .items-page .is-inactive > td:not(.actions-cell) { opacity: .65; }
+        @media (min-width: 1200px) {
+            .items-page .items-table .actions-cell { position: sticky; right: 0; z-index: 1; background-color: var(--ds-card-bg, var(--ds-body-bg)); }
+            .items-page .items-table thead .actions-cell { background-color: var(--ds-tertiary-bg); }
+            .items-page .items-table .actions-cell:has(.show) { z-index: 3; } /* its open menu covers the rows below */
+        }
+        /* Less room: keep the name, price, stock and buttons; cost and margin stay in "View details" */
+        @media (min-width: 1200px) { .items-page .items-table .name-cell { min-width: 230px; } }
+        @media (max-width: 1599.98px) { .items-page .items-table .cost-col { display: none !important; } }
+        @media (min-width: 1200px) and (max-width: 1399.98px) { .items-page .items-table .margin-col, .items-page .items-table .sn-col { display: none; } }
+        /* Phones and tablets: every item is a card with its buttons underneath */
+        @media (max-width: 1199.98px) {
+            .items-page .items-table { display: block; }
+            .items-page .items-table tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: .75rem; padding-top: .75rem; }
+            .items-page .items-table thead tr { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+            .items-page .items-table thead th { padding: .5rem 0; border: 0; background: transparent; }
+            .items-page .items-table thead .no-sort { display: none; }
+            .items-page .items-table tbody tr:not(.item-row) { display: block; grid-column: 1 / -1; }
+            .items-page .items-table .item-row { display: grid; grid-template-columns: 1fr auto; gap: .5rem .75rem; align-items: center; padding: .9rem; border: 1px solid var(--ds-border-color); border-radius: 12px; }
+            .items-page .items-table .item-row > td { padding: 0; border: 0; background: transparent; box-shadow: none; }
+            .items-page .items-table .item-row > .wide-only { display: none; }
+            .items-page .items-table .item-row > .name-cell, .items-page .items-table .item-row > .actions-cell { grid-column: 1 / -1; }
+            .items-page .items-table .item-row > .price-cell { text-align: start !important; }
+            .items-page .items-table tbody td[colspan] { display: block; }
+            .items-page .row-actions { display: grid; grid-template-columns: repeat(3, 1fr); }
+            .items-page .row-actions .btn { min-height: 44px; }
+        }
         .items-page .filter-chip { border-radius: 999px; }
         .items-page .table-wrap { position: relative; }
         /* No display rule here: Livewire hides wire:loading elements and sets display:flex only while loading */
@@ -192,16 +224,16 @@
             @if($activeTab === 'products')
                 {{-- All Items --}}
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table table-hover align-middle mb-0 items-table">
                         <thead>
                             <tr>
-                                <th style="width: 60px;">{{ __('S/N') }}</th>
+                                <th class="no-sort sn-col" style="width: 60px;">{{ __('S/N') }}</th>
                                 @include('livewire.owner.partials.sort-header', ['field' => 'name', 'label' => __('Item')])
-                                @include('livewire.owner.partials.sort-header', ['field' => 'cost_price', 'label' => __('Cost Price'), 'class' => 'text-end d-none d-lg-table-cell'])
+                                @include('livewire.owner.partials.sort-header', ['field' => 'cost_price', 'label' => __('Cost Price'), 'class' => 'text-end d-none d-lg-table-cell cost-col'])
                                 @include('livewire.owner.partials.sort-header', ['field' => 'selling_price', 'label' => __('Selling Price'), 'class' => 'text-end'])
-                                @include('livewire.owner.partials.sort-header', ['field' => 'profit_margin', 'label' => __('Profit Margin'), 'class' => 'text-end'])
-                                <th class="text-end">{{ __('Stock') }}</th>
-                                <th class="text-end" style="width: 150px;">{{ __('Actions') }}</th>
+                                @include('livewire.owner.partials.sort-header', ['field' => 'profit_margin', 'label' => __('Profit Margin'), 'class' => 'text-end margin-col'])
+                                <th class="text-end no-sort">{{ __('Stock') }}</th>
+                                <th class="text-end no-sort actions-cell" data-print-exclude>{{ __('Actions') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -211,9 +243,9 @@
                                     $stock = $isService ? null : (float) ($stockData[$item->id] ?? 0);
                                     $unitLabel = $item->unit?->symbol ?? $item->unit?->name ?? '';
                                 @endphp
-                                <tr wire:key="item-row-{{ $item->id }}" class="{{ $item->status === 'inactive' ? 'opacity-75' : '' }}">
-                                    <td class="text-muted">{{ $items->firstItem() + $loop->index }}</td>
-                                    <td>
+                                <tr wire:key="item-row-{{ $item->id }}" class="item-row {{ $item->status === 'inactive' ? 'is-inactive' : '' }}">
+                                    <td class="text-muted wide-only sn-col">{{ $items->firstItem() + $loop->index }}</td>
+                                    <td class="name-cell">
                                         <div class="d-flex align-items-center gap-3">
                                             @if($item->image)
                                                 <img src="{{ asset('storage/' . $item->image) }}" alt="" class="item-thumb" loading="lazy">
@@ -221,7 +253,7 @@
                                                 <span class="item-thumb-placeholder"><i class="ti ti-{{ $isService ? 'tools' : 'package' }} text-muted"></i></span>
                                             @endif
                                             <div class="min-w-0">
-                                                <button type="button" wire:click="viewItem('{{ $item->id }}')" class="btn btn-link p-0 fw-semibold text-body text-decoration-none text-start">{{ $item->name }}</button>
+                                                <button type="button" wire:click="viewItem('{{ $item->id }}')" class="btn btn-link p-0 fw-semibold text-body text-decoration-none text-start item-name" title="{{ __('View details') }}">{{ $item->name }}</button>
                                                 @if($item->sku)
                                                     <span class="badge bg-body-tertiary text-body-secondary border ms-1" title="SKU">SKU {{ $item->sku }}</span>
                                                 @endif
@@ -235,9 +267,9 @@
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="text-end d-none d-lg-table-cell text-muted">TZS {{ number_format($item->cost_price, 2) }}</td>
-                                    <td class="text-end fw-semibold">TZS {{ number_format($item->selling_price, 2) }}</td>
-                                    @include('livewire.owner.items.partials.margin-cell', ['item' => $item])
+                                    <td class="text-end d-none d-lg-table-cell text-muted cost-col">TZS {{ number_format($item->cost_price, 2) }}</td>
+                                    <td class="text-end fw-semibold price-cell">TZS {{ number_format($item->selling_price, 2) }}</td>
+                                    @include('livewire.owner.items.partials.margin-cell', ['item' => $item, 'class' => 'wide-only margin-col'])
                                     <td class="text-end">
                                         @if($isService)
                                             <span class="text-muted small">{{ __('N/A') }}</span>
@@ -249,19 +281,24 @@
                                             </span>
                                         @endif
                                     </td>
-                                    <td class="text-end">
-                                        <div class="row-actions d-inline-flex gap-1">
-                                            <a href="{{ route('owner.items.edit', ['itemId' => $item->id]) }}" class="btn btn-sm btn-outline-primary" title="{{ __('Edit') }} {{ $item->name }}" aria-label="{{ __('Edit') }} {{ $item->name }}">
-                                                <i class="ti ti-pencil"></i>
+                                    <td class="text-end actions-cell" data-print-exclude>
+                                        <div class="row-actions">
+                                            <a href="{{ route('owner.items.edit', ['itemId' => $item->id]) }}" class="btn btn-sm btn-primary" aria-label="{{ __('Edit') }} {{ $item->name }}">
+                                                <i class="ti ti-pencil"></i> {{ __('Edit') }}
                                             </a>
-                                            @unless($isService)
-                                                <button type="button" wire:click="openStockModal('{{ $item->id }}')" class="btn btn-sm btn-outline-success" title="{{ __('Adjust stock') }}" aria-label="{{ __('Adjust stock for') }} {{ $item->name }}">
-                                                    <i class="ti ti-packages"></i>
+                                            @if($isService)
+                                                <button type="button" wire:click="viewItem('{{ $item->id }}')" class="btn btn-sm btn-outline-secondary" aria-label="{{ __('View') }} {{ $item->name }}">
+                                                    <i class="ti ti-eye"></i> {{ __('View') }}
                                                 </button>
-                                            @endunless
+                                            @else
+                                                <button type="button" wire:click="openStockModal('{{ $item->id }}')" class="btn btn-sm btn-outline-primary" title="{{ __('Adjust stock') }}" aria-label="{{ __('Adjust stock for') }} {{ $item->name }}">
+                                                    <i class="ti ti-packages"></i> {{ __('Stock') }}
+                                                </button>
+                                            @endif
                                             <div class="dropdown">
-                                                <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="{{ __('More actions') }}" aria-label="{{ __('More actions for') }} {{ $item->name }}">
-                                                    <i class="ti ti-dots-vertical"></i>
+                                                {{-- "fixed" keeps the menu from being cut off by the scrolling table --}}
+                                                <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" aria-label="{{ __('More actions for') }} {{ $item->name }}">
+                                                    {{ __('More') }} <i class="ti ti-chevron-down"></i>
                                                 </button>
                                                 <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                                                     <li>

@@ -4,7 +4,7 @@
     $marginValue = $item ? $item->selling_margin : ($margin ?? null);
     $amount = $profitAmount ?? ($item ? $item->selling_price - $item->cost_price : 0);
 @endphp
-<td class="text-end">
+<td class="text-end {{ $class ?? '' }}">
     @if($marginValue === null)
         <span class="text-muted">-</span>
     @else
