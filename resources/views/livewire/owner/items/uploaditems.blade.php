@@ -1,17 +1,17 @@
 <div class="upload-page">
     <style>
         .upload-page .stepper { display: flex; gap: .5rem; }
-        .upload-page .step { flex: 1; display: flex; align-items: center; gap: .6rem; padding: .75rem 1rem; border-radius: 12px; background: var(--bs-tertiary-bg); color: var(--bs-secondary-color); min-width: 0; }
-        .upload-page .step .step-number { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; background: var(--bs-secondary-bg); }
-        .upload-page .step.current { background: var(--bs-primary-bg-subtle); color: var(--bs-primary-text-emphasis); }
-        .upload-page .step.current .step-number { background: var(--bs-primary); color: #fff; }
-        .upload-page .step.done .step-number { background: var(--bs-success); color: #fff; }
-        .upload-page .dropzone { border: 2px dashed var(--bs-border-color); border-radius: 16px; min-height: 240px; cursor: pointer; transition: border-color .12s, background-color .12s; }
-        .upload-page .dropzone.dragging { border-color: var(--bs-primary); background: var(--bs-primary-bg-subtle); }
+        .upload-page .step { flex: 1; display: flex; align-items: center; gap: .6rem; padding: .75rem 1rem; border-radius: 12px; background: var(--ds-tertiary-bg); color: var(--ds-secondary-color); min-width: 0; }
+        .upload-page .step .step-number { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; background: var(--ds-secondary-bg); }
+        .upload-page .step.current { background: var(--ds-primary-bg-subtle); color: var(--ds-primary-text-emphasis); }
+        .upload-page .step.current .step-number { background: var(--ds-primary); color: #fff; }
+        .upload-page .step.done .step-number { background: var(--ds-success); color: #fff; }
+        .upload-page .dropzone { border: 2px dashed var(--ds-border-color); border-radius: 16px; min-height: 240px; cursor: pointer; transition: border-color .12s, background-color .12s; }
+        .upload-page .dropzone.dragging { border-color: var(--ds-primary); background: var(--ds-primary-bg-subtle); }
         .upload-page .dropzone.disabled { cursor: not-allowed; opacity: .6; }
         .upload-page .summary-tile { border-radius: 12px; padding: .75rem 1rem; }
-        .upload-page .preview-table thead th { white-space: nowrap; font-size: .8rem; text-transform: uppercase; letter-spacing: .02em; color: var(--bs-secondary-color); }
-        .upload-page .action-bar { position: sticky; bottom: 0; z-index: 5; background: var(--bs-body-bg); border-top: 1px solid var(--bs-border-color); }
+        .upload-page .preview-table thead th { white-space: nowrap; font-size: .8rem; text-transform: uppercase; letter-spacing: .02em; color: var(--ds-secondary-color); }
+        .upload-page .action-bar { position: sticky; bottom: 0; z-index: 5; background: var(--ds-body-bg); border-top: 1px solid var(--ds-border-color); }
         @media (max-width: 767.98px) { .upload-page .step .step-label { display: none; } }
     </style>
 

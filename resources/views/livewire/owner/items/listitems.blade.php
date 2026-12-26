@@ -3,17 +3,17 @@
         [x-cloak] { display: none !important; }
         .items-page .stat-card { cursor: pointer; transition: transform .12s, box-shadow .12s, border-color .12s; border: 2px solid transparent !important; }
         .items-page .stat-card:hover { transform: translateY(-2px); box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .08) !important; }
-        .items-page .stat-card.active { border-color: var(--bs-primary) !important; }
+        .items-page .stat-card.active { border-color: var(--ds-primary) !important; }
         .items-page .stat-icon { width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .items-page .item-thumb { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
-        .items-page .item-thumb-placeholder { width: 44px; height: 44px; border-radius: 10px; background: var(--bs-tertiary-bg); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .items-page .item-thumb-placeholder { width: 44px; height: 44px; border-radius: 10px; background: var(--ds-tertiary-bg); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .items-page .table > :not(caption) > * > * { padding-top: .65rem; padding-bottom: .65rem; }
-        .items-page .table thead th { white-space: nowrap; font-size: .8rem; text-transform: uppercase; letter-spacing: .02em; color: var(--bs-secondary-color); }
+        .items-page .table thead th { white-space: nowrap; font-size: .8rem; text-transform: uppercase; letter-spacing: .02em; color: var(--ds-secondary-color); }
         .items-page .row-actions .btn { width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
         .items-page .filter-chip { border-radius: 999px; }
         .items-page .table-wrap { position: relative; }
         /* No display rule here: Livewire hides wire:loading elements and sets display:flex only while loading */
-        .items-page .table-loading { position: absolute; inset: 0; background: rgba(var(--bs-body-bg-rgb), .6); align-items: flex-start; justify-content: center; padding-top: 4rem; z-index: 2; }
+        .items-page .table-loading { position: absolute; inset: 0; background: rgba(var(--ds-body-bg-rgb), .6); align-items: flex-start; justify-content: center; padding-top: 4rem; z-index: 2; }
     </style>
 
     {{-- Header --}}

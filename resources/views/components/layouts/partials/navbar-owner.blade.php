@@ -29,7 +29,7 @@
                     'label' => __('POS & Sales'), 'icon' => 'ti-shopping-cart', 'module' => 'pos',
                     'sections' => [
                         null => [
-                            $link(__('POS Screen'), 'owner.posscreen', 'ti-cash-register'),
+                            $link(__('POS Screen'), 'owner.posscreen', 'ti-shopping-cart'),
                             $link(__('All Sales'), 'owner.sales', 'ti-receipt'),
                             $link(__('Sales Dashboard'), 'owner.sales.dashboard', 'ti-chart-bar'),
                         ],

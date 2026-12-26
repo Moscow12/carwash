@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use App\Models\items;
 use App\Models\Business;
+use App\Models\CarwashSetting;
 use App\Models\category;
 use App\Models\unit;
 
@@ -343,7 +344,7 @@ class Itemregister extends Component
             'product_stock' => $this->product_stock,
             'require_plate_number' => $this->require_plate_number,
             'commission' => $this->commission ?: null,
-            'commission_type' => $this->commission ? $this->commission_type : null,
+            'commission_type' => $this->commission ? ($this->commission_type ?: 'fixed') : null,
             'status' => $this->status,
             'is_published' => (bool) $this->is_published,
             'business_id' => $this->business_id,
@@ -448,6 +449,7 @@ class Itemregister extends Component
     public function render()
     {
         return view('livewire.owner.items.itemregister', [
+            'currency' => ($this->business_id ? CarwashSetting::where('business_id', $this->business_id)->value('currency_symbol') : null) ?: 'TZS',
             'nextSku' => $this->business_id ? items::nextSkuFor($this->business_id) : null,
             'existingSku' => $this->editMode && $this->itemId ? items::withTrashed()->whereKey($this->itemId)->value('sku') : null,
         ]);

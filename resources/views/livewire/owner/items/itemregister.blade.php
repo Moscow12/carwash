@@ -1,15 +1,28 @@
 <div class="item-form-page">
     <style>
-        .item-form-page .type-option { cursor: pointer; border: 2px solid var(--bs-border-color); border-radius: 14px; transition: border-color .12s, background-color .12s; }
-        .item-form-page .type-option:hover { border-color: var(--bs-primary-border-subtle); }
-        .item-form-page .type-option.selected { border-color: var(--bs-primary); background: var(--bs-primary-bg-subtle); }
+        /* The theme's variables start with --ds-, not Bootstrap's usual --bs- */
+        .item-form-page { --price-cost: #2a78d6; --price-commission: #eb6834; --price-profit: #1baf7a; --price-loss: #dc3c3d; }
+        .item-form-page .type-option { cursor: pointer; border: 2px solid var(--ds-border-color); border-radius: 14px; transition: border-color .12s, background-color .12s; }
+        .item-form-page .type-option:hover { border-color: var(--ds-primary-border-subtle); }
+        .item-form-page .type-option.selected { border-color: var(--ds-primary); background: var(--ds-primary-bg-subtle); }
+        .item-form-page .type-option:focus-within { box-shadow: 0 0 0 3px rgba(0, 167, 111, .25); }
         .item-form-page .type-icon { width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .item-form-page .section-title { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--bs-secondary-color); font-weight: 600; }
-        .item-form-page .option-row { border-radius: 12px; background: var(--bs-tertiary-bg); }
-        .item-form-page .form-switch .form-check-input { cursor: pointer; width: 2.4em; height: 1.3em; }
-        .item-form-page .image-drop { border: 2px dashed var(--bs-border-color); border-radius: 14px; min-height: 200px; cursor: pointer; transition: border-color .12s, background-color .12s; }
-        .item-form-page .image-drop.dragging { border-color: var(--bs-primary); background: var(--bs-primary-bg-subtle); }
+        .item-form-page .step { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--ds-primary); color: #fff; font-weight: 700; font-size: .85rem; }
+        .item-form-page .form-label { font-weight: 600; }
+        .item-form-page .form-control, .item-form-page .form-select { color: var(--ds-emphasis-color); }
+        .item-form-page .form-control::placeholder { color: var(--ds-secondary-color); font-weight: 400; opacity: .6; }
+        .item-form-page .price-input { font-size: 1.25rem; font-weight: 700; }
+        .item-form-page .price-bar { display: flex; gap: 2px; height: 20px; }
+        .item-form-page .price-bar > span { border-radius: 4px; min-width: 4px; transition: width .25s; }
+        .item-form-page .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+        .item-form-page .option-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .85rem 1rem; border: 1px solid var(--ds-border-color); border-radius: 12px; cursor: pointer; }
+        .item-form-page .option-row .form-check-input { cursor: pointer; width: 2.4em; height: 1.3em; margin: 0; flex-shrink: 0; }
+        .item-form-page .image-drop { border: 2px dashed var(--ds-border-color); border-radius: 14px; aspect-ratio: 4 / 3; cursor: pointer; overflow: hidden; transition: border-color .12s, background-color .12s; }
+        .item-form-page .image-drop:hover, .item-form-page .image-drop:focus-within, .item-form-page .image-drop.dragging { border-color: var(--ds-primary); background: var(--ds-primary-bg-subtle); }
+        .item-form-page .image-drop img { width: 100%; height: 100%; object-fit: cover; }
+        .item-form-page .save-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1020; padding: .75rem 1rem; background: var(--ds-body-bg); border-top: 1px solid var(--ds-border-color); }
         @media (min-width: 992px) { .item-form-page .sticky-aside { position: sticky; top: 90px; } }
+        @media (max-width: 991.98px) { .item-form-page { padding-bottom: 90px; } }
         [x-cloak] { display: none !important; }
     </style>
 
@@ -45,27 +58,44 @@
     </div>
 
     @if($errors->any())
-        <div class="alert alert-danger py-2">
+        <div class="alert alert-danger py-2" wire:key="item-errors-{{ md5($errors->toJson()) }}"
+             x-init="setTimeout(() => document.querySelector('.item-form-page .is-invalid')?.focus(), 100)">
             <i class="ti ti-alert-circle me-1"></i> {{ trans_choice('Please fix the highlighted field below.|Please fix the highlighted fields below.', $errors->count()) }}
         </div>
     @endif
 
     <form wire:submit="save"
+          data-currency="{{ $currency }}"
           x-data="{
-              cost: @entangle('cost_price'),
-              sell: @entangle('selling_price'),
-              get profit() { return (Number(this.sell) || 0) - (Number(this.cost) || 0); },
-              get margin() { return Number(this.sell) > 0 ? this.profit * 100 / Number(this.sell) : null; },
-              money(value) { return 'TZS ' + (Number(value) || 0).toLocaleString(undefined, { maximumFractionDigits: 2 }); }
+              more: false,
+              number(value) { return Number(value) || 0; },
+              filled(value) { return value !== null && value !== undefined && String(value).trim() !== ''; },
+              get cost() { return this.number($wire.cost_price); },
+              get sell() { return this.number($wire.selling_price); },
+              get commission() { const c = this.number($wire.commission); return $wire.commission_type === 'percentage' ? this.sell * c / 100 : c; },
+              get profit() { return this.sell - this.cost - this.commission; },
+              get margin() { return this.sell > 0 ? this.profit * 100 / this.sell : null; },
+              get priced() { return this.filled($wire.cost_price) && this.sell > 0; },
+              share(part) { const whole = Math.max(this.sell, this.cost + this.commission); return (whole > 0 ? part * 100 / whole : 0) + '%'; },
+              money(value) { return this.$root.dataset.currency + ' ' + this.number(value).toLocaleString('en-US', { maximumFractionDigits: 2 }); },
+              markup(percent) { $wire.selling_price = String(Math.round(this.cost * (100 + percent)) / 100); },
+              get required() { return [
+                  @if($ownerBusinesses->count() > 1) { id: 'itemBusiness', label: @js(__('Business')), done: this.filled($wire.business_id) }, @endif
+                  { id: 'itemName', label: @js(__('Name')), done: this.filled($wire.name) },
+                  { id: 'itemCategory', label: @js(__('Category')), done: this.filled($wire.category_id) },
+                  { id: 'itemUnit', label: @js(__('Unit')), done: this.filled($wire.unit_id) },
+                  { id: 'itemCost', label: @js(__('Cost price')), done: this.filled($wire.cost_price) },
+                  { id: 'itemSell', label: @js(__('Selling price')), done: this.filled($wire.selling_price) },
+              ]; },
+              get done() { return this.required.filter(field => field.done).length; }
           }">
         <div class="row g-4">
-            {{-- Left Column --}}
             <div class="col-lg-8">
-                {{-- Type --}}
+                {{-- 1. The item --}}
                 <div class="card border-0 shadow-sm mb-4">
-                    <div class="card-body">
-                        <div class="section-title mb-3">{{ __('1 · What are you adding?') }}</div>
-                        <div class="row g-3" role="radiogroup" aria-label="{{ __('Item type') }}">
+                    <div class="card-body p-md-4">
+                        <h5 class="d-flex align-items-center gap-2 mb-3"><span class="step">1</span>{{ __('What are you adding?') }}</h5>
+                        <div class="row g-3 mb-4" role="radiogroup" aria-label="{{ __('Item type') }}">
                             @foreach([
                                 'product' => ['label' => __('Product'), 'icon' => 'ti-package', 'color' => 'info', 'hint' => __('Goods you sell, like drinks or spare parts. Stock can be tracked.')],
                                 'Service' => ['label' => __('Service'), 'icon' => 'ti-tools', 'color' => 'success', 'hint' => __('Work you do, like a car wash or repair. No stock.')],
@@ -84,20 +114,14 @@
                                     </label>
                                 </div>
                             @endforeach
+                            @error('type') <div class="text-danger small">{{ $message }}</div> @enderror
                         </div>
-                        @error('type') <div class="text-danger small mt-2">{{ $message }}</div> @enderror
-                    </div>
-                </div>
 
-                {{-- Details --}}
-                <div class="card border-0 shadow-sm mb-4">
-                    <div class="card-body">
-                        <div class="section-title mb-3">{{ __('2 · Details') }}</div>
                         <div class="row g-3">
                             @if($ownerBusinesses->count() > 1)
                                 <div class="col-12">
-                                    <label class="form-label">{{ __('Business') }} <span class="text-danger">*</span></label>
-                                    <select wire:model.live="business_id" class="form-select @error('business_id') is-invalid @enderror">
+                                    <label class="form-label" for="itemBusiness">{{ __('Business') }} <span class="text-danger">*</span></label>
+                                    <select id="itemBusiness" wire:model.live="business_id" class="form-select form-select-lg @error('business_id') is-invalid @enderror">
                                         <option value="">{{ __('Select business') }}</option>
                                         @foreach($ownerBusinesses as $business)
                                             <option value="{{ $business->id }}" wire:key="business-option-{{ $business->id }}">{{ $business->name }}</option>
@@ -108,44 +132,44 @@
                             @endif
 
                             <div class="col-12">
-                                <label class="form-label">{{ $type === 'Service' ? __('Service name') : __('Product name') }} <span class="text-danger">*</span></label>
-                                <input type="text" wire:model="name" x-init="$nextTick(() => $el.focus())" x-on:item-form-reset.window="$el.focus()"
+                                <label class="form-label" for="itemName">{{ $type === 'Service' ? __('Service name') : __('Product name') }} <span class="text-danger">*</span></label>
+                                <input type="text" id="itemName" wire:model="name" x-init="$nextTick(() => $el.focus())" x-on:item-form-reset.window="$el.focus()"
                                        class="form-control form-control-lg @error('name') is-invalid @enderror"
                                        placeholder="{{ $type === 'Service' ? __('e.g. Full Car Wash') : __('e.g. Coca-Cola 500ml') }}" maxlength="255" autocomplete="off">
                                 @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
 
                             <div class="col-md-6">
-                                <label class="form-label d-flex justify-content-between align-items-center">
-                                    <span>{{ __('Category') }} <span class="text-danger">*</span></span>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <label class="form-label" for="itemCategory">{{ __('Category') }} <span class="text-danger">*</span></label>
                                     @if($business_id && ! $showNewCategory)
-                                        <button type="button" wire:click="$set('showNewCategory', true)" class="btn btn-link btn-sm p-0 text-decoration-none">
+                                        <button type="button" wire:click="$set('showNewCategory', true)" class="btn btn-link btn-sm p-0 mb-2 text-decoration-none">
                                             <i class="ti ti-plus"></i> {{ __('New category') }}
                                         </button>
                                     @endif
-                                </label>
+                                </div>
                                 @if($showNewCategory)
-                                    <div class="input-group">
-                                        <input type="text" wire:model="newCategoryName" wire:keydown.enter.prevent="createCategory" x-init="$nextTick(() => $el.focus())"
+                                    <div class="input-group input-group-lg">
+                                        <input type="text" id="itemCategory" wire:model="newCategoryName" wire:keydown.enter.prevent="createCategory" x-init="$nextTick(() => $el.focus())"
                                                class="form-control @error('newCategoryName') is-invalid @enderror" placeholder="{{ __('New category name') }}" maxlength="255">
                                         <button type="button" wire:click="createCategory" class="btn btn-primary">{{ __('Add') }}</button>
                                         <button type="button" wire:click="$set('showNewCategory', false)" class="btn btn-outline-secondary" aria-label="{{ __('Cancel new category') }}"><i class="ti ti-x"></i></button>
                                     </div>
                                     @error('newCategoryName') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                                 @else
-                                    <select wire:model="category_id" class="form-select @error('category_id') is-invalid @enderror" @disabled(!$business_id)>
+                                    <select id="itemCategory" wire:model="category_id" class="form-select form-select-lg @error('category_id') is-invalid @enderror" @disabled(!$business_id)>
                                         <option value="">{{ !$business_id ? __('Select a business first') : (count($availableCategories) ? __('Select category') : __('No categories yet — add one')) }}</option>
                                         @foreach($availableCategories as $category)
                                             <option value="{{ $category->id }}" wire:key="category-option-{{ $category->id }}">{{ $category->name }}</option>
                                         @endforeach
                                     </select>
-                                    @error('category_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 @endif
+                                @error('category_id') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                             </div>
 
                             <div class="col-md-6">
-                                <label class="form-label">{{ __('Unit') }} <span class="text-danger">*</span></label>
-                                <select wire:model="unit_id" class="form-select @error('unit_id') is-invalid @enderror">
+                                <label class="form-label" for="itemUnit">{{ __('Unit') }} <span class="text-danger">*</span></label>
+                                <select id="itemUnit" wire:model="unit_id" class="form-select form-select-lg @error('unit_id') is-invalid @enderror">
                                     <option value="">{{ __('Select unit') }}</option>
                                     @foreach($availableUnits as $unit)
                                         <option value="{{ $unit->id }}" wire:key="unit-option-{{ $unit->id }}">{{ $unit->name }}{{ $unit->symbol ? ' ('.$unit->symbol.')' : '' }}</option>
@@ -153,143 +177,162 @@
                                 </select>
                                 @error('unit_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
-
-                            <div class="col-md-6">
-                                <label class="form-label">SKU</label>
-                                <div class="input-group">
-                                    <span class="input-group-text"><i class="ti ti-hash"></i></span>
-                                    <input type="text" class="form-control bg-body-tertiary" value="{{ $editMode ? ($existingSku ?? '-') : ($nextSku ?? __('Select a business')) }}" readonly tabindex="-1" aria-describedby="skuHelp">
-                                </div>
-                                <small id="skuHelp" class="text-muted">{{ $editMode ? __('Assigned automatically') : __('Assigned automatically when you save') }}</small>
-                            </div>
-
-                            <div class="col-md-6">
-                                <label class="form-label">{{ __('Barcode') }} <span class="text-muted small">({{ __('optional') }})</span></label>
-                                <div class="input-group">
-                                    <input type="text" wire:model="barcode" class="form-control @error('barcode') is-invalid @enderror" placeholder="{{ __('Type or scan') }}" autocomplete="off">
-                                    <button type="button" wire:click="openScannerModal" class="btn btn-outline-primary" title="{{ __('Scan with camera') }}">
-                                        <i class="ti ti-scan"></i>
-                                    </button>
-                                </div>
-                                @error('barcode') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
-                            </div>
-
-                            <div class="col-12">
-                                <label class="form-label">{{ __('Description') }} <span class="text-muted small">({{ __('optional') }})</span></label>
-                                <input type="text" wire:model="description" class="form-control @error('description') is-invalid @enderror" placeholder="{{ __('Short note shown on details') }}" maxlength="500">
-                                @error('description') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                            </div>
                         </div>
                     </div>
                 </div>
 
-                {{-- Pricing --}}
+                {{-- 2. Price --}}
                 <div class="card border-0 shadow-sm mb-4">
-                    <div class="card-body">
-                        <div class="section-title mb-3">{{ __('3 · Pricing') }}</div>
+                    <div class="card-body p-md-4">
+                        <h5 class="d-flex align-items-center gap-2 mb-3"><span class="step">2</span>{{ __('Price') }}</h5>
                         <div class="row g-3">
-                            <div class="col-md-4">
-                                <label class="form-label">{{ __('Cost price') }} <span class="text-danger">*</span></label>
-                                <div class="input-group">
-                                    <span class="input-group-text">TZS</span>
-                                    <input type="number" x-model="cost" class="form-control @error('cost_price') is-invalid @enderror" placeholder="0" min="0" step="0.01" inputmode="decimal">
+                            @foreach([
+                                'cost_price' => ['id' => 'itemCost', 'label' => __('Cost price'), 'hint' => __('What it costs you')],
+                                'selling_price' => ['id' => 'itemSell', 'label' => __('Selling price'), 'hint' => __('What customers pay')],
+                            ] as $field => $price)
+                                <div class="col-sm-6" wire:key="price-{{ $field }}">
+                                    <label class="form-label" for="{{ $price['id'] }}">{{ $price['label'] }} <span class="text-danger">*</span></label>
+                                    <div class="input-group input-group-lg">
+                                        <span class="input-group-text">{{ $currency }}</span>
+                                        <input type="number" id="{{ $price['id'] }}" wire:model="{{ $field }}" class="form-control price-input @error($field) is-invalid @enderror" placeholder="0" min="0" step="0.01" inputmode="decimal" autocomplete="off">
+                                    </div>
+                                    @error($field) <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
+                                    {{-- Written with separators, so a missing or extra zero stands out --}}
+                                    <small class="text-muted" x-text="number($wire.{{ $field }}) >= 1000 ? money($wire.{{ $field }}) : @js($price['hint'])">{{ $price['hint'] }}</small>
                                 </div>
-                                @error('cost_price') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
-                                <small class="text-muted">{{ __('What it costs you') }}</small>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label">{{ __('Selling price') }} <span class="text-danger">*</span></label>
-                                <div class="input-group">
-                                    <span class="input-group-text">TZS</span>
-                                    <input type="number" x-model="sell" class="form-control fw-semibold @error('selling_price') is-invalid @enderror" placeholder="0" min="0" step="0.01" inputmode="decimal">
-                                </div>
-                                @error('selling_price') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
-                                <small class="text-muted">{{ __('What customers pay') }}</small>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label">{{ __('Market price') }} <span class="text-muted small">({{ __('optional') }})</span></label>
-                                <div class="input-group">
-                                    <span class="input-group-text">TZS</span>
-                                    <input type="number" wire:model="market_price" class="form-control @error('market_price') is-invalid @enderror" placeholder="0" min="0" step="0.01" inputmode="decimal">
-                                </div>
-                                @error('market_price') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
-                                <small class="text-muted">{{ __('Typical price elsewhere') }}</small>
-                            </div>
+                            @endforeach
                         </div>
 
-                        <div class="d-flex flex-wrap align-items-center gap-3 rounded-3 p-3 mt-3"
-                             :class="margin === null ? 'bg-body-tertiary' : (profit < 0 ? 'bg-danger-subtle' : (margin < 15 ? 'bg-warning-subtle' : 'bg-success-subtle'))">
-                            <div>
-                                <div class="small text-muted">{{ __('Profit per unit') }}</div>
-                                <div class="fw-bold" x-text="money(profit)"></div>
+                        {{-- d-flex would override x-show, so the wrapper is what hides --}}
+                        <div x-show="cost > 0" x-cloak>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                            <small class="text-muted">{{ __('Set selling price to cost plus') }}</small>
+                            @foreach([10, 20, 30, 50, 100] as $percent)
+                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" x-on:click="markup({{ $percent }})">+{{ $percent }}%</button>
+                            @endforeach
+                        </div>
+                        </div>
+
+                        <div class="border rounded-3 p-3 mt-3">
+                            <div class="text-muted small" x-show="! priced"><i class="ti ti-chart-bar me-1"></i>{{ __('Enter both prices to see where the money goes.') }}</div>
+                            <div x-show="priced" x-cloak>
+                                <div class="d-flex justify-content-between align-items-end mb-2">
+                                    <div>
+                                        <div class="small text-muted" x-text="profit < 0 ? @js(__('Loss on each sale')) : @js(__('Profit on each sale'))"></div>
+                                        <div class="fs-4 fw-bold"><i class="ti ti-alert-triangle text-danger me-1" x-show="profit < 0"></i><span x-text="money(Math.abs(profit))"></span></div>
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="small text-muted">{{ __('Margin') }}</div>
+                                        <div class="fw-bold" x-text="margin === null ? '-' : margin.toFixed(1) + '%'"></div>
+                                    </div>
+                                </div>
+                                {{-- How the selling price is split. For a loss: what the price covers, and what it does not. --}}
+                                <div class="price-bar" aria-hidden="true">
+                                    <span x-show="profit >= 0 && cost > 0" :style="{ width: share(cost), background: 'var(--price-cost)' }" :title="@js(__('Cost')) + ': ' + money(cost)"></span>
+                                    <span x-show="profit >= 0 && commission > 0" :style="{ width: share(commission), background: 'var(--price-commission)' }" :title="@js(__('Commission')) + ': ' + money(commission)"></span>
+                                    <span x-show="profit > 0" :style="{ width: share(profit), background: 'var(--price-profit)' }" :title="@js(__('Profit')) + ': ' + money(profit)"></span>
+                                    <span x-show="profit < 0" :style="{ width: share(sell), background: 'var(--price-cost)' }" :title="@js(__('Selling price')) + ': ' + money(sell)"></span>
+                                    <span x-show="profit < 0" :style="{ width: share(-profit), background: 'var(--price-loss)' }" :title="@js(__('Loss')) + ': ' + money(-profit)"></span>
+                                </div>
+                                <div class="d-flex flex-wrap column-gap-4 row-gap-1 small mt-2">
+                                    <span class="d-inline-flex align-items-center gap-2"><span class="dot" style="background: var(--price-cost);"></span><span x-text="profit < 0 ? @js(__('Covered by the price')) : @js(__('Cost'))"></span> <strong x-text="money(profit < 0 ? sell : cost)"></strong></span>
+                                    <span x-show="profit >= 0 && commission > 0"><span class="d-inline-flex align-items-center gap-2"><span class="dot" style="background: var(--price-commission);"></span>{{ __('Commission') }} <strong x-text="money(commission)"></strong></span></span>
+                                    <span x-show="profit >= 0"><span class="d-inline-flex align-items-center gap-2"><span class="dot" style="background: var(--price-profit);"></span>{{ __('Profit') }} <strong x-text="money(profit)"></strong></span></span>
+                                    <span x-show="profit < 0"><span class="d-inline-flex align-items-center gap-2"><span class="dot" style="background: var(--price-loss);"></span>{{ __('Loss') }} <strong x-text="money(-profit)"></strong></span></span>
+                                </div>
+                                <div class="text-danger small mt-2" x-show="profit < 0">{{ __('The selling price does not cover the cost and commission.') }}</div>
                             </div>
-                            <div>
-                                <div class="small text-muted">{{ __('Margin') }}</div>
-                                <div class="fw-bold" x-text="margin === null ? '-' : margin.toFixed(1) + '%'"></div>
-                            </div>
-                            <small class="ms-md-auto" x-show="profit < 0" x-cloak><i class="ti ti-alert-triangle me-1"></i>{{ __('Selling price is below cost.') }}</small>
-                            <small class="ms-md-auto text-muted" x-show="margin === null" x-cloak>{{ __('Enter prices to see your margin.') }}</small>
                         </div>
                     </div>
                 </div>
 
-                {{-- Commission & options --}}
+                {{-- 3. Everything that can wait --}}
                 <div class="card border-0 shadow-sm mb-4">
-                    <div class="card-body">
-                        <div class="section-title mb-3">{{ __('4 · Staff commission & options') }}</div>
-                        <div class="row g-3 mb-3">
-                            <div class="col-md-6">
-                                <label class="form-label">{{ __('Commission per sale') }} <span class="text-muted small">({{ __('optional') }})</span></label>
-                                <input type="number" wire:model.live.debounce.400ms="commission" class="form-control @error('commission') is-invalid @enderror" placeholder="0" min="0" step="0.01" inputmode="decimal">
-                                @error('commission') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">{{ __('Commission type') }}</label>
-                                <div class="btn-group w-100" role="group" aria-label="{{ __('Commission type') }}">
-                                    <input type="radio" class="btn-check" id="commissionFixed" wire:model="commission_type" value="fixed" @disabled(!$commission)>
-                                    <label class="btn btn-outline-secondary" for="commissionFixed">{{ __('Fixed (TZS)') }}</label>
-                                    <input type="radio" class="btn-check" id="commissionPercentage" wire:model="commission_type" value="percentage" @disabled(!$commission)>
-                                    <label class="btn btn-outline-secondary" for="commissionPercentage">{{ __('Percentage (%)') }}</label>
-                                </div>
-                                @error('commission_type') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
-                                @if(!$commission)
-                                    <small class="text-muted">{{ __('Enter a commission amount first') }}</small>
-                                @endif
-                            </div>
+                    <div class="card-body p-md-4">
+                        @if($errors->hasAny(['barcode', 'description', 'market_price', 'commission', 'commission_type']))
+                            <span class="d-none" x-init="more = true"></span>
+                        @endif
+                        <button type="button" class="btn w-100 p-0 border-0 text-start d-flex align-items-center gap-2" x-on:click="more = ! more" :aria-expanded="more" aria-controls="itemMore">
+                            <span class="step">3</span>
+                            <span class="flex-grow-1">
+                                <span class="h5 d-block mb-0">{{ __('More options') }}</span>
+                                <small class="text-muted fw-normal">{{ __('Barcode, description, commission, stock and visibility. You can skip these.') }}</small>
+                            </span>
+                            <i class="ti ti-chevron-down fs-4" :style="{ transform: more ? 'rotate(180deg)' : '' }"></i>
+                        </button>
+
+                        <div x-show="! more">
+                        <div class="d-flex flex-wrap gap-2 mt-3">
+                            <span class="badge bg-success-subtle text-success-emphasis" x-show="$wire.product_stock === 'yes'"><i class="ti ti-check me-1"></i>{{ __('Track stock') }}</span>
+                            <span class="badge bg-success-subtle text-success-emphasis" x-show="$wire.require_plate_number === 'yes'" x-cloak><i class="ti ti-check me-1"></i>{{ __('Ask for plate number at checkout') }}</span>
+                            <span class="badge bg-success-subtle text-success-emphasis" x-show="$wire.status === 'active'"><i class="ti ti-check me-1"></i>{{ __('Active') }}</span>
+                            <span class="badge bg-success-subtle text-success-emphasis" x-show="$wire.is_published" x-cloak><i class="ti ti-check me-1"></i>{{ __('Publish to public marketplace') }}</span>
+                        </div>
                         </div>
 
-                        <div class="d-flex flex-column gap-2">
-                            @if($type === 'product')
-                                <div class="option-row form-check form-switch p-3 ps-5 m-0">
-                                    <input class="form-check-input" type="checkbox" role="switch" id="optStock"
-                                           x-bind:checked="$wire.product_stock === 'yes'" x-on:change="$wire.product_stock = $event.target.checked ? 'yes' : 'no'">
-                                    <label class="form-check-label fw-medium" for="optStock">
-                                        {{ __('Track stock') }}
-                                        <small class="d-block text-muted fw-normal">{{ __('Deduct stock on each sale and warn when it runs low.') }}</small>
-                                    </label>
+                        <div id="itemMore" class="mt-4" x-show="more" x-cloak>
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label" for="itemBarcode">{{ __('Barcode') }}</label>
+                                    <div class="input-group">
+                                        <input type="text" id="itemBarcode" wire:model="barcode" x-on:keydown.enter.prevent class="form-control @error('barcode') is-invalid @enderror" placeholder="{{ __('Type or scan') }}" autocomplete="off">
+                                        <button type="button" wire:click="openScannerModal" class="btn btn-outline-primary">
+                                            <i class="ti ti-scan me-1"></i>{{ __('Scan') }}
+                                        </button>
+                                    </div>
+                                    @error('barcode') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                                 </div>
-                            @endif
-                            <div class="option-row form-check form-switch p-3 ps-5 m-0">
-                                <input class="form-check-input" type="checkbox" role="switch" id="optPlate"
-                                       x-bind:checked="$wire.require_plate_number === 'yes'" x-on:change="$wire.require_plate_number = $event.target.checked ? 'yes' : 'no'">
-                                <label class="form-check-label fw-medium" for="optPlate">
-                                    {{ __('Ask for plate number at checkout') }}
-                                    <small class="d-block text-muted fw-normal">{{ __('For vehicle services, so each sale is linked to a car. On by default for car wash businesses.') }}</small>
-                                </label>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="itemMarket">{{ __('Market price') }}</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">{{ $currency }}</span>
+                                        <input type="number" id="itemMarket" wire:model="market_price" class="form-control @error('market_price') is-invalid @enderror" placeholder="0" min="0" step="0.01" inputmode="decimal">
+                                    </div>
+                                    @error('market_price') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
+                                    <small class="text-muted">{{ __('Typical price elsewhere') }}</small>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label" for="itemDescription">{{ __('Description') }}</label>
+                                    <textarea id="itemDescription" wire:model="description" rows="2" class="form-control @error('description') is-invalid @enderror" placeholder="{{ __('Short note shown on details') }}" maxlength="500"></textarea>
+                                    @error('description') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="itemCommission">{{ __('Staff commission per sale') }}</label>
+                                    <div class="input-group">
+                                        <input type="number" id="itemCommission" wire:model="commission" class="form-control @error('commission') is-invalid @enderror" placeholder="0" min="0" step="0.01" inputmode="decimal">
+                                        <select wire:model="commission_type" class="form-select @error('commission_type') is-invalid @enderror" style="max-width: 130px;" aria-label="{{ __('Commission type') }}">
+                                            {{-- No choice means a fixed amount --}}
+                                            <option value="" hidden>{{ $currency }}</option>
+                                            <option value="fixed">{{ $currency }}</option>
+                                            <option value="percentage">%</option>
+                                        </select>
+                                    </div>
+                                    @error('commission') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
+                                    @error('commission_type') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
+                                </div>
                             </div>
-                            <div class="option-row form-check form-switch p-3 ps-5 m-0">
-                                <input class="form-check-input" type="checkbox" role="switch" id="optActive"
-                                       x-bind:checked="$wire.status === 'active'" x-on:change="$wire.status = $event.target.checked ? 'active' : 'inactive'">
-                                <label class="form-check-label fw-medium" for="optActive">
-                                    {{ __('Active') }}
-                                    <small class="d-block text-muted fw-normal">{{ __('Inactive items are hidden from the POS.') }}</small>
+
+                            <div class="d-flex flex-column gap-2">
+                                @if($type === 'product')
+                                    <label class="option-row form-switch" wire:key="option-stock">
+                                        <span><span class="fw-semibold d-block">{{ __('Track stock') }}</span><small class="text-muted">{{ __('Deduct stock on each sale and warn when it runs low.') }}</small></span>
+                                        <input class="form-check-input" type="checkbox" role="switch"
+                                               x-bind:checked="$wire.product_stock === 'yes'" x-on:change="$wire.product_stock = $event.target.checked ? 'yes' : 'no'">
+                                    </label>
+                                @endif
+                                <label class="option-row form-switch" wire:key="option-plate">
+                                    <span><span class="fw-semibold d-block">{{ __('Ask for plate number at checkout') }}</span><small class="text-muted">{{ __('For vehicle services, so each sale is linked to a car. On by default for car wash businesses.') }}</small></span>
+                                    <input class="form-check-input" type="checkbox" role="switch"
+                                           x-bind:checked="$wire.require_plate_number === 'yes'" x-on:change="$wire.require_plate_number = $event.target.checked ? 'yes' : 'no'">
                                 </label>
-                            </div>
-                            <div class="option-row form-check form-switch p-3 ps-5 m-0">
-                                <input class="form-check-input" type="checkbox" role="switch" id="optPublish" wire:model="is_published">
-                                <label class="form-check-label fw-medium" for="optPublish">
-                                    <i class="ti ti-world me-1 text-info"></i>{{ __('Publish to public marketplace') }}
-                                    <small class="d-block text-muted fw-normal">{{ __('Visible to everyone on the public site (needs a photo and active status).') }}</small>
+                                <label class="option-row form-switch" wire:key="option-active">
+                                    <span><span class="fw-semibold d-block">{{ __('Active') }}</span><small class="text-muted">{{ __('Inactive items are hidden from the POS.') }}</small></span>
+                                    <input class="form-check-input" type="checkbox" role="switch"
+                                           x-bind:checked="$wire.status === 'active'" x-on:change="$wire.status = $event.target.checked ? 'active' : 'inactive'">
+                                </label>
+                                <label class="option-row form-switch" wire:key="option-publish">
+                                    <span><span class="fw-semibold d-block">{{ __('Publish to public marketplace') }}</span><small class="text-muted">{{ __('Visible to everyone on the public site (needs a photo and active status).') }}</small></span>
+                                    <input class="form-check-input" type="checkbox" role="switch" wire:model="is_published">
                                 </label>
                             </div>
                         </div>
@@ -297,59 +340,60 @@
                 </div>
             </div>
 
-            {{-- Right Column --}}
+            {{-- Preview, progress and actions --}}
             <div class="col-lg-4">
                 <div class="sticky-aside">
-                    {{-- Image --}}
-                    <div class="card border-0 shadow-sm mb-4">
+                    <div class="card border-0 shadow-sm">
                         <div class="card-body">
-                            <div class="section-title mb-3">{{ __('Photo') }} <span class="text-muted text-lowercase fw-normal">({{ __('optional') }})</span></div>
-                            <label class="image-drop d-flex flex-column align-items-center justify-content-center text-center p-3 m-0 w-100"
+                            <h5 class="mb-3">{{ __('Preview') }}</h5>
+                            <label class="image-drop d-flex flex-column align-items-center justify-content-center text-center m-0 w-100"
                                    x-data="{ dragging: false }" :class="{ 'dragging': dragging }"
                                    x-on:dragover.prevent="dragging = true" x-on:dragleave.prevent="dragging = false"
                                    x-on:drop.prevent="dragging = false; $refs.imageInput.files = $event.dataTransfer.files; $refs.imageInput.dispatchEvent(new Event('change', { bubbles: true }))">
-                                <input type="file" x-ref="imageInput" wire:model="image" class="visually-hidden" accept="image/*">
-                                @if($image)
-                                    <img src="{{ $image->temporaryUrl() }}" alt="" class="rounded-3 mb-2" style="max-height: 180px; max-width: 100%; object-fit: cover;">
-                                    <small class="text-muted">{{ __('Click or drop to replace') }}</small>
+                                <input type="file" x-ref="imageInput" wire:model="image" class="visually-hidden" accept="image/*" aria-label="{{ __('Photo') }}">
+                                @if($image && $image->isPreviewable())
+                                    <img src="{{ $image->temporaryUrl() }}" alt="">
                                 @elseif($existingImage)
-                                    <img src="{{ Storage::url($existingImage) }}" alt="" class="rounded-3 mb-2" style="max-height: 180px; max-width: 100%; object-fit: cover;">
-                                    <small class="text-muted">{{ __('Click or drop to replace') }}</small>
+                                    <img src="{{ Storage::url($existingImage) }}" alt="">
                                 @else
-                                    <i class="ti ti-photo-plus fs-1 text-muted mb-2"></i>
-                                    <span class="fw-medium">{{ __('Drop a photo here or click to choose') }}</span>
-                                    <small class="text-muted">{{ __('Square works best · max 2MB') }}</small>
+                                    <i class="ti ti-photo-plus fs-1 text-muted mb-1"></i>
+                                    <span class="fw-medium px-3">{{ __('Drop a photo here or click to choose') }}</span>
+                                    <small class="text-muted">{{ __('optional') }} · {{ __('Square works best · max 2MB') }}</small>
                                 @endif
-                                <span wire:loading wire:target="image" class="small text-primary mt-2"><span class="spinner-border spinner-border-sm me-1"></span> {{ __('Uploading...') }}</span>
                             </label>
+                            <div wire:loading wire:target="image" class="small text-primary mt-2"><span class="spinner-border spinner-border-sm me-1"></span> {{ __('Uploading...') }}</div>
+                            @if($image || $existingImage)
+                                <small class="text-muted d-block mt-1">{{ __('Click or drop to replace') }}</small>
+                            @endif
                             @error('image') <div class="text-danger small mt-2">{{ $message }}</div> @enderror
-                        </div>
-                    </div>
 
-                    {{-- Summary & actions --}}
-                    <div class="card border-0 shadow-sm">
-                        <div class="card-body">
-                            <div class="section-title mb-2">{{ __('Summary') }}</div>
+                            <div class="d-flex justify-content-between align-items-start gap-3 mt-3">
+                                <div style="min-width: 0;">
+                                    <div class="fw-bold text-break" :class="filled($wire.name) || 'text-muted'" x-text="filled($wire.name) ? $wire.name : @js(__('Item name'))">{{ __('Item name') }}</div>
+                                    <small class="text-muted">{{ $type === 'Service' ? __('Service') : __('Product') }}@if($editMode ? $existingSku : $nextSku) · SKU {{ $editMode ? $existingSku : $nextSku }}@endif</small>
+                                </div>
+                                <div class="fw-bold text-primary text-nowrap" x-text="money(sell)"></div>
+                            </div>
+
+                            <hr>
+
                             <div class="d-flex justify-content-between small mb-1">
-                                <span class="text-muted">{{ __('Type') }}</span>
-                                <span class="fw-medium">{{ $type === 'Service' ? __('Service') : __('Product') }}</span>
+                                <span class="fw-semibold" x-text="done === required.length ? @js(__('Ready to save')) : @js(__('Still needed'))"></span>
+                                <span class="text-muted" x-text="done + ' / ' + required.length"></span>
                             </div>
-                            <div class="d-flex justify-content-between small mb-1">
-                                <span class="text-muted">{{ __('Selling price') }}</span>
-                                <span class="fw-semibold" x-text="money(sell)"></span>
+                            <div class="progress mb-2" style="height: 8px;" role="progressbar" aria-label="{{ __('Required fields') }}" aria-valuemin="0" :aria-valuenow="done" :aria-valuemax="required.length">
+                                <div class="progress-bar" :style="{ width: (done * 100 / required.length) + '%' }"></div>
                             </div>
-                            <div class="d-flex justify-content-between small mb-3">
-                                <span class="text-muted">{{ __('Margin') }}</span>
-                                <span class="fw-semibold" :class="profit < 0 ? 'text-danger' : ''" x-text="margin === null ? '-' : margin.toFixed(1) + '%'"></span>
+                            <div class="d-flex flex-wrap gap-1 mb-3">
+                                <template x-for="field in required.filter(field => ! field.done)" :key="field.id">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0" x-text="field.label" x-on:click="document.getElementById(field.id)?.focus()"></button>
+                                </template>
                             </div>
-                            <div class="d-grid gap-2">
+
+                            <div class="d-none d-lg-grid gap-2">
                                 <button type="submit" class="btn btn-primary btn-lg" wire:loading.attr="disabled" wire:target="save,image">
-                                    <span wire:loading.remove wire:target="save">
-                                        <i class="ti ti-check me-1"></i> {{ $editMode ? __('Save changes') : __('Save item') }}
-                                    </span>
-                                    <span wire:loading wire:target="save">
-                                        <span class="spinner-border spinner-border-sm me-1"></span> {{ __('Saving...') }}
-                                    </span>
+                                    <span wire:loading.remove wire:target="save"><i class="ti ti-check me-1"></i> {{ $editMode ? __('Save changes') : __('Save item') }}</span>
+                                    <span wire:loading wire:target="save"><span class="spinner-border spinner-border-sm me-1"></span> {{ __('Saving...') }}</span>
                                 </button>
                                 @unless($editMode)
                                     <button type="button" wire:click="save(true)" class="btn btn-outline-primary" wire:loading.attr="disabled" wire:target="save,image">
@@ -362,6 +406,14 @@
                     </div>
                 </div>
             </div>
+        </div>
+
+        {{-- On phones the save buttons stay in reach --}}
+        <div class="save-bar d-flex d-lg-none gap-2">
+            @unless($editMode)
+                <button type="button" wire:click="save(true)" class="btn btn-outline-primary flex-fill" wire:loading.attr="disabled" wire:target="save,image">{{ __('Save & add another') }}</button>
+            @endunless
+            <button type="submit" class="btn btn-primary flex-fill" wire:loading.attr="disabled" wire:target="save,image"><i class="ti ti-check me-1"></i>{{ $editMode ? __('Save changes') : __('Save item') }}</button>
         </div>
     </form>
 

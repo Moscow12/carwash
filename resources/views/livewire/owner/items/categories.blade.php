@@ -2,9 +2,9 @@
     <style>
         .categories-page .stat-pill { cursor: pointer; border: 2px solid transparent; transition: border-color .12s, transform .12s; }
         .categories-page .stat-pill:hover { transform: translateY(-1px); }
-        .categories-page .stat-pill.active { border-color: var(--bs-primary); }
+        .categories-page .stat-pill.active { border-color: var(--ds-primary); }
         .categories-page .category-icon { width: 42px; height: 42px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .categories-page .table thead th { white-space: nowrap; font-size: .8rem; text-transform: uppercase; letter-spacing: .02em; color: var(--bs-secondary-color); }
+        .categories-page .table thead th { white-space: nowrap; font-size: .8rem; text-transform: uppercase; letter-spacing: .02em; color: var(--ds-secondary-color); }
         .categories-page .row-actions .btn { width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
         .categories-page .form-switch .form-check-input { cursor: pointer; width: 2.4em; height: 1.3em; }
     </style>
@@ -151,7 +151,7 @@
                                 <td class="d-none d-md-table-cell text-muted">{{ $category->business->name ?? '-' }}</td>
                             @endif
                             <td class="text-center">
-                                <span class="badge rounded-pill {{ $category->items_count > 0 ? 'bg-primary-subtle text-primary-emphasis' : 'bg-body-tertiary text-muted' }} px-3">
+                                <span class="badge rounded-pill {{ $category->items_count > 0 ? 'bg-primary-subtle text-primary-emphasis' : 'bg-secondary-subtle text-secondary-emphasis' }} px-3">
                                     {{ number_format($category->items_count) }}
                                 </span>
                             </td>
@@ -272,8 +272,8 @@
                             </div>
 
                             <div class="col-12">
-                                <div class="form-check form-switch p-3 ps-5 rounded-3 bg-body-tertiary m-0">
-                                    <input class="form-check-input" type="checkbox" role="switch" id="categoryActive"
+                                <div class="form-switch d-flex align-items-center gap-3 p-3 rounded-3 bg-body-tertiary">
+                                    <input class="form-check-input flex-shrink-0 m-0" type="checkbox" role="switch" id="categoryActive"
                                            x-data x-bind:checked="$wire.status === 'active'"
                                            x-on:change="$wire.status = $event.target.checked ? 'active' : 'inactive'">
                                     <label class="form-check-label fw-medium" for="categoryActive">

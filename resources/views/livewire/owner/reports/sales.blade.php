@@ -389,8 +389,8 @@
 
     <style>
         .payment-row > td:first-child { box-shadow: inset 4px 0 0 var(--row-payment-color); }
-        .payment-row-success { --row-payment-color: var(--bs-success); }
-        .payment-row-warning { --row-payment-color: var(--bs-warning); }
+        .payment-row-success { --row-payment-color: var(--ds-success); }
+        .payment-row-warning { --row-payment-color: var(--ds-warning); }
     </style>
 
     <!-- Loading Indicator - Non-blocking -->

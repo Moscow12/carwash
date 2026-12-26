@@ -19,6 +19,15 @@
 
     <!-- Navbar nav -->
     <ul class="list-unstyled d-flex align-items-center mb-0 gap-2">
+      {{-- Same rules as the sidebar link: the business has the POS module and the user may sell --}}
+      @if(auth()->user()?->canAccessModule('pos') && auth()->user()->canAccessRoute('owner.posscreen') && ! request()->routeIs('owner.posscreen'))
+        <li>
+          <a href="{{ route('owner.posscreen') }}" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1" title="{{ __('POS Screen') }}" aria-label="{{ __('POS Screen') }}">
+            <i class="ti ti-shopping-cart fs-5"></i>
+            <span class="d-none d-sm-inline">{{ __('POS Screen') }}</span>
+          </a>
+        </li>
+      @endif
       <li><x-ui.language-switcher /></li>
       <!-- Light dark mode-->
       <li>
