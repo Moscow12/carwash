@@ -43,12 +43,28 @@ class BusinessSubscription extends Model
         return $this->hasMany(SubscriptionTransaction::class, 'business_subscription_id');
     }
 
+    /** The business's subscription. One that never had a plan starts on the free trial, without any payment. */
     public static function getForBusiness(string $businessId): self
     {
-        return self::firstOrCreate(
+        $subscription = self::firstOrCreate(
             ['business_id' => $businessId],
             ['status' => 'pending']
         );
+
+        if ($subscription->status === 'pending' && ! $subscription->plan_id && ! $subscription->starts_at) {
+            $trial = SubscriptionPlan::freeTrialFor($subscription->business?->type);
+
+            if ($trial) {
+                $subscription->activate($trial);
+            }
+        }
+
+        return $subscription;
+    }
+
+    public function isOnTrial(): bool
+    {
+        return $this->isActive() && (bool) $this->plan?->isFree();
     }
 
     public function isActive(): bool

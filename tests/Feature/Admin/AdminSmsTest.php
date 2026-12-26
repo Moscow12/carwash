@@ -73,6 +73,7 @@ class AdminSmsTest extends TestCase
             $table->timestamp('expires_at')->nullable();
             $table->timestamps();
         });
+        (require database_path('migrations/2026_12_26_110000_create_site_settings_table.php'))->up();
         (require database_path('migrations/2026_12_26_100000_create_admin_sms_settings_table.php'))->up();
     }
 

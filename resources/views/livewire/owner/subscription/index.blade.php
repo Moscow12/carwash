@@ -34,7 +34,7 @@
             <div class="card-body">
                 <h5 class="card-title">{{ __('Current Plan') }}</h5>
                 @if ($subscription && $subscription->plan)
-                    <p class="mb-1"><strong>{{ $subscription->plan->name }}</strong> — {{ number_format($subscription->plan->fee_amount, 2) }} {{ $subscription->plan->currency }} / {{ __($subscription->plan->billing_interval_label) }}</p>
+                    <p class="mb-1"><strong>{{ $subscription->plan->name }}</strong> — {{ $subscription->plan->isFree() ? __('Free') : number_format($subscription->plan->fee_amount, 2).' '.$subscription->plan->currency.' / '.__($subscription->plan->billing_interval_label) }}</p>
                     <p class="mb-0">
                         {{ __('Status') }}:
                         <span class="badge bg-{{ $subscription->isExpiringSoon() ? 'warning' : ($subscription->isActive() ? 'success' : 'secondary') }}">
@@ -44,6 +44,9 @@
                             &mdash; {{ __('expires') }} {{ $subscription->expires_at->format('Y-m-d') }}
                         @endif
                     </p>
+                    @if ($subscription->isOnTrial())
+                        <p class="text-muted mt-2 mb-0">{{ __('You are on the free trial. No payment is needed until :date.', ['date' => $subscription->expires_at->translatedFormat('M j, Y')]) }}</p>
+                    @endif
                 @else
                     <p class="text-muted mb-0">{{ __('No active subscription yet.') }}</p>
                 @endif

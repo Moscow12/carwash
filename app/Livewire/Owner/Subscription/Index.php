@@ -31,7 +31,7 @@ class Index extends Component
 
     public function payNow(string $planId)
     {
-        $plan = SubscriptionPlan::active()->findOrFail($planId);
+        $plan = SubscriptionPlan::active()->where('fee_amount', '>', 0)->findOrFail($planId);
 
         $ownsBusiness = $this->business
             && Auth::user()->assignedBusinesses()->where('businesses.id', $this->business->id)->exists();
@@ -97,7 +97,8 @@ class Index extends Component
     public function render()
     {
         $plans = $this->business
-            ? SubscriptionPlan::active()->forBusinessType($this->business->type)->orderBy('fee_amount')->get()
+            // The free trial is given once, automatically, so it is not for sale here
+            ? SubscriptionPlan::active()->forBusinessType($this->business->type)->where('fee_amount', '>', 0)->orderBy('fee_amount')->get()
             : collect();
 
         return view('livewire.owner.subscription.index', [

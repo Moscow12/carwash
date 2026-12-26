@@ -51,6 +51,21 @@ class SubscriptionPlan extends Model
         return $query->where('is_active', true);
     }
 
+    public function isFree(): bool
+    {
+        return (float) $this->fee_amount <= 0;
+    }
+
+    /**
+     * The plan new businesses start on: the active one without a fee, preferably made for their type.
+     * Its billing interval is the length of the trial. Null when the admin offers no free plan.
+     */
+    public static function freeTrialFor(?string $type): ?self
+    {
+        return self::active()->forBusinessType($type)->where('fee_amount', '<=', 0)
+            ->orderByRaw('business_type is null')->oldest()->first();
+    }
+
     /** Plans usable by a business of this type: exact-type matches plus "any type" (null) plans. */
     public function scopeForBusinessType(Builder $query, ?string $type): Builder
     {

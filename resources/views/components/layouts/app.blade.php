@@ -15,8 +15,7 @@
         <div class="offcanvas-header">
 
             <a class='d-flex align-items-center gap-2' href="{{ route('admin.dashboard') }}">
-              <img src="{{ asset('images/brand/logo/logo-icon.svg') }}" alt="" />
-              <span class="fw-bold fs-4  site-logo-text">{{ __('HRP') }}</span>
+              @include('components.layouts.partials.admin-brand')
             </a>
 
           <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ __('Close') }}"></button>

@@ -3,6 +3,7 @@
 namespace App\Livewire\Dashboard\Settings;
 
 use App\Models\PaymentGatewaySetting;
+use App\Models\SiteSetting;
 use App\Services\Pesapal\PesapalClient;
 use App\Services\Pesapal\PesapalException;
 use Livewire\Component;
@@ -19,7 +20,7 @@ class Index extends Component
     public $showSystemInfo = false;
 
     // General settings
-    public $siteName = 'BIMS';
+    public $siteName = '';
     public $siteEmail = 'info@techscales.co.tz';
     public $sitePhone = '+255659811966';
     public $siteAddress = 'Dodoma, Tanzania';
@@ -49,6 +50,12 @@ class Index extends Component
         $this->name = Auth::user()->name;
         $this->email = Auth::user()->email;
 
+        $site = SiteSetting::current();
+        $this->siteName = $site->name ?? '';
+        $this->siteEmail = $site->email ?? $this->siteEmail;
+        $this->sitePhone = $site->phone ?? $this->sitePhone;
+        $this->siteAddress = $site->address ?? $this->siteAddress;
+
         $this->hydrateGatewaySettings();
     }
 
@@ -77,14 +84,23 @@ class Index extends Component
     public function saveGeneral()
     {
         $this->validate([
-            'siteName' => 'required|min:2',
-            'siteEmail' => 'required|email',
-            'sitePhone' => 'required',
-            'siteAddress' => 'required',
+            'siteName' => 'nullable|string|min:2|max:50',
+            'siteEmail' => 'required|email|max:255',
+            'sitePhone' => 'required|string|max:255',
+            'siteAddress' => 'required|string|max:255',
         ]);
 
-        // Here you would save to a settings table or config
+        SiteSetting::current()->fill([
+            'name' => trim($this->siteName) ?: null,
+            'email' => $this->siteEmail,
+            'phone' => $this->sitePhone,
+            'address' => $this->siteAddress,
+        ])->save();
+
         session()->flash('success', __('General settings saved successfully.'));
+
+        // The name next to the logo is outside this component, so load the page again
+        return $this->redirectRoute('admin.settings');
     }
 
     public function saveGatewaySettings()

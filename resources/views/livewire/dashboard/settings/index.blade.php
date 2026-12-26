@@ -68,7 +68,7 @@
                             <div class="row g-3">
                                 <div class="col-md-6">
                                     <label class="form-label">{{ __('Site Name') }}</label>
-                                    <input type="text" wire:model="siteName" class="form-control @error('siteName') is-invalid @enderror">
+                                    <input type="text" wire:model="siteName" maxlength="50" placeholder="{{ config('app.name') }}" class="form-control @error('siteName') is-invalid @enderror">
                                     @error('siteName')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
                                 <div class="col-md-6">
