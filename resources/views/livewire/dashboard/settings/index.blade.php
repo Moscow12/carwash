@@ -47,6 +47,9 @@
                         <button wire:click="setTab('payment_gateway')" class="nav-link text-start rounded-0 {{ $activeTab === 'payment_gateway' ? 'active' : '' }}">
                             <i class="ti ti-credit-card me-2"></i>{{ __('Payment Gateway') }}
                         </button>
+                        <button wire:click="setTab('sms')" class="nav-link text-start rounded-0 {{ $activeTab === 'sms' ? 'active' : '' }}">
+                            <i class="ti ti-message me-2"></i>{{ __('SMS Settings') }}
+                        </button>
                     </div>
                 </div>
             </div>
@@ -425,6 +428,11 @@
                         </form>
                     </div>
                 </div>
+            @endif
+
+            <!-- SMS Settings -->
+            @if ($activeTab === 'sms')
+                <livewire:dashboard.settings.sms wire:key="admin-sms-settings" />
             @endif
 
             <!-- System Info Card -->

@@ -4,6 +4,7 @@ namespace App\Livewire\Sitepg;
 
 use App\Models\Business;
 use App\Models\User;
+use App\Services\Sms\AdminSmsNotifier;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -83,10 +84,11 @@ class Register extends Component
     {
         $data = $this->validate();
 
-        $user = DB::transaction(function () use ($data) {
+        [$user, $business] = DB::transaction(function () use ($data) {
             // A user who registers a business becomes an owner; otherwise a customer.
             $role = $this->registerBusiness ? 'owner' : 'customer';
 
+            $business = null;
             $user = User::create([
                 'name' => $data['name'],
                 'email' => $data['email'],
@@ -111,8 +113,10 @@ class Register extends Component
                 $business->assignModuleForType();
             }
 
-            return $user;
+            return [$user, $business];
         });
+
+        app(AdminSmsNotifier::class)->userRegistered($user, $business);
 
         Auth::login($user);
         session()->regenerate();

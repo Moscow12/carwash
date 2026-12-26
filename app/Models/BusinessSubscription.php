@@ -19,11 +19,13 @@ class BusinessSubscription extends Model
         'status',
         'starts_at',
         'expires_at',
+        'expiry_notified_at',
     ];
 
     protected $casts = [
         'starts_at' => 'datetime',
         'expires_at' => 'datetime',
+        'expiry_notified_at' => 'datetime',
     ];
 
     public function business(): BelongsTo

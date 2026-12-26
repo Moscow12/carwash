@@ -29,12 +29,15 @@ class SmsManager
 
     public static function forSettings(CarwashSetting $settings): SmsProvider
     {
-        $config = self::providers()[(string) $settings->sms_provider] ?? null;
+        return self::make($settings->sms_provider, $settings->sms_api_key, $settings->sms_sender_id)
+            ?? throw new SmsException(__('SMS is not fully set up for this business.'));
+    }
 
-        if (! $config || ! $settings->sms_api_key || ! $settings->sms_sender_id) {
-            throw new SmsException(__('SMS is not fully set up for this business.'));
-        }
+    /** The provider with these credentials, or null when something is missing. */
+    public static function make(?string $provider, ?string $apiKey, ?string $senderId): ?SmsProvider
+    {
+        $config = self::providers()[(string) $provider] ?? null;
 
-        return new $config['driver']($settings->sms_api_key, $settings->sms_sender_id, $config);
+        return $config && $apiKey && $senderId ? new $config['driver']($apiKey, $senderId, $config) : null;
     }
 }
