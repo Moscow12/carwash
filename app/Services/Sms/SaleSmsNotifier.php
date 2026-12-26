@@ -5,6 +5,7 @@ namespace App\Services\Sms;
 use App\Jobs\SendSms;
 use App\Models\CarwashSetting;
 use App\Models\sales;
+use Illuminate\Support\Carbon;
 
 /**
  * Texts customers about their sales and payments, following the business's SMS settings.
@@ -31,9 +32,9 @@ class SaleSmsNotifier
             $paid = $this->paid($sale);
 
             if ($settings->sms_sale_notification) {
-                $this->notify($settings, $sale, $settings->sms_sale_template ?: self::DEFAULT_SALE_TEMPLATE);
+                $this->notify($settings, $sale, $settings->sms_sale_template ?: self::DEFAULT_SALE_TEMPLATE, date: $sale->sale_date);
             } elseif ($settings->sms_payment_notification && $paid > 0) {
-                $this->notify($settings, $sale, $settings->sms_payment_template ?: self::DEFAULT_PAYMENT_TEMPLATE, $paid);
+                $this->notify($settings, $sale, $settings->sms_payment_template ?: self::DEFAULT_PAYMENT_TEMPLATE, $paid, $sale->sale_date);
             }
         });
     }
@@ -50,7 +51,7 @@ class SaleSmsNotifier
         });
     }
 
-    private function notify(CarwashSetting $settings, sales $sale, string $template, float $amount = 0): void
+    private function notify(CarwashSetting $settings, sales $sale, string $template, float $amount = 0, ?Carbon $date = null): void
     {
         $customer = $sale->customer;
         $phone = trim((string) $customer?->phone);
@@ -67,7 +68,7 @@ class SaleSmsNotifier
             '{paid}' => $settings->money($this->paid($sale)),
             '{balance}' => $settings->money((float) $sale->balance_due),
             '{amount}' => $settings->money($amount),
-            '{date}' => now($settings->timezone ?: null)->format($settings->date_format ?: 'Y-m-d'),
+            '{date}' => ($date ?? now())->copy()->setTimezone($settings->timezone ?: config('app.timezone'))->format($settings->date_format ?: 'Y-m-d'),
         ]), $customer->id);
     }
 

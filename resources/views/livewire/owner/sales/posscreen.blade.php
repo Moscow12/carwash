@@ -388,6 +388,9 @@
         .customer-field.has-balance { background: var(--ds-danger-bg-subtle); }
         .customer-field.has-balance .avatar-initials { background: var(--ds-danger); color: #fff; }
 
+        .date-field.is-backdated { background: var(--ds-warning-bg-subtle); border-color: var(--ds-warning); }
+        .date-field.is-backdated .avatar-initials { background: var(--ds-warning); color: #000; }
+
         .pos-container .pos-field .form-select {
             border: 0;
             background-color: transparent;
@@ -598,6 +601,29 @@
         {{-- Cart --}}
         <aside class="pos-cart">
             <div class="p-3 border-bottom d-flex flex-column gap-2">
+                {{-- Sale date --}}
+                @if($saleDate)
+                    <div class="pos-field date-field is-backdated d-flex align-items-center gap-2" wire:key="sale-date-past">
+                        <span class="avatar-initials"><i class="ti ti-calendar-event"></i></span>
+                        <div class="flex-grow-1 min-w-0">
+                            <small class="d-block lh-1 mb-1">{{ __('Recording a past sale') }}</small>
+                            <input type="date" wire:model.live="saleDate" min="2000-01-01" max="{{ today()->toDateString() }}" class="customer-search-input" aria-label="{{ __('Sale date') }}">
+                        </div>
+                        <button type="button" wire:click="useToday" class="btn btn-sm btn-link text-decoration-none" title="{{ __('Switch back to today') }}">
+                            <i class="ti ti-arrow-back-up"></i> {{ __('Today') }}
+                        </button>
+                    </div>
+                @else
+                    <div class="pos-field date-field d-flex align-items-center gap-2" wire:key="sale-date-today">
+                        <span class="avatar-initials"><i class="ti ti-calendar-event"></i></span>
+                        <div class="flex-grow-1 min-w-0">
+                            <small class="text-muted d-block lh-1 mb-1">{{ __('Sale date') }}</small>
+                            <div class="fw-semibold small">{{ __('Today') }}</div>
+                        </div>
+                        <button type="button" wire:click="backdateSale" class="btn btn-sm btn-outline-secondary">{{ __('Past date') }}</button>
+                    </div>
+                @endif
+
                 {{-- Served by --}}
                 @php
                     $staffName = $availableStaffs[$selectedStaff] ?? null;
@@ -861,6 +887,9 @@
                 <div class="modal-header border-0 pb-0">
                     <h5 class="modal-title">
                         <i class="ti ti-cash-banknote me-2"></i> {{ __('Payment') }}
+                        @if($saleDate)
+                            <span class="badge bg-warning text-dark ms-2"><i class="ti ti-calendar-event"></i> {{ $saleDate }}</span>
+                        @endif
                     </h5>
                     <button type="button" class="btn-close" wire:click="closePaymentModal"></button>
                 </div>

@@ -8,6 +8,8 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Validator;
 use App\Models\sales;
 use App\Models\sales_item;
 use App\Models\sales_payments;
@@ -49,6 +51,9 @@ class Posscreen extends Component
 
     /** Staff record of the logged-in user for the selected business, used as the default. */
     public $defaultStaffId = '';
+
+    /** Day the sale is recorded under (Y-m-d). Empty means today. Kept between sales so a past day can be entered in one go. */
+    public $saleDate = '';
 
     // Payment - Multiple Payment Support
     public $showPaymentModal = false;
@@ -106,6 +111,47 @@ class Posscreen extends Component
     {
         $this->loadData();
         $this->clearCart();
+        $this->saleDate = '';
+    }
+
+    public function updatedSaleDate(): void
+    {
+        if ($this->saleDate === today()->toDateString()) {
+            $this->saleDate = '';
+        }
+    }
+
+    public function backdateSale(): void
+    {
+        $this->saleDate = today()->subDay()->toDateString();
+    }
+
+    public function useToday(): void
+    {
+        $this->saleDate = '';
+    }
+
+    /**
+     * When the sale happened, or null when the chosen date is not a real past day.
+     * Past days are saved at noon, so they stay on the same day in the business's timezone.
+     */
+    private function saleMoment(): ?Carbon
+    {
+        if (blank($this->saleDate)) {
+            return now();
+        }
+
+        $valid = Validator::make(['date' => $this->saleDate], [
+            'date' => ['bail', 'string', 'date_format:Y-m-d', 'after_or_equal:2000-01-01', 'before_or_equal:today'],
+        ])->passes();
+
+        if (! $valid) {
+            return null;
+        }
+
+        $date = Carbon::createFromFormat('!Y-m-d', $this->saleDate);
+
+        return $date->isToday() ? now() : $date->setTime(12, 0);
     }
 
     public function updatedSearch()
@@ -687,6 +733,13 @@ class Posscreen extends Component
             return;
         }
 
+        $saleMoment = $this->saleMoment();
+
+        if (! $saleMoment) {
+            session()->flash('error', __('Choose a valid sale date. It cannot be in the future.'));
+            return;
+        }
+
         // Validate payment rows
         if ($this->paymentType !== 'credit') {
             $hasValidPayment = false;
@@ -729,8 +782,8 @@ class Posscreen extends Component
                 'business_id' => $this->selectedBusiness,
                 'sale_status' => 'completed',
                 'sale_type' => 'in-store',
-                'sale_date' => now(),
-                'payment_date' => now(),
+                'sale_date' => $saleMoment,
+                'payment_date' => $saleMoment,
                 'payment_type' => $this->paymentType === 'credit' ? 'credit' : 'cash',
                 'customer_id' => $this->customer_id ?: null,
                 'user_id' => Auth::id(),
@@ -745,7 +798,7 @@ class Posscreen extends Component
                     'sale_id' => $sale->id,
                     'item_id' => $cartItem['id'],
                     'staff_id' => $this->selectedStaff ?: null,
-                    'date' => now(),
+                    'date' => $saleMoment,
                     'plate_number' => $cartItem['plate_number'] ?? null,
                     'discount' => $cartItem['discount'] ?? 0,
                     'commission' => $cartItem['commission'] ?? 0,
@@ -771,7 +824,7 @@ class Posscreen extends Component
                             'sale_id' => $sale->id,
                             'user_id' => Auth::id(),
                             'amount' => $amount,
-                            'payment_date' => now(),
+                            'payment_date' => $saleMoment,
                             'payment_method_id' => $methodId,
                             'notes' => $paymentRow['note'] ?? null,
                         ]);
