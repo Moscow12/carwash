@@ -177,6 +177,40 @@
         </div>
     </div>
 
+    <!-- Batches of a delivery -->
+    @if($receivingOrderId)
+        <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+            <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                <form class="modal-content" wire:submit="receiveWithBatches">
+                    <div class="modal-header">
+                        <h5 class="modal-title">{{ __('Batches received') }}</h5>
+                        <button type="button" class="btn-close" wire:click="closeReceiveModal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="text-muted">{{ __('Read the batch number and expiry date from the boxes.') }}</p>
+                        @foreach($receiveBatches as $lineId => $line)
+                            <div class="row g-2 align-items-start mb-3" wire:key="receive-{{ $lineId }}">
+                                <div class="col-md-4"><div class="fw-semibold">{{ $line['name'] }}</div><small class="text-muted">{{ __('Quantity') }}: {{ $line['quantity'] }}</small></div>
+                                <div class="col-md-4">
+                                    <input type="text" wire:model="receiveBatches.{{ $lineId }}.batch_no" maxlength="60" class="form-control @error('receiveBatches.'.$lineId.'.batch_no') is-invalid @enderror" placeholder="{{ __('Batch number') }}" aria-label="{{ __('Batch number') }}">
+                                    @error('receiveBatches.'.$lineId.'.batch_no') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="date" wire:model="receiveBatches.{{ $lineId }}.expiry_date" class="form-control @error('receiveBatches.'.$lineId.'.expiry_date') is-invalid @enderror" aria-label="{{ __('Expiry date') }}">
+                                    @error('receiveBatches.'.$lineId.'.expiry_date') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" wire:click="closeReceiveModal">{{ __('Cancel') }}</button>
+                        <button type="submit" class="btn btn-primary" wire:loading.attr="disabled">{{ __('Receive stock') }}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
+
     <!-- View Purchase Order Modal -->
     @if($showViewModal && $viewingPurchaseOrder)
         <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
@@ -218,7 +252,9 @@
                                 <tbody>
                                     @foreach($viewingPurchaseOrder->items as $item)
                                         <tr>
-                                            <td>{{ $item->item->name ?? __('N/A') }}</td>
+                                            <td>{{ $item->item->name ?? __('N/A') }}
+                                                @if($item->batch_no)<small class="d-block text-muted">{{ __('Batch') }} {{ $item->batch_no }} · {{ __('Exp') }} {{ $item->expiry_date?->format('d/m/Y') }}</small>@endif
+                                            </td>
                                             <td>{{ number_format($item->quantity_ordered, 2) }}</td>
                                             <td>{{ number_format($item->quantity_received, 2) }}</td>
                                             <td>TSh {{ number_format($item->unit_cost, 2) }}</td>

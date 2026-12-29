@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Staffs;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\WithPagination;
@@ -44,7 +45,7 @@ class RolesIndex extends Component
             $role->delete();
             session()->flash('message', __('Role deleted successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Error deleting role: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error deleting role: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

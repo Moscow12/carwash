@@ -78,6 +78,7 @@ class ItemRegisterTest extends TestCase
             $table->string('cost_price');
             $table->string('type')->default('Service');
             $table->string('product_stock')->default('no');
+            $table->boolean('track_batch')->default(false);
             $table->string('selling_price');
             $table->string('market_price')->nullable();
             $table->string('image')->nullable();

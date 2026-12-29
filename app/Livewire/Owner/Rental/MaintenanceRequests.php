@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Rental;
 
+use App\Support\FriendlyError;
 use App\Models\Business;
 use App\Models\RentalMaintenanceRequest;
 use App\Models\staffs;
@@ -193,7 +194,7 @@ class MaintenanceRequests extends Component
             }
             $this->closeModal();
         } catch (\Throwable $e) {
-            session()->flash('error', __('Error saving request: ') . $e->getMessage());
+            session()->flash('error', __('Error saving request: ') . FriendlyError::message($e));
         }
     }
 
@@ -233,7 +234,7 @@ class MaintenanceRequests extends Component
             session()->flash('message', __('Maintenance request resolved.'));
             $this->closeResolveModal();
         } catch (\Throwable $e) {
-            session()->flash('error', __('Error resolving request: ') . $e->getMessage());
+            session()->flash('error', __('Error resolving request: ') . FriendlyError::message($e));
         }
     }
 
@@ -246,7 +247,8 @@ class MaintenanceRequests extends Component
         try {
             $r->delete();
             session()->flash('message', __('Maintenance request deleted.'));
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            report($e);
             session()->flash('error', __('Error deleting request.'));
         }
     }

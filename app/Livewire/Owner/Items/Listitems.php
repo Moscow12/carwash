@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Items;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\WithPagination;
@@ -166,7 +167,7 @@ class Listitems extends Component
         $latestBalance = item_balance::select('current_balance')
             ->whereColumn('item_balances.item_id', 'items.id')
             ->where('item_balances.business_id', $this->selectedBusiness)
-            ->latest()
+            ->newest()
             ->limit(1);
 
         return [$latestBalance->toSql(), $latestBalance->getBindings()];
@@ -202,6 +203,13 @@ class Listitems extends Component
             return;
         }
 
+        // Stock of these items only moves together with a batch number and expiry date
+        if ($this->stockItem->track_batch) {
+            $this->redirectRoute('owner.batches', ['business' => $this->stockItem->business_id, 'search' => $this->stockItem->name]);
+
+            return;
+        }
+
         $this->stockQuantity = 0;
         $this->stockType = 'in';
         $this->stockNote = '';
@@ -224,7 +232,7 @@ class Listitems extends Component
             'stockType' => 'required|in:in,out',
         ]);
 
-        if (!$this->stockItem) {
+        if (!$this->stockItem || $this->stockItem->track_batch) {
             session()->flash('error', __('Item not found.'));
             return;
         }
@@ -233,7 +241,7 @@ class Listitems extends Component
             // Get current balance
             $lastBalance = item_balance::where('item_id', $this->stockItem->id)
                 ->where('business_id', $this->selectedBusiness)
-                ->latest()
+                ->newest()
                 ->first();
 
             $previousBalance = $lastBalance ? $lastBalance->current_balance : 0;
@@ -266,7 +274,7 @@ class Listitems extends Component
             session()->flash('message', __('Stock updated successfully.'));
             $this->closeStockModal();
         } catch (\Exception $e) {
-            session()->flash('error', __('Error updating stock: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error updating stock: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -285,7 +293,7 @@ class Listitems extends Component
                 session()->flash('message', __('Item deleted successfully.'));
             }
         } catch (\Exception $e) {
-            session()->flash('error', __('Error deleting item: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error deleting item: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -321,7 +329,7 @@ class Listitems extends Component
     {
         $lastBalance = item_balance::where('item_id', $itemId)
             ->where('business_id', $this->selectedBusiness)
-            ->latest()
+            ->newest()
             ->first();
 
         return $lastBalance ? $lastBalance->current_balance : 0;
@@ -398,7 +406,7 @@ class Listitems extends Component
             $itemIds = $items->pluck('id')->toArray();
             $latestBalances = item_balance::whereIn('item_id', $itemIds)
                 ->where('business_id', $this->selectedBusiness)
-                ->orderBy('created_at', 'desc')
+                ->newest()
                 ->get()
                 ->unique('item_id')
                 ->keyBy('item_id');

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Hotel;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Rule;
@@ -145,7 +146,7 @@ class LaundryManagement extends Component
 
             $this->closeModal();
         } catch (\Exception $e) {
-            session()->flash('error', __('Operation failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Operation failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -175,7 +176,7 @@ class LaundryManagement extends Component
             LaundryOrder::findOrFail($id)->update(['status' => 'in_progress']);
             session()->flash('message', __('Order marked as in progress.'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Update failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Update failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -188,7 +189,7 @@ class LaundryManagement extends Component
             ]);
             session()->flash('message', __('Order marked as completed.'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Update failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Update failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -202,7 +203,7 @@ class LaundryManagement extends Component
             ]);
             session()->flash('message', __('Order marked as delivered.'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Delivery failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Delivery failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -212,7 +213,7 @@ class LaundryManagement extends Component
             LaundryOrder::findOrFail($id)->update(['status' => 'cancelled']);
             session()->flash('message', __('Order cancelled.'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Cancel failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Cancel failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -222,7 +223,7 @@ class LaundryManagement extends Component
             LaundryOrder::findOrFail($id)->delete();
             session()->flash('message', __('Order deleted successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Delete failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Delete failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

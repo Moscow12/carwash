@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Inventory;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\WithPagination;
 use App\Models\StockTransfer;
@@ -88,6 +89,7 @@ class StockTransferManagement extends Component
             'outlets' => $outlets,
             'items' => items::where('business_id', Auth::user()->business_id)
                 ->where('product_stock', 'yes')
+                ->where('track_batch', false) // transfers do not carry batch numbers
                 ->where('status', 'active')
                 ->get(),
             'units' => unit::all(),
@@ -164,7 +166,7 @@ class StockTransferManagement extends Component
             $this->reset(['transferItems', 'from_outlet_id', 'to_outlet_id', 'notes']);
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', __('Error creating transfer: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error creating transfer: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -210,7 +212,7 @@ class StockTransferManagement extends Component
 
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', __('Error approving transfer: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error approving transfer: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -232,7 +234,7 @@ class StockTransferManagement extends Component
             session()->flash('success', __('Transfer dispatched successfully'));
 
         } catch (\Exception $e) {
-            session()->flash('error', __('Error dispatching transfer: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error dispatching transfer: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -297,7 +299,7 @@ class StockTransferManagement extends Component
 
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', __('Error receiving transfer: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error receiving transfer: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -333,7 +335,7 @@ class StockTransferManagement extends Component
 
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', __('Error cancelling transfer: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error cancelling transfer: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Inventory;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\Auth;
@@ -16,6 +17,8 @@ use App\Models\items;
 use App\Models\unit;
 use App\Models\TaxRate;
 use App\Models\item_balance;
+use App\Models\ItemBatch;
+use App\Services\Stock\BatchStock;
 
 #[Layout('components.layouts.app-owner')]
 class CreatePurchase extends Component
@@ -69,9 +72,9 @@ class CreatePurchase extends Component
                 return;
             }
 
-            // Check if item already exists in the list
+            // Check if item already exists in the list (batch-tracked items can arrive in several batches)
             foreach ($this->purchaseItems as $existingItem) {
-                if ($existingItem['item_id'] == $itemId) {
+                if (! $item->track_batch && $existingItem['item_id'] == $itemId) {
                     $this->dispatch('alert', [
                         'type' => 'warning',
                         'message' => __('Item ":item" is already in the list.', ['item' => $item->name])
@@ -83,6 +86,9 @@ class CreatePurchase extends Component
             $this->purchaseItems[] = [
                 'item_id' => $item->id,
                 'item_name' => $item->name,
+                'track_batch' => (bool) $item->track_batch,
+                'batch_no' => '',
+                'expiry_date' => '',
                 'unit_id' => $item->unit_id ?? '',
                 'quantity_ordered' => 1,
                 'quantity_received' => 0,
@@ -106,10 +112,9 @@ class CreatePurchase extends Component
             ]);
 
         } catch (\Exception $e) {
-            Log::error('Error adding item to purchase list: ' . $e->getMessage());
             $this->dispatch('alert', [
                 'type' => 'error',
-                'message' => __('Error adding item: :error', ['error' => $e->getMessage()])
+                'message' => __('Error adding item: :error', ['error' => FriendlyError::message($e)])
             ]);
         }
     }
@@ -207,7 +212,8 @@ class CreatePurchase extends Component
 
     public function createPurchase()
     {
-        if (!$this->selectedBusiness || !$this->selectedOutlet) {
+        // Shops and pharmacies have no outlets; only businesses that have them must choose one
+        if (!$this->selectedBusiness || (!$this->selectedOutlet && PosOutlet::where('business_id', $this->selectedBusiness)->exists())) {
             session()->flash('error', __('Please select a business and outlet first.'));
             return;
         }
@@ -236,6 +242,22 @@ class CreatePurchase extends Component
             'purchaseItems.*.unit_cost.required' => __('Unit cost is required.'),
         ]);
 
+        $trackedItems = items::where('business_id', $this->selectedBusiness)->where('track_batch', true)
+            ->whereIn('id', array_column($this->purchaseItems, 'item_id'))->get()->keyBy('id');
+
+        foreach ($this->purchaseItems as $index => $row) {
+            if ($trackedItems->has($row['item_id'])) {
+                $required = $this->status === 'received' ? 'required' : 'nullable';
+                $this->validate([
+                    "purchaseItems.{$index}.batch_no" => [$required, 'string', 'max:60'],
+                    "purchaseItems.{$index}.expiry_date" => [$required, 'date_format:Y-m-d'],
+                ], [
+                    "purchaseItems.{$index}.batch_no.required" => __('Enter the batch number.'),
+                    "purchaseItems.{$index}.expiry_date.required" => __('Enter the expiry date.'),
+                ]);
+            }
+        }
+
         DB::beginTransaction();
         try {
             // Calculate totals
@@ -253,7 +275,7 @@ class CreatePurchase extends Component
             // Create purchase order
             $purchaseOrder = PurchaseOrder::create([
                 'business_id' => $this->selectedBusiness,
-                'outlet_id' => $this->selectedOutlet,
+                'outlet_id' => $this->selectedOutlet ?: null,
                 'supplier_id' => $this->supplierId,
                 'po_number' => $this->poNumber ?: 'PO-' . now()->format('YmdHis'),
                 'order_date' => $this->orderDate,
@@ -276,6 +298,8 @@ class CreatePurchase extends Component
                 PurchaseOrderItem::create([
                     'purchase_order_id' => $purchaseOrder->id,
                     'item_id' => $item['item_id'],
+                    'batch_no' => $trackedItems->has($item['item_id']) ? (ItemBatch::normalizeNumber($item['batch_no'] ?? '') ?: null) : null,
+                    'expiry_date' => $trackedItems->has($item['item_id']) ? (($item['expiry_date'] ?? '') ?: null) : null,
                     'unit_id' => $item['unit_id'] ?: null,
                     'quantity_ordered' => $item['quantity_ordered'],
                     'quantity_received' => $quantityReceived,
@@ -287,12 +311,15 @@ class CreatePurchase extends Component
                 ]);
 
                 // Update stock if status is received
-                if ($this->status === 'received') {
+                if ($this->status === 'received' && $tracked = $trackedItems->get($item['item_id'])) {
+                    app(BatchStock::class)->receive($tracked, (float) $item['quantity_ordered'], $item['batch_no'], $item['expiry_date'],
+                        ['outlet_id' => $purchaseOrder->outlet_id, 'invoice_number' => $purchaseOrder->po_number], (float) $item['unit_cost'], $this->supplierId);
+                } elseif ($this->status === 'received') {
                     try {
                         // Get current stock balance
                         $lastBalance = item_balance::where('item_id', $item['item_id'])
                             ->where('business_id', $this->selectedBusiness)
-                            ->latest()
+                            ->newest()
                             ->first();
 
                         $previousBalance = $lastBalance ? (float) $lastBalance->current_balance : 0;
@@ -303,7 +330,7 @@ class CreatePurchase extends Component
                             'item_id' => $item['item_id'],
                             'user_id' => Auth::id(),
                             'business_id' => $this->selectedBusiness,
-                            'outlet_id' => $this->selectedOutlet,
+                            'outlet_id' => $this->selectedOutlet ?: null,
                             'order_id' => null,
                             'previous_balance' => $previousBalance,
                             'current_balance' => $newBalance,
@@ -317,7 +344,6 @@ class CreatePurchase extends Component
 
                         Log::info('Item balance created for item: ' . $item['item_id'] . ', New balance: ' . $newBalance);
                     } catch (\Exception $e) {
-                        Log::error('Error creating item balance: ' . $e->getMessage());
                         throw $e; // Re-throw to trigger rollback
                     }
                 }
@@ -329,8 +355,7 @@ class CreatePurchase extends Component
             return redirect()->route('owner.inventory.purchases');
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', __('Error creating purchase order: :error', ['error' => $e->getMessage()]));
-            Log::error('Purchase order creation error: ' . $e->getMessage());
+            session()->flash('error', __('Error creating purchase order: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

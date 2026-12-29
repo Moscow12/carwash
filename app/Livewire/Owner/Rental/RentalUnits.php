@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Rental;
 
+use App\Support\FriendlyError;
 use App\Models\Business;
 use App\Models\Property;
 use App\Models\RentalUnit;
@@ -249,7 +250,7 @@ class RentalUnits extends Component
             session()->flash('message', $this->editMode ? __('Unit updated successfully.') : __('Unit created successfully.'));
             $this->closeModal();
         } catch (\Throwable $e) {
-            session()->flash('error', __('Error saving unit: ') . $e->getMessage());
+            session()->flash('error', __('Error saving unit: ') . FriendlyError::message($e));
         }
     }
 
@@ -271,7 +272,8 @@ class RentalUnits extends Component
             }
             $unit->delete();
             session()->flash('message', __('Unit deleted.'));
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            report($e);
             session()->flash('error', __('Error deleting unit.'));
         }
     }

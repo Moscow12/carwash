@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Hotel;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Rule;
@@ -118,7 +119,7 @@ class ChannelMapping extends Component
             $this->closeModal();
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', __('Failed to save mapping: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Failed to save mapping: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -128,7 +129,7 @@ class ChannelMapping extends Component
             // In production, toggle status in channel_mappings table
             session()->flash('message', __('Mapping status updated.'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Update failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Update failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -138,7 +139,7 @@ class ChannelMapping extends Component
             // In production, trigger sync with channel manager
             session()->flash('message', __('Sync initiated successfully. This may take a few minutes.'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Sync failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Sync failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

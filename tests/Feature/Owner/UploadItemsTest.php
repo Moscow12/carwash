@@ -43,6 +43,7 @@ class UploadItemsTest extends TestCase
         Schema::create('businesses', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('name');
+            $table->string('type')->nullable();
             $table->string('status')->default('active');
             $table->uuid('owner_id')->nullable();
             $table->timestamps();
@@ -71,11 +72,13 @@ class UploadItemsTest extends TestCase
         Schema::create('items', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('name');
+            $table->unsignedInteger('sku')->nullable();
             $table->string('barcode')->nullable();
             $table->string('description')->nullable();
             $table->string('cost_price');
             $table->string('type')->default('Service');
             $table->string('product_stock')->default('no');
+            $table->boolean('track_batch')->default(false);
             $table->string('selling_price');
             $table->string('market_price')->nullable();
             $table->string('image')->nullable();
@@ -185,6 +188,26 @@ class UploadItemsTest extends TestCase
         $this->assertSame(1, category::count());
         $this->assertSame(1, unit::count());
         $this->assertDatabaseHas('items', ['name' => 'Note Book', 'category_id' => $category->id, 'unit_id' => $unit->id]);
+    }
+
+    public function test_the_batch_column_turns_on_batch_and_stock_tracking(): void
+    {
+        Business::query()->update(['type' => 'pharmacy']);
+
+        Livewire::actingAs($this->owner)
+            ->test(Uploaditems::class)
+            ->set('file', $this->csv([
+                [...$this->header(), 'track_batch (optional)'],
+                ['Panadol', '10', '20', 'product', 'Medicine', 'Tablet', '', '', '', '', '', 'yes'],
+                ['Comb', '10', '20', 'product', 'Cosmetics', 'Piece', '', '', '', '', '', ''],
+            ]))
+            ->call('parseFile')
+            ->call('importItems')
+            ->assertSet('successCount', 2);
+
+        $medicine = items::where('name', 'Panadol')->firstOrFail();
+        $this->assertSame([true, 'yes'], [$medicine->track_batch, $medicine->product_stock]);
+        $this->assertFalse(items::where('name', 'Comb')->firstOrFail()->track_batch);
     }
 
     public function test_imported_items_default_to_active_without_plate_number_and_blank_optionals(): void

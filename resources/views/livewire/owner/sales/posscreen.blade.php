@@ -582,6 +582,14 @@
                             <i class="ti ti-{{ $item['type'] === 'Service' ? 'car-garage text-primary' : 'package text-info' }} fs-1"></i>
                         </div>
                         <div class="product-name">{{ $item['name'] }}</div>
+                        @if($item['track_batch'] ?? false)
+                            @php $shelf = $this->sellableBatches->get($item['id'], collect()); @endphp
+                            @if($shelf->isEmpty())
+                                <small class="text-danger d-block">{{ __('No unexpired stock') }}</small>
+                            @else
+                                <small class="d-block {{ $shelf->min('days_left') <= 30 ? 'text-danger' : 'text-muted' }}">{{ (float) $shelf->sum('quantity') }} · {{ __('Exp') }} {{ $shelf->min('expiry_date')->format('d/m/Y') }}</small>
+                            @endif
+                        @endif
                         <div class="d-flex justify-content-between align-items-center gap-1">
                             <span class="fw-bold text-primary small">TZS {{ number_format($item['selling_price'], 0) }}</span>
                             <span class="d-inline-flex align-items-center gap-1">
@@ -754,6 +762,19 @@
                                 <i class="ti ti-trash fs-5"></i>
                             </button>
                         </div>
+                        @if($item['track_batch'] ?? false)
+                            <div class="mt-2" wire:key="batch-{{ $key }}">
+                                <select class="form-select form-select-sm" aria-label="{{ __('Batch to dispense') }}" wire:key="batch-select-{{ $key }}-{{ $item['batch_id'] ?? 'auto' }}" wire:change="selectBatch('{{ $key }}', $event.target.value)">
+                                    <option value="">{{ __('Choose batch automatically') }}</option>
+                                    @foreach($this->sellableBatches->get($item['id'], collect()) as $batch)
+                                        <option value="{{ $batch->id }}" @selected(($item['batch_id'] ?? null) === $batch->id)>{{ $batch->batch_no }} · {{ __('Exp') }} {{ $batch->expiry_date->format('d/m/Y') }} · {{ __(':quantity left', ['quantity' => (float) $batch->quantity]) }}</option>
+                                    @endforeach
+                                </select>
+                                @foreach($this->batchPlan($item) as $part)
+                                    <small class="d-block mt-1 {{ $part['batch']->days_left <= 30 ? 'text-danger' : 'text-muted' }}"><i class="ti ti-pill me-1"></i>{{ $part['quantity'] }} × {{ __('Batch') }} {{ $part['batch']->batch_no }} · {{ __('Exp') }} {{ $part['batch']->expiry_date->format('d/m/Y') }}</small>
+                                @endforeach
+                            </div>
+                        @endif
                         @if($editingPrice === (string) $key)
                             <form class="price-editor mt-2" wire:key="price-editor-{{ $key }}" wire:submit="savePrice" x-on:keydown.escape.stop="$wire.cancelPrice()">
                                 <label class="form-label small mb-1" for="new-price">{{ __('Price for one, on this sale only') }}</label>
@@ -1295,6 +1316,7 @@
                                         @if($item['plate_number'])
                                             <br><small>{{ $item['plate_number'] }}</small>
                                         @endif
+                                        @include('livewire.owner.partials.batch-lines', ['dispensed' => $item['dispensed'] ?? []])
                                     </td>
                                     <td class="text-center">{{ (float) $item['quantity'] }}@if($item['item']['unit']['allow_decimal'] ?? false) {{ $item['item']['unit']['symbol'] ?: $item['item']['unit']['name'] }}@endif</td>
                                     <td class="text-right">{{ number_format($item['price'], 0) }}</td>

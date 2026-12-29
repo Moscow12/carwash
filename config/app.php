@@ -41,6 +41,9 @@ return [
 
     'debug' => (bool) env('APP_DEBUG', false),
 
+    // Show users a plain message instead of the technical error, also while debug is on. The log viewer keeps the full error.
+    'friendly_errors' => (bool) env('FRIENDLY_ERRORS', env('APP_ENV') !== 'testing'),
+
     /*
     |--------------------------------------------------------------------------
     | Application URL

@@ -378,7 +378,7 @@
                                     @foreach($selectedSaleItems as $item)
                                         <tr wire:key="sale-detail-item-{{ $loop->index }}">
                                             <td class="text-muted">{{ $loop->iteration }}</td>
-                                            <td>{{ $item['item']['name'] ?? '-' }}</td>
+                                            <td>{{ $item['item']['name'] ?? '-' }}@include('livewire.owner.partials.batch-lines', ['dispensed' => $item['dispensed'] ?? []])</td>
                                             <td>{{ $item['plate_number'] ?? '-' }}</td>
                                             <td class="text-center">{{ (float) $item['quantity'] }}</td>
                                             <td class="text-end">TZS {{ number_format($item['price']) }}</td>
@@ -633,7 +633,7 @@
                                 $itemTotal = $itemPrice * $itemQty;
                             @endphp
                             <div class="receipt-item">
-                                <div class="item-name-full">{{ $item['item']['name'] ?? __('Item') }}</div>
+                                <div class="item-name-full">{{ $item['item']['name'] ?? __('Item') }}@include('livewire.owner.partials.batch-lines', ['dispensed' => $item['dispensed'] ?? []])</div>
                                 <div class="item-details">
                                     <span class="item-qty">{{ (float) $itemQty }}</span>
                                     <span class="item-price">{{ number_format($itemPrice, 0) }}</span>

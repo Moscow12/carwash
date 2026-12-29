@@ -37,6 +37,8 @@ class CarwashSetting extends Model
         'enable_stock_management',
         'allow_negative_stock',
         'low_stock_threshold',
+        'batch_method',
+        'expiry_alert_days',
         // Contact Settings
         'contact_phone',
         'contact_email',
@@ -190,6 +192,7 @@ class CarwashSetting extends Model
         // Integers
         'decimal_places' => 'integer',
         'low_stock_threshold' => 'integer',
+        'expiry_alert_days' => 'integer',
         'sale_number_length' => 'integer',
         'purchase_number_length' => 'integer',
         'reward_min_redeem_points' => 'integer',

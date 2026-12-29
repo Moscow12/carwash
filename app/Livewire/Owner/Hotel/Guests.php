@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Hotel;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Rule;
@@ -221,7 +222,7 @@ class Guests extends Component
             \Illuminate\Support\Facades\Log::error('Guest save error: ' . $e->getMessage(), [
                 'trace' => $e->getTraceAsString()
             ]);
-            session()->flash('error', __('Operation failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Operation failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -352,7 +353,7 @@ class Guests extends Component
                     'room_type_id' => $this->room_type_id,
                 ]
             ]);
-            session()->flash('error', __('Failed to create reservation: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Failed to create reservation: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -405,6 +406,7 @@ class Guests extends Component
 
             $guests = $query->latest()->paginate(15);
         } catch (\Exception $e) {
+            report($e);
             session()->flash('error', __('Unable to load guest data. Please contact support if this issue persists.'));
             $guests = Guest::where('business_id', $this->selectedHotel)->paginate(15);
         }

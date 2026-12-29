@@ -10,6 +10,8 @@
     $link = fn (string $label, string $route, string $icon, ?string $active = null) => compact('label', 'route', 'icon') + ['active' => $active ?? $route];
 
 
+    $hasPharmacy = auth()->check() && auth()->user()->assignedBusinesses()->where('type', 'pharmacy')->exists();
+
     /*
      * The sidebar, top to bottom, grouped by what people do:
      * sell → run the business (industry modules) → products & stock → people → money → settings.
@@ -174,6 +176,7 @@
                     'sections' => [
                         null => [
                             $link(__('Purchase Orders'), 'owner.inventory.purchases', 'ti-shopping-bag', 'owner.inventory.purchases*'),
+                            ...($hasPharmacy ? [$link(__('Batches & Expiry'), 'owner.batches', 'ti-pill')] : []),
                             $link(__('Stocktaking'), 'owner.stocktaking', 'ti-clipboard-list', 'owner.stocktaking*'),
                             $link(__('Stock Transfers'), 'owner.inventory.stocktransfers', 'ti-arrows-exchange'),
                         ],

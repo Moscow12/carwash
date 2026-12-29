@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Bar;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\WithFileUploads;
@@ -193,7 +194,7 @@ class BarMenuItems extends Component
             $this->closeCreateModal();
             $this->resetPage(); // Refresh the list
         } catch (\Exception $e) {
-            session()->flash('error', __('Error creating menu item: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error creating menu item: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -291,7 +292,7 @@ class BarMenuItems extends Component
             session()->flash('message', __('Menu item updated successfully.'));
             $this->closeEditModal();
         } catch (\Exception $e) {
-            session()->flash('error', __('Error updating menu item: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error updating menu item: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -310,7 +311,7 @@ class BarMenuItems extends Component
 
             session()->flash('message', __('Menu item status updated to :new_status.', ['new_status' => $newStatus]));
         } catch (\Exception $e) {
-            session()->flash('error', __('Error updating status: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error updating status: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -372,7 +373,7 @@ class BarMenuItems extends Component
             session()->flash('message', __('Menu item \':item_name\' deleted successfully.', ['item_name' => $itemName]));
             $this->closeDeleteModal();
         } catch (\Exception $e) {
-            session()->flash('error', __('Error deleting menu item: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error deleting menu item: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -423,7 +424,7 @@ class BarMenuItems extends Component
 
             $this->closeLinkStockModal();
         } catch (\Exception $e) {
-            session()->flash('error', __('Error updating stock link: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error updating stock link: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -440,7 +441,7 @@ class BarMenuItems extends Component
             $item->update(['item_id' => null]);
             session()->flash('message', __('Stock link removed successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Error removing stock link: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error removing stock link: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -553,7 +554,7 @@ class BarMenuItems extends Component
             $this->closeCreateStockModal();
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', __('Error creating stock item: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error creating stock item: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -646,7 +647,7 @@ class BarMenuItems extends Component
             $this->resetPage();
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', __('Error updating stock: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error updating stock: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

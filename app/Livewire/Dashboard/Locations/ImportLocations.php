@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Dashboard\Locations;
 
+use App\Support\FriendlyError;
 use App\Models\countries;
 use App\Models\regions;
 use App\Models\districts;
@@ -170,7 +171,7 @@ class ImportLocations extends Component
 
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', __('Import failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Import failed: :error', ['error' => FriendlyError::message($e)]));
             $this->importing = false;
         }
     }

@@ -45,7 +45,7 @@
             @foreach($sale->items as $line)
                 <tr>
                     <td>{{ $loop->iteration }}</td>
-                    <td>{{ $line->item?->name ?? '-' }}</td>
+                    <td>{{ $line->item?->name ?? '-' }}@include('livewire.owner.partials.batch-lines', ['dispensed' => $line->dispensed->toArray()])</td>
                     <td>{{ $line->plate_number ?: '-' }}</td>
                     <td class="num">{{ rtrim(rtrim(number_format($line->quantity, 3), '0'), '.') }}</td>
                     <td class="num">{{ number_format($line->price, 2) }}</td>

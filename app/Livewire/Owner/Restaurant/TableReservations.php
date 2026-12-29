@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Restaurant;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Rule;
@@ -172,7 +173,7 @@ class TableReservations extends Component
 
             $this->closeModal();
         } catch (\Exception $e) {
-            session()->flash('error', __('Operation failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Operation failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -225,7 +226,7 @@ class TableReservations extends Component
             $reservation->update(['status' => 'confirmed']);
             session()->flash('message', __('Reservation confirmed successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Confirm failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Confirm failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -236,7 +237,7 @@ class TableReservations extends Component
             $reservation->update(['status' => 'seated']);
             session()->flash('message', __('Guests seated successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Seat failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Seat failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -247,7 +248,7 @@ class TableReservations extends Component
             $reservation->update(['status' => 'cancelled']);
             session()->flash('message', __('Reservation cancelled.'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Cancel failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Cancel failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -258,7 +259,7 @@ class TableReservations extends Component
             $reservation->update(['status' => 'no_show']);
             session()->flash('message', __('Marked as no-show.'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Update failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Update failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

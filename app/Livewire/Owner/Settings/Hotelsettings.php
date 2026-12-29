@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Settings;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\Auth;
@@ -141,7 +142,7 @@ class Hotelsettings extends Component
 
             session()->flash('message', __('Hotel settings saved successfully!'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Error saving settings: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error saving settings: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

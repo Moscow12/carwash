@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Bar;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
@@ -555,7 +556,7 @@ class BarPOS extends Component
 
             session()->flash('message', __('Tab created successfully: :tab_no', ['tab_no' => $tabNo]));
         } catch (\Exception $e) {
-            session()->flash('error', __('Error creating tab: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error creating tab: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -767,8 +768,7 @@ class BarPOS extends Component
             session()->flash('message', $message);
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', __('Error processing order: :error', ['error' => $e->getMessage()]));
-            \Log::error('Bar POS Order Error: ' . $e->getMessage());
+            session()->flash('error', __('Error processing order: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -884,7 +884,7 @@ class BarPOS extends Component
 
             session()->flash('message', __('Customer added successfully: :customer', ['customer' => $customer->name]));
         } catch (\Exception $e) {
-            session()->flash('error', __('Error adding customer: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error adding customer: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -925,7 +925,7 @@ class BarPOS extends Component
 
             session()->flash('message', __('POS Session opened successfully!'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Error opening session: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error opening session: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

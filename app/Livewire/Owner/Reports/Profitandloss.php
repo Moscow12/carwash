@@ -274,7 +274,7 @@ class Profitandloss extends Component
 
         } catch (\Throwable $e) {
             // Log error and reset values to prevent infinite loading
-            \Log::error('Profit and Loss Report Error: ' . $e->getMessage() . ' at line ' . $e->getLine());
+            report($e);
             $this->resetReportValues();
         }
     }

@@ -42,7 +42,7 @@ class SalesPrintController extends Controller
     public function invoice(string $sale): View
     {
         $sale = sales::whereIn('business_id', Auth::user()->assignedBusinesses()->pluck('id'))
-            ->with(['customer', 'user', 'items.item', 'items.staff', 'payments.paymentMethod', 'business.settings'])
+            ->with(['customer', 'user', 'items.item', 'items.dispensed.batch', 'items.staff', 'payments.paymentMethod', 'business.settings'])
             ->findOrFail($sale);
 
         $paid = (float) $sale->payments->sum('amount');

@@ -78,8 +78,8 @@
                         </select>
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label">{{ __('Outlet') }} <span class="text-danger">*</span></label>
-                        <select wire:model.live="selectedOutlet" class="form-select" required>
+                        <label class="form-label">{{ __('Outlet') }} @if($outlets->isNotEmpty())<span class="text-danger">*</span>@endif</label>
+                        <select wire:model.live="selectedOutlet" class="form-select" @required($outlets->isNotEmpty()) @disabled($outlets->isEmpty())>
                             <option value="">{{ __('Select Outlet') }}</option>
                             @foreach($outlets as $outlet)
                                 <option value="{{ $outlet->id }}">{{ $outlet->name }}</option>
@@ -258,6 +258,19 @@
                                         @error('purchaseItems.'.$index.'.item_id')
                                             <small class="text-danger d-block mt-1">{{ $message }}</small>
                                         @enderror
+                                        @if($item['track_batch'] ?? false)
+                                            <div class="d-flex gap-2 mt-2">
+                                                <div class="flex-fill">
+                                                    <input type="text" wire:model="purchaseItems.{{ $index }}.batch_no" class="form-control form-control-sm @error('purchaseItems.'.$index.'.batch_no') is-invalid @enderror" placeholder="{{ __('Batch number') }}" aria-label="{{ __('Batch number') }}" maxlength="60">
+                                                    @error('purchaseItems.'.$index.'.batch_no') <small class="text-danger">{{ $message }}</small> @enderror
+                                                </div>
+                                                <div class="flex-fill">
+                                                    <input type="date" wire:model="purchaseItems.{{ $index }}.expiry_date" class="form-control form-control-sm @error('purchaseItems.'.$index.'.expiry_date') is-invalid @enderror" title="{{ __('Expiry date') }}" aria-label="{{ __('Expiry date') }}">
+                                                    @error('purchaseItems.'.$index.'.expiry_date') <small class="text-danger">{{ $message }}</small> @enderror
+                                                </div>
+                                            </div>
+                                            <small class="text-muted">{{ __('Batch and expiry date are needed once the goods are received.') }}</small>
+                                        @endif
                                     </td>
                                     <td>
                                         <select wire:model="purchaseItems.{{ $index }}.unit_id" class="form-select form-select-sm">

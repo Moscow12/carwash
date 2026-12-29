@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Restaurant;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\WithFileUploads;
@@ -263,7 +264,7 @@ class RestaurantSettings extends Component
             $this->closeOutletModal();
             $this->loadOutlets();
         } catch (\Exception $e) {
-            session()->flash('error', __('Error saving outlet: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error saving outlet: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -289,6 +290,7 @@ class RestaurantSettings extends Component
                 session()->flash('message', __('Outlet deleted successfully.'));
             }
         } catch (\Exception $e) {
+            report($e);
             session()->flash('error', __('Cannot delete outlet. It may have associated data.'));
         }
     }
@@ -389,7 +391,7 @@ class RestaurantSettings extends Component
             $this->closeTableModal();
             $this->loadTables();
         } catch (\Exception $e) {
-            session()->flash('error', __('Error saving table: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error saving table: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -415,6 +417,7 @@ class RestaurantSettings extends Component
                 session()->flash('message', __('Table deleted successfully.'));
             }
         } catch (\Exception $e) {
+            report($e);
             session()->flash('error', __('Cannot delete table. It may be in use.'));
         }
     }
@@ -528,7 +531,7 @@ class RestaurantSettings extends Component
             $this->closeCategoryModal();
             $this->loadCategories();
         } catch (\Exception $e) {
-            session()->flash('error', __('Error saving category: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error saving category: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -554,6 +557,7 @@ class RestaurantSettings extends Component
                 session()->flash('message', __('Category deleted successfully.'));
             }
         } catch (\Exception $e) {
+            report($e);
             session()->flash('error', __('Cannot delete category. It may have menu items.'));
         }
     }
@@ -719,7 +723,7 @@ class RestaurantSettings extends Component
             $this->closeMenuItemModal();
             $this->loadMenuItems();
         } catch (\Exception $e) {
-            session()->flash('error', __('Error saving menu item: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error saving menu item: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -745,6 +749,7 @@ class RestaurantSettings extends Component
                 session()->flash('message', __('Menu item deleted successfully.'));
             }
         } catch (\Exception $e) {
+            report($e);
             session()->flash('error', __('Cannot delete menu item. It may be in use.'));
         }
     }

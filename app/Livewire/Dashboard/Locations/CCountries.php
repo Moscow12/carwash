@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Dashboard\Locations;
 
+use App\Support\FriendlyError;
 use App\Models\countries;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -155,7 +156,7 @@ class CCountries extends Component
                 session()->flash('error', __('Failed to fetch data from API.'));
             }
         } catch (\Exception $e) {
-            session()->flash('error', __('Error: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

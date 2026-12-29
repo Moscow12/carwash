@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Purchases;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Rule;
@@ -12,6 +13,9 @@ use App\Models\purchase;
 use App\Models\items;
 use App\Models\suplier;
 use App\Models\item_balance;
+use App\Models\ItemBatch;
+use App\Services\Stock\BatchStock;
+use App\Services\Stock\StockException;
 use App\Traits\HasBusinessAccess;
 
 #[Layout('components.layouts.app-owner')]
@@ -46,6 +50,10 @@ class Index extends Component
     public $price = '';
 
     public $discount = '';
+
+    // Only for items tracked by batch
+    public $batch_no = '';
+    public $expiry_date = '';
 
     #[Rule('required|in:paid,unpaid,pending,refunded,canceled')]
     public $payment_status = 'unpaid';
@@ -140,6 +148,8 @@ class Index extends Component
         $this->quantity = $purchase->quantity;
         $this->price = $purchase->price;
         $this->discount = $purchase->discount;
+        $this->batch_no = $purchase->batch_no ?? '';
+        $this->expiry_date = $purchase->expiry_date?->format('Y-m-d') ?? '';
         $this->payment_status = $purchase->payment_status;
         $this->purchase_status = $purchase->purchase_status;
         $this->notes = $purchase->notes;
@@ -156,6 +166,8 @@ class Index extends Component
             'price' => 'required|numeric|min:0',
             'payment_status' => 'required|in:paid,unpaid,pending,refunded,canceled',
             'purchase_status' => 'required|in:received,pending,canceled',
+            'batch_no' => 'nullable|string|max:60',
+            'expiry_date' => 'nullable|date_format:Y-m-d',
         ]);
 
         $this->authorizeBusiness($this->selectedBusiness);
@@ -178,10 +190,24 @@ class Index extends Component
         $editing = $this->editMode ? $this->findPurchase($this->purchaseId) : null;
         abort_if($this->editMode && $editing?->business_id !== $this->selectedBusiness, 403);
 
+        // Batch and expiry are known at delivery; stock received before the item was tracked has none
+        $hadNoBatch = $editing && $editing->purchase_status === 'received' && blank($editing->batch_no) && $editing->item_id === $item->id;
+        if ($item->track_batch && $this->purchase_status === 'received' && ! $hadNoBatch) {
+            $this->validate(['batch_no' => 'required', 'expiry_date' => 'required'], [
+                'batch_no.required' => __('Enter the batch number.'),
+                'expiry_date.required' => __('Enter the expiry date.'),
+            ]);
+        }
+
+        $batchDetails = $item->track_batch
+            ? ['batch_no' => ItemBatch::normalizeNumber($this->batch_no) ?: null, 'expiry_date' => $this->expiry_date ?: null]
+            : ['batch_no' => null, 'expiry_date' => null];
+
         DB::beginTransaction();
         try {
             if ($editing) {
                 $purchase = $editing;
+                $before = clone $purchase;
                 $previousStatus = $purchase->purchase_status;
                 $previousQuantity = $purchase->quantity;
 
@@ -194,10 +220,12 @@ class Index extends Component
                     'payment_status' => $this->payment_status,
                     'purchase_status' => $this->purchase_status,
                     'notes' => $this->notes,
-                ]);
+                ] + $batchDetails);
 
                 // Handle item balance updates
-                if ($previousStatus !== 'received' && $this->purchase_status === 'received') {
+                if ($item->track_batch || $before->item?->track_batch) {
+                    $this->syncBatches($before, $purchase->refresh());
+                } elseif ($previousStatus !== 'received' && $this->purchase_status === 'received') {
                     $this->updateItemBalance($this->item_id, $this->quantity, 'purchase');
                 } elseif ($previousStatus === 'received' && $this->purchase_status !== 'received') {
                     $this->updateItemBalance($this->item_id, -$previousQuantity, 'adjustment');
@@ -219,10 +247,12 @@ class Index extends Component
                     'payment_status' => $this->payment_status,
                     'purchase_status' => $this->purchase_status,
                     'notes' => $this->notes,
-                ]);
+                ] + $batchDetails);
 
                 // Update item balance if received
-                if ($this->purchase_status === 'received') {
+                if ($item->track_batch) {
+                    $this->syncBatches(null, $purchase->refresh());
+                } elseif ($this->purchase_status === 'received') {
                     $this->updateItemBalance($this->item_id, $this->quantity, 'purchase');
                 }
 
@@ -231,9 +261,41 @@ class Index extends Component
 
             DB::commit();
             $this->closeModal();
+        } catch (StockException $e) {
+            DB::rollBack();
+            session()->flash('error', $e->getMessage());
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', __('Error saving purchase: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error saving purchase: :error', ['error' => FriendlyError::message($e)]));
+        }
+    }
+
+    /** Bring the batches in line with a purchase that was added, changed, or (with no $after) removed. */
+    private function syncBatches(?purchase $before, ?purchase $after): void
+    {
+        $before = $before?->purchase_status === 'received' ? $before : null;
+        $after = $after?->purchase_status === 'received' ? $after : null;
+        $stock = app(BatchStock::class);
+
+        if ($before && $after && $before->item_id === $after->item_id && $before->batch_no === $after->batch_no) {
+            if ($after->batch_no && $after->expiry_date?->toDateString() !== $before->expiry_date?->toDateString()) {
+                ItemBatch::where('item_id', $after->item_id)->where('batch_no', $after->batch_no)->update(['expiry_date' => $after->expiry_date]);
+            }
+            $stock->adjust($after->item, $after->batch_no, round((float) $after->quantity - (float) $before->quantity, 3));
+
+            return;
+        }
+
+        if ($before) {
+            $before->item->track_batch
+                ? $stock->adjust($before->item, $before->batch_no, -(float) $before->quantity)
+                : $this->updateItemBalance($before->item_id, -$before->quantity, 'adjustment');
+        }
+
+        if ($after) {
+            $after->item->track_batch
+                ? $stock->receive($after->item, (float) $after->quantity, $after->batch_no, $after->expiry_date, cost: (float) $after->price, supplierId: $after->supplier_id)
+                : $this->updateItemBalance($after->item_id, $after->quantity, 'purchase');
         }
     }
 
@@ -241,7 +303,7 @@ class Index extends Component
     {
         $lastBalance = item_balance::where('item_id', $itemId)
             ->where('business_id', $this->selectedBusiness)
-            ->latest()
+            ->newest()
             ->first();
 
         $previousBalance = $lastBalance ? $lastBalance->current_balance : 0;
@@ -268,7 +330,9 @@ class Index extends Component
         DB::beginTransaction();
         try {
             // Reverse balance if was received
-            if ($purchase->purchase_status === 'received') {
+            if ($purchase->item?->track_batch) {
+                $this->syncBatches($purchase, null);
+            } elseif ($purchase->purchase_status === 'received') {
                 $this->selectedBusiness = $purchase->business_id;
                 $this->updateItemBalance($purchase->item_id, -$purchase->quantity, 'adjustment');
             }
@@ -276,7 +340,11 @@ class Index extends Component
             $purchase->delete();
             DB::commit();
             session()->flash('message', __('Purchase deleted successfully.'));
+        } catch (StockException $e) {
+            DB::rollBack();
+            session()->flash('error', $e->getMessage());
         } catch (\Exception $e) {
+            report($e);
             DB::rollBack();
             session()->flash('error', __('Error deleting purchase.'));
         }
@@ -289,12 +357,25 @@ class Index extends Component
 
         $previousStatus = $purchase->purchase_status;
 
+        // The batch is read off the box at delivery, so ask for it before the stock goes up
+        if ($status === 'received' && $previousStatus !== 'received' && $purchase->item?->track_batch && (blank($purchase->batch_no) || ! $purchase->expiry_date)) {
+            $this->openEditModal($id);
+            $this->purchase_status = 'received';
+            $this->addError('batch_no', __('Enter the batch number and expiry date to receive this purchase.'));
+
+            return;
+        }
+
+        $before = clone $purchase;
+
         DB::beginTransaction();
         try {
             $purchase->update(['purchase_status' => $status]);
 
             // Handle balance updates
-            if ($previousStatus !== 'received' && $status === 'received') {
+            if ($purchase->item?->track_batch) {
+                $this->syncBatches($before, $purchase);
+            } elseif ($previousStatus !== 'received' && $status === 'received') {
                 $this->selectedBusiness = $purchase->business_id;
                 $this->updateItemBalance($purchase->item_id, $purchase->quantity, 'purchase');
             } elseif ($previousStatus === 'received' && $status !== 'received') {
@@ -304,7 +385,11 @@ class Index extends Component
 
             DB::commit();
             session()->flash('message', __('Purchase status updated.'));
+        } catch (StockException $e) {
+            DB::rollBack();
+            session()->flash('error', $e->getMessage());
         } catch (\Exception $e) {
+            report($e);
             DB::rollBack();
             session()->flash('error', __('Error updating status.'));
         }
@@ -327,7 +412,7 @@ class Index extends Component
 
     public function resetForm()
     {
-        $this->reset(['item_id', 'supplier_id', 'quantity', 'price', 'discount', 'notes', 'purchaseId', 'editMode']);
+        $this->reset(['item_id', 'supplier_id', 'quantity', 'price', 'discount', 'batch_no', 'expiry_date', 'notes', 'purchaseId', 'editMode']);
         $this->payment_status = 'unpaid';
         $this->purchase_status = 'pending';
         $this->resetValidation();
@@ -337,7 +422,7 @@ class Index extends Component
     {
         $lastBalance = item_balance::where('item_id', $itemId)
             ->where('business_id', $this->selectedBusiness)
-            ->latest()
+            ->newest()
             ->first();
 
         return $lastBalance ? $lastBalance->current_balance : 0;

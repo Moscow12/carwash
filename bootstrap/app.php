@@ -1,8 +1,10 @@
 <?php
 
+use App\Support\FriendlyError;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 use Livewire\Exceptions\PublicPropertyNotFoundException;
 use Psr\Log\LogLevel;
 
@@ -45,4 +47,16 @@ return Application::configure(basePath: dirname(__DIR__))
             ? ['ip' => request()->ip(), 'user_agent' => request()->userAgent(), 'referer' => request()->headers->get('referer')]
             : []);
         $exceptions->render(fn (PublicPropertyNotFoundException $e) => config('app.debug') ? null : response('', 419));
+
+        // Everything else that nobody caught: the user gets a plain message with a code, the log gets the error with that code.
+        $exceptions->context(fn () => ['error_code' => FriendlyError::code()]);
+        $exceptions->render(function (Throwable $e, Request $request) {
+            if (! FriendlyError::enabled() || ! FriendlyError::isUnexpected($e)) {
+                return null;
+            }
+
+            return $request->expectsJson() && ! $request->hasHeader('X-Livewire')
+                ? response()->json(['message' => FriendlyError::text()], 500)
+                : response()->view('errors.500', [], 500);
+        });
     })->create();

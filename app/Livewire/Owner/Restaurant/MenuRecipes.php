@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Restaurant;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Rule;
@@ -122,7 +123,7 @@ class MenuRecipes extends Component
 
             $this->closeModal();
         } catch (\Exception $e) {
-            session()->flash('error', __('Operation failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Operation failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -147,7 +148,7 @@ class MenuRecipes extends Component
             MenuItemRecipe::findOrFail($id)->delete();
             session()->flash('message', __('Recipe ingredient deleted successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Delete failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Delete failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Sales;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Computed;
@@ -21,6 +22,10 @@ use App\Models\customers;
 use App\Models\staffs;
 use App\Models\payment_method;
 use App\Models\item_balance;
+use App\Models\Business;
+use App\Models\ItemBatch;
+use App\Services\Stock\BatchStock;
+use App\Services\Stock\StockException;
 use App\Services\Sms\SaleSmsNotifier;
 use App\Traits\HasBusinessAccess;
 
@@ -33,6 +38,10 @@ class Posscreen extends Component
     public $selectedBusiness = '';
     #[Locked]
     public $ownerBusinesses = [];
+
+    /** Pharmacies can also search the shelf by batch number. */
+    #[Locked]
+    public $isPharmacy = false;
 
     // Product filters
     public $search = '';
@@ -219,6 +228,7 @@ class Posscreen extends Component
     {
         if (!$this->selectedBusiness) return;
 
+        $this->isPharmacy = (bool) Business::find($this->selectedBusiness)?->isPharmacy();
         $this->loadItems();
         $this->loadCategories();
         $this->loadStaffs();
@@ -235,7 +245,9 @@ class Posscreen extends Component
         $this->availableItems = items::where('business_id', $this->selectedBusiness)
             ->where('status', 'active')
             ->when($this->selectedCategory, fn($q) => $q->where('category_id', $this->selectedCategory))
-            ->when($this->search, fn($q) => $q->where('name', 'like', "%{$this->search}%"))
+            ->when($this->search, fn ($q) => $q->where(fn ($q) => $q->where('name', 'like', "%{$this->search}%")
+                ->when($this->isPharmacy, fn ($q) => $q->orWhereHas('batches', fn ($batch) => $batch->sellable()
+                    ->where('batch_no', 'like', ItemBatch::normalizeNumber($this->search).'%')))))
             ->orderBy('name')
             ->with('unit:id,name,symbol,allow_decimal')
             ->get([
@@ -248,7 +260,8 @@ class Posscreen extends Component
                 'commission',
                 'commission_type',
                 'image',
-                'product_stock'
+                'product_stock',
+                'track_batch',
             ])
             ->toArray();
     }
@@ -446,7 +459,7 @@ class Posscreen extends Component
             return;
         }
 
-        $this->addItemToCart($item);
+        $this->addItemToCart($item, null, $this->searchedBatch($item));
     }
 
     public function addItemWithPlate()
@@ -469,9 +482,24 @@ class Posscreen extends Component
         $this->currentItemForPlate = null;
     }
 
-    private function addItemToCart($item, $plateNumber = null)
+    private function addItemToCart($item, $plateNumber = null, ?string $batchId = null)
     {
         $cartKey = $item['id'] . ($plateNumber ? '-' . $plateNumber : '');
+        $quantity = 1;
+
+        if ($item['track_batch'] ?? false) {
+            $batchId ??= $this->cart[$cartKey]['batch_id'] ?? null;
+
+            // The last half litre can still be sold when the unit allows parts
+            $left = (float) $this->batchChoices($item['id'], $batchId)->sum('quantity');
+            if (! isset($this->cart[$cartKey]) && $left > 0 && ($item['unit']['allow_decimal'] ?? false)) {
+                $quantity = min(1, $left);
+            }
+
+            if (! $this->batchesCover($item['id'], $item['name'], ($this->cart[$cartKey]['quantity'] ?? 0) + $quantity, $batchId)) {
+                return;
+            }
+        }
 
         // Check if item already in cart
         if (isset($this->cart[$cartKey])) {
@@ -482,7 +510,7 @@ class Posscreen extends Component
                 'name' => $item['name'],
                 'price' => (float) $item['selling_price'],
                 'list_price' => (float) $item['selling_price'],
-                'quantity' => 1,
+                'quantity' => $quantity,
                 'sold_in_parts' => (bool) ($item['unit']['allow_decimal'] ?? false),
                 'unit' => ($item['unit']['symbol'] ?? '') ?: ($item['unit']['name'] ?? ''),
                 'type' => $item['type'],
@@ -490,7 +518,99 @@ class Posscreen extends Component
                 'commission' => $item['commission'] ?? 0,
                 'commission_type' => $item['commission_type'] ?? 'fixed',
                 'require_plate_number' => $item['require_plate_number'],
+                'track_batch' => (bool) ($item['track_batch'] ?? false),
             ];
+        }
+
+        if ($item['track_batch'] ?? false) {
+            $this->cart[$cartKey]['batch_id'] = $batchId;
+        }
+
+        $this->calculateTotals();
+    }
+
+    /**
+     * Unexpired batches of the batch-tracked items on screen and in the cart, in the order they will be dispensed.
+     *
+     * @return \Illuminate\Support\Collection<string, \Illuminate\Support\Collection<int, ItemBatch>>
+     */
+    #[Computed]
+    public function sellableBatches(): \Illuminate\Support\Collection
+    {
+        $tracked = collect($this->availableItems)->concat($this->cart)->where('track_batch', true)->pluck('id')->unique();
+
+        return $tracked->isEmpty() ? collect() : ItemBatch::sellable()
+            ->where('business_id', $this->selectedBusiness)
+            ->whereIn('item_id', $tracked)
+            ->dispensingOrder(BatchStock::methodFor($this->selectedBusiness))
+            ->get()
+            ->groupBy('item_id');
+    }
+
+    /**
+     * The batches a cart line will be dispensed from, as they stand now.
+     *
+     * @return array<int, array{batch: ItemBatch, quantity: float}>
+     */
+    public function batchPlan(array $line): array
+    {
+        return BatchStock::allocate($this->batchChoices($line['id'], $line['batch_id'] ?? null), (float) $line['quantity']);
+    }
+
+    private function batchChoices(string $itemId, ?string $batchId): \Illuminate\Support\Collection
+    {
+        return $this->sellableBatches->get($itemId, collect())->when($batchId, fn ($batches) => $batches->where('id', $batchId));
+    }
+
+    /** Says why and returns false when there is not enough unexpired stock (in the chosen batch). */
+    private function batchesCover(string $itemId, string $name, float $quantity, ?string $batchId): bool
+    {
+        $available = round((float) $this->batchChoices($itemId, $batchId)->sum('quantity'), 3);
+
+        if ($quantity <= $available) {
+            return true;
+        }
+
+        session()->flash('error', $available > 0
+            ? __('Only :quantity of :item can be dispensed from unexpired stock.', ['quantity' => $available, 'item' => $name])
+            : __(':item has no unexpired stock to dispense.', ['item' => $name]));
+
+        return false;
+    }
+
+    /** The batch whose number was typed in the search box, so tapping the item dispenses that batch. */
+    private function searchedBatch(array $item): ?string
+    {
+        $number = ItemBatch::normalizeNumber($this->search);
+
+        return $this->isPharmacy && $number !== '' && ($item['track_batch'] ?? false)
+            ? $this->sellableBatches->get($item['id'], collect())->firstWhere('batch_no', $number)?->id
+            : null;
+    }
+
+    /** Dispense a line from one batch; an empty choice goes back to the automatic order. */
+    public function selectBatch(string $cartKey, ?string $batchId): void
+    {
+        $line = $this->cart[$cartKey] ?? null;
+
+        if (! $line || ! ($line['track_batch'] ?? false)) {
+            return;
+        }
+
+        $batchId = $batchId ?: null;
+        $left = (float) $this->batchChoices($line['id'], $batchId)->sum('quantity');
+
+        if ($left <= 0) {
+            session()->flash('error', __('This batch can no longer be dispensed.'));
+
+            return;
+        }
+
+        $this->cart[$cartKey]['batch_id'] = $batchId;
+
+        if ($line['quantity'] > $left) {
+            $this->cart[$cartKey]['quantity'] = $left;
+            session()->flash('error', __('Quantity lowered to :quantity, all that is left of this batch.', ['quantity' => $left]));
         }
 
         $this->calculateTotals();
@@ -528,6 +648,10 @@ class Posscreen extends Component
             return $line['quantity'];
         }
 
+        if (($line['track_batch'] ?? false) && ! $this->batchesCover($line['id'], $line['name'], $quantity, $line['batch_id'] ?? null)) {
+            return $line['quantity'];
+        }
+
         $this->cart[$cartKey]['quantity'] = $quantity;
         $this->calculateTotals();
 
@@ -537,8 +661,7 @@ class Posscreen extends Component
     public function incrementQuantity($cartKey)
     {
         if (isset($this->cart[$cartKey])) {
-            $this->cart[$cartKey]['quantity'] = round($this->cart[$cartKey]['quantity'] + 1, 3);
-            $this->calculateTotals();
+            $this->updateQuantity($cartKey, $this->cart[$cartKey]['quantity'] + 1);
         }
     }
 
@@ -772,6 +895,7 @@ class Posscreen extends Component
             $this->closeCustomerModal();
             session()->flash('message', __('Customer added successfully.'));
         } catch (\Exception $e) {
+            report($e);
             session()->flash('error', __('Error adding customer.'));
         }
     }
@@ -970,6 +1094,9 @@ class Posscreen extends Component
 
         DB::beginTransaction();
         try {
+            $batchStock = app(BatchStock::class);
+            $batchStock->lock(array_column($this->cart, 'id'));
+
             // Calculate payment status
             $totalPaying = $this->totalPaying;
             $balanceDue = $this->balanceDue;
@@ -1011,7 +1138,7 @@ class Posscreen extends Component
 
             // Create sale items
             foreach ($this->cart as $cartKey => $cartItem) {
-                sales_item::create([
+                $saleItem = sales_item::create([
                     'sale_id' => $sale->id,
                     'item_id' => $cartItem['id'],
                     'staff_id' => $this->selectedStaff ?: null,
@@ -1026,7 +1153,11 @@ class Posscreen extends Component
                 // Update stock for products
                 $item = items::find($cartItem['id']);
                 if ($item && $item->type === 'product' && $item->product_stock === 'yes') {
-                    $this->updateItemBalance($cartItem['id'], -$cartItem['quantity'], 'sale');
+                    if ($item->track_batch) {
+                        $batchStock->dispense($saleItem, $item, (float) $cartItem['quantity'], $cartItem['batch_id'] ?? null);
+                    } else {
+                        $this->updateItemBalance($cartItem['id'], -$cartItem['quantity'], 'sale');
+                    }
                 }
             }
 
@@ -1050,6 +1181,7 @@ class Posscreen extends Component
             }
 
             DB::commit();
+            unset($this->sellableBatches);
 
             app(SaleSmsNotifier::class)->saleCompleted($sale);
 
@@ -1061,21 +1193,25 @@ class Posscreen extends Component
 
             $statusMsg = $paymentStatus === 'partial' ? ' (Partial Payment)' : '';
             session()->flash('message', __('Sale completed successfully!:status_msg Invoice: :invoice_number', ['status_msg' => $statusMsg, 'invoice_number' => $sale->invoice_number]));
+        } catch (StockException $e) {
+            DB::rollBack();
+            unset($this->sellableBatches); // someone else sold it first: show what is really left
+            session()->flash('error', $e->getMessage());
         } catch (\Illuminate\Database\QueryException $e) {
             DB::rollBack();
             $errorMessage = $this->getCustomErrorMessage($e);
             session()->flash('error', $errorMessage);
-            \Log::error('Sale Query Error: ' . $e->getMessage());
+            report($e);
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', __('An error occurred while processing the sale: :error', ['error' => $e->getMessage()]));
-            \Log::error('Sale Processing Error: ' . $e->getMessage());
+            session()->flash('error', __('An error occurred while processing the sale: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
     private function getCustomErrorMessage(\Illuminate\Database\QueryException $e): string
     {
-        $message = $e->getMessage();
+        // Only the database's own words: the full message also holds the query, which names every column
+        $message = $e->getPrevious()?->getMessage() ?? '';
 
         // Check for common database errors and return user-friendly messages
         if (str_contains($message, 'customer_id')) {
@@ -1107,8 +1243,7 @@ class Posscreen extends Component
     {
         $lastBalance = item_balance::where('item_id', $itemId)
             ->where('business_id', $this->selectedBusiness)
-            ->latest()
-            ->latest('id') // rows saved in the same second
+            ->newest()
             ->first();
 
         $previousBalance = $lastBalance ? $lastBalance->current_balance : 0;
@@ -1149,7 +1284,7 @@ class Posscreen extends Component
     // Receipt methods
     public function showReceipt($saleId)
     {
-        $sale = sales::with(['customer', 'user', 'items.item.unit', 'payments.paymentMethod', 'business.settings'])
+        $sale = sales::with(['customer', 'user', 'items.item.unit', 'items.dispensed.batch', 'payments.paymentMethod', 'business.settings'])
             ->where('business_id', $this->selectedBusiness)
             ->find($saleId);
 
@@ -1215,7 +1350,8 @@ class Posscreen extends Component
                 'commission',
                 'commission_type',
                 'image',
-                'product_stock'
+                'product_stock',
+                'track_batch',
             ]);
 
         if ($item) {

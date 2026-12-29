@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Rental;
 
+use App\Support\FriendlyError;
 use App\Models\Business;
 use App\Models\countries;
 use App\Models\customers;
@@ -501,7 +502,7 @@ class RentalAgreements extends Component
                 app(RentalSmsNotifier::class)->statusChanged($saved->fresh(), $statusBefore);
             }
         } catch (\Throwable $e) {
-            session()->flash('error', __('Error saving agreement: ') . $e->getMessage());
+            session()->flash('error', __('Error saving agreement: ') . FriendlyError::message($e));
         }
     }
 
@@ -567,7 +568,8 @@ class RentalAgreements extends Component
                 $this->refreshUnitStatus($unitId);
             });
             session()->flash('message', __('Agreement deleted.'));
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            report($e);
             session()->flash('error', __('Error deleting agreement.'));
         }
     }

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Staffs;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\Auth;
@@ -108,7 +109,7 @@ class EditRole extends Component
             return redirect()->route('owner.people.roles');
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', __('Error updating role: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error updating role: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

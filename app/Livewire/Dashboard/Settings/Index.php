@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Dashboard\Settings;
 
+use App\Support\FriendlyError;
 use App\Models\PaymentGatewaySetting;
 use App\Models\SiteSetting;
 use App\Services\Pesapal\PesapalClient;
@@ -137,7 +138,7 @@ class Index extends Component
             $this->hydrateGatewaySettings();
             session()->flash('success', __('IPN URL registered successfully with Pesapal.'));
         } catch (PesapalException $e) {
-            session()->flash('error', __('Failed to register IPN URL: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Failed to register IPN URL: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -162,7 +163,7 @@ class Index extends Component
                 'last_test_connection_message' => $e->getMessage(),
             ]);
 
-            session()->flash('error', __('Pesapal connection test failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Pesapal connection test failed: :error', ['error' => FriendlyError::message($e)]));
         }
 
         $this->hydrateGatewaySettings();
@@ -213,7 +214,7 @@ class Index extends Component
 
             session()->flash('success', __('All caches cleared successfully!'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Failed to clear cache: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Failed to clear cache: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -253,7 +254,7 @@ class Index extends Component
                 session()->flash('error', __('Failed to create database backup.'));
             }
         } catch (\Exception $e) {
-            session()->flash('error', __('Backup failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Backup failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Inventory;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\WithPagination;
@@ -15,6 +16,8 @@ use App\Models\PurchaseOrderItem;
 use App\Models\items;
 use App\Models\suplier;
 use App\Models\item_balance;
+use App\Models\ItemBatch;
+use App\Services\Stock\BatchStock;
 
 #[Layout('components.layouts.app-owner')]
 class PurchaseManagement extends Component
@@ -28,6 +31,10 @@ class PurchaseManagement extends Component
 
     // Modals
     public $showViewModal = false;
+
+    // Batch number and expiry date of each delivered medicine, asked when an order is received
+    public $receivingOrderId = null;
+    public $receiveBatches = []; // order line id => ['name', 'quantity', 'batch_no', 'expiry_date']
 
     // Viewing Purchase Order
     public $viewingPurchaseOrder = null;
@@ -82,13 +89,66 @@ class PurchaseManagement extends Component
         $this->viewingPurchaseOrder = null;
     }
 
+    public function closeReceiveModal()
+    {
+        $this->reset(['receivingOrderId', 'receiveBatches']);
+        $this->resetValidation();
+    }
+
+    /** Save the batches read off the delivery, then receive the order. */
+    public function receiveWithBatches()
+    {
+        $order = PurchaseOrder::with('items')->whereIn('business_id', Business::where('owner_id', Auth::id())->pluck('id'))->find($this->receivingOrderId);
+
+        if (! $order) {
+            $this->closeReceiveModal();
+
+            return;
+        }
+
+        $this->validate([
+            'receiveBatches.*.batch_no' => 'required|string|max:60',
+            'receiveBatches.*.expiry_date' => 'required|date_format:Y-m-d|after_or_equal:today',
+        ], [
+            'receiveBatches.*.batch_no.required' => __('Enter the batch number.'),
+            'receiveBatches.*.expiry_date.required' => __('Enter the expiry date.'),
+            'receiveBatches.*.expiry_date.after_or_equal' => __('This batch has already expired.'),
+        ]);
+
+        foreach ($order->items->whereIn('id', array_keys($this->receiveBatches)) as $line) {
+            $line->update([
+                'batch_no' => ItemBatch::normalizeNumber($this->receiveBatches[$line->id]['batch_no']),
+                'expiry_date' => $this->receiveBatches[$line->id]['expiry_date'],
+            ]);
+        }
+
+        $this->closeReceiveModal();
+        $this->updatePurchaseOrderStatus($order->id, 'received');
+    }
+
     public function updatePurchaseOrderStatus($purchaseOrderId, $status)
     {
-        $purchaseOrder = PurchaseOrder::find($purchaseOrderId);
+        $purchaseOrder = PurchaseOrder::with('items.item')->find($purchaseOrderId);
 
         if (!$purchaseOrder) {
             session()->flash('error', __('Purchase order not found.'));
             return;
+        }
+
+        if ($status === 'received' && $purchaseOrder->status !== 'received') {
+            $tracked = $purchaseOrder->items->filter(fn ($line) => $line->item?->track_batch);
+
+            if ($tracked->contains(fn ($line) => blank($line->batch_no) || ! $line->expiry_date)) {
+                $this->receivingOrderId = $purchaseOrder->id;
+                $this->receiveBatches = $tracked->mapWithKeys(fn ($line) => [$line->id => [
+                    'name' => $line->item->name,
+                    'quantity' => (float) $line->quantity_ordered,
+                    'batch_no' => $line->batch_no ?? '',
+                    'expiry_date' => $line->expiry_date?->format('Y-m-d') ?? '',
+                ]])->all();
+
+                return;
+            }
         }
 
         DB::beginTransaction();
@@ -107,10 +167,18 @@ class PurchaseManagement extends Component
             // Update stock if status changed to received
             if ($status === 'received' && $oldStatus !== 'received') {
                 foreach ($purchaseOrder->items as $item) {
+                    if ($item->item?->track_batch) {
+                        app(BatchStock::class)->receive($item->item, (float) $item->quantity_ordered, $item->batch_no, $item->expiry_date,
+                            ['outlet_id' => $purchaseOrder->outlet_id, 'invoice_number' => $purchaseOrder->po_number], (float) $item->unit_cost, $purchaseOrder->supplier_id);
+                        $item->update(['quantity_received' => $item->quantity_ordered]);
+
+                        continue;
+                    }
+
                     // Get current stock balance
                     $lastBalance = item_balance::where('item_id', $item->item_id)
                         ->where('business_id', $purchaseOrder->business_id)
-                        ->latest()
+                        ->newest()
                         ->first();
 
                     $previousBalance = $lastBalance ? (float) $lastBalance->current_balance : 0;
@@ -142,11 +210,15 @@ class PurchaseManagement extends Component
             // Reverse stock if status changed from received to something else
             if ($oldStatus === 'received' && $status !== 'received') {
                 foreach ($purchaseOrder->items as $item) {
-                    if ($item->quantity_received > 0) {
+                    if ($item->quantity_received > 0 && $item->item?->track_batch) {
+                        app(BatchStock::class)->adjust($item->item, $item->batch_no, -(float) $item->quantity_received,
+                            ['outlet_id' => $purchaseOrder->outlet_id, 'movement_reason' => 'void', 'invoice_number' => $purchaseOrder->po_number]);
+                        $item->update(['quantity_received' => 0]);
+                    } elseif ($item->quantity_received > 0) {
                         // Get current stock balance
                         $lastBalance = item_balance::where('item_id', $item->item_id)
                             ->where('business_id', $purchaseOrder->business_id)
-                            ->latest()
+                            ->newest()
                             ->first();
 
                         $previousBalance = $lastBalance ? (float) $lastBalance->current_balance : 0;
@@ -181,7 +253,7 @@ class PurchaseManagement extends Component
             session()->flash('message', __('Purchase order status updated successfully.'));
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', __('Error updating status: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error updating status: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -213,8 +285,7 @@ class PurchaseManagement extends Component
             session()->flash('message', __('Purchase order deleted successfully.'));
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', __('Error deleting purchase order: :error', ['error' => $e->getMessage()]));
-            Log::error('Purchase order deletion error: ' . $e->getMessage());
+            session()->flash('error', __('Error deleting purchase order: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -229,9 +300,9 @@ class PurchaseManagement extends Component
         }
 
         // Initialize purchase orders query
-        if ($this->selectedOutlet) {
+        if ($this->selectedOutlet || ($this->selectedBusiness && $outlets->isEmpty())) {
             $query = PurchaseOrder::where('business_id', $this->selectedBusiness)
-                ->where('outlet_id', $this->selectedOutlet)
+                ->when($this->selectedOutlet && $outlets->isNotEmpty(), fn ($query) => $query->where('outlet_id', $this->selectedOutlet))
                 ->with(['supplier', 'items', 'requestedBy']);
 
             if ($this->search) {

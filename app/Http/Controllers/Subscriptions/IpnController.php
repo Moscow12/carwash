@@ -36,6 +36,7 @@ class IpnController extends Controller
                 'status' => 200,
             ]);
         } catch (\Throwable $e) {
+            report($e);
             return response()->json([
                 'orderNotificationType' => 'IPNCHANGE',
                 'orderTrackingId' => $orderTrackingId,

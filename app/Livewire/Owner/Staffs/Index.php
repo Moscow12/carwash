@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Staffs;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\WithPagination;
@@ -293,11 +294,11 @@ class Index extends Component
             if ($e->errorInfo[1] == 1062 && str_contains($e->getMessage(), 'users_email_unique')) {
                 session()->flash('error', __('This email is already registered to another user account. Please use a different email.'));
             } else {
-                session()->flash('error', __('Database error: :error', ['error' => $e->getMessage()]));
+                session()->flash('error', __('Database error: :error', ['error' => FriendlyError::message($e)]));
             }
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', __('Error saving staff: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error saving staff: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -348,6 +349,7 @@ class Index extends Component
                 session()->flash('message', __('Staff deleted successfully.'));
             }
         } catch (\Exception $e) {
+            report($e);
             session()->flash('error', __('Cannot delete staff. They may have associated records.'));
         }
     }

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Hotel;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Rule;
@@ -217,7 +218,7 @@ class Addhotel extends Component
             $hotel->delete();
             session()->flash('message', __('Hotel deleted successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Error deleting hotel: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error deleting hotel: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

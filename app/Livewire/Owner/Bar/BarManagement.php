@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Bar;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Rule;
@@ -187,7 +188,7 @@ class BarManagement extends Component
 
             $this->closeModal();
         } catch (\Exception $e) {
-            session()->flash('error', __('Operation failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Operation failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -242,7 +243,7 @@ class BarManagement extends Component
 
             session()->flash('message', __('Tab closed successfully. Total: TZS :total', ['total' => number_format($total, 2)]));
         } catch (\Exception $e) {
-            session()->flash('error', __('Close failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Close failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -258,7 +259,7 @@ class BarManagement extends Component
 
             session()->flash('message', __('Tab voided successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Void failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Void failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -297,7 +298,7 @@ class BarManagement extends Component
 
             $this->closeModal();
         } catch (\Exception $e) {
-            session()->flash('error', __('Operation failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Operation failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -324,7 +325,7 @@ class BarManagement extends Component
             BarHappyHourPrice::findOrFail($id)->delete();
             session()->flash('message', __('Happy hour price deleted successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Delete failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Delete failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

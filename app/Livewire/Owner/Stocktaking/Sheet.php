@@ -271,7 +271,7 @@ class Sheet extends Component
 
         return item_balance::whereIn('item_id', $itemIds)
             ->where('business_id', $this->business_id)
-            ->orderBy('created_at', 'desc')
+            ->newest()
             ->get(['item_id', 'current_balance', 'created_at'])
             ->unique('item_id')
             ->mapWithKeys(fn ($balance) => [$balance->item_id => (float) $balance->current_balance])
@@ -283,6 +283,7 @@ class Sheet extends Component
         return items::query()
             ->active()
             ->products()
+            ->where('track_batch', false) // counted batch by batch on the Batches page
             ->where('business_id', $this->business_id);
     }
 
@@ -312,6 +313,7 @@ class Sheet extends Component
         $totalProducts = $this->business_id ? $this->productsQuery()->count() : 0;
 
         return view('livewire.owner.stocktaking.sheet', [
+            'hasBatchItems' => $this->business_id && items::query()->active()->where('business_id', $this->business_id)->where('track_batch', true)->exists(),
             'products' => $products,
             'balances' => $balances,
             'stock' => $stock,

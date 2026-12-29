@@ -85,11 +85,13 @@ class StocktakingTest extends TestCase
         Schema::create('items', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('name');
+            $table->unsignedInteger('sku')->nullable();
             $table->string('barcode')->nullable();
             $table->string('description')->nullable();
             $table->string('cost_price')->default('0');
             $table->string('type')->default('Service');
             $table->string('product_stock')->default('no');
+            $table->boolean('track_batch')->default(false);
             $table->string('selling_price')->default('0');
             $table->string('market_price')->nullable();
             $table->string('image')->nullable();
@@ -186,6 +188,15 @@ class StocktakingTest extends TestCase
             'stransaction_type' => 'restock',
             'invoice_number' => 'INV-TEST',
         ]);
+    }
+
+    public function test_items_with_batches_are_not_counted_on_the_sheet(): void
+    {
+        $this->product('Soap');
+        $this->product('Paracetamol', ['track_batch' => true]);
+
+        Livewire::actingAs($this->owner)->test(Sheet::class)
+            ->assertSee('Soap')->assertDontSee('Paracetamol')->assertSee('Open Batches & Expiry');
     }
 
     public function test_sheet_lists_only_active_products_and_sorts_by_name(): void

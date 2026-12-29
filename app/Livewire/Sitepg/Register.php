@@ -35,6 +35,7 @@ class Register extends Component
             'hotel' => __('Hotel'),
             'rental' => __('Rental'),
             'pos' => __('POS / Shop'),
+            'pharmacy' => __('Pharmacy'),
             'carwash' => __('Carwash'),
             'other' => __('Other'),
         ];

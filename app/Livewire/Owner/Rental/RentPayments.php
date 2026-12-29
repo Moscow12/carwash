@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Rental;
 
+use App\Support\FriendlyError;
 use App\Models\Business;
 use App\Models\CarwashSetting;
 use App\Models\Payment;
@@ -275,7 +276,7 @@ class RentPayments extends Component
                 session()->flash('error', __('The payment is saved, but no SMS was sent.').' '.__($problem));
             }
         } catch (\Throwable $e) {
-            session()->flash('error', __('Error saving receipt: ') . $e->getMessage());
+            session()->flash('error', __('Error saving receipt: ') . FriendlyError::message($e));
         }
     }
 
@@ -331,7 +332,8 @@ class RentPayments extends Component
                 $rp->delete();
             });
             session()->flash('message', __('Receipt voided.'));
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            report($e);
             session()->flash('error', __('Error voiding receipt.'));
         }
     }

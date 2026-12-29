@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Customers;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
@@ -232,7 +233,7 @@ class Index extends Component
             $this->closeModal();
             $this->loadStats();
         } catch (\Exception $e) {
-            session()->flash('error', __('Error saving customer: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error saving customer: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -263,6 +264,7 @@ class Index extends Component
                 session()->flash('message', __('Customer deleted successfully.'));
             }
         } catch (\Exception $e) {
+            report($e);
             session()->flash('error', __('Cannot delete customer. They may have associated records.'));
         }
     }

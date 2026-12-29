@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Hotel;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Rule;
@@ -174,7 +175,7 @@ class LostAndFound extends Component
 
             $this->closeModal();
         } catch (\Exception $e) {
-            session()->flash('error', __('Failed to log item: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Failed to log item: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -185,7 +186,7 @@ class LostAndFound extends Component
             $item->update(['status' => $newStatus]);
             session()->flash('message', __('Item status updated to :new_status', ['new_status' => __(ucfirst($newStatus))]));
         } catch (\Exception $e) {
-            session()->flash('error', __('Update failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Update failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -214,7 +215,7 @@ class LostAndFound extends Component
             LostAndFoundModel::findOrFail($id)->delete();
             session()->flash('message', __('Lost & Found item deleted successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Failed to delete item: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Failed to delete item: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

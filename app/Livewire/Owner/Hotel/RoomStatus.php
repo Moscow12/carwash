@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Hotel;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\Auth;
@@ -37,7 +38,7 @@ class RoomStatus extends Component
             $room->update(['status' => $newStatus]);
             session()->flash('message', __('Room :number status updated to :new_status', ['number' => $room->number, 'new_status' => __(ucfirst($newStatus))]));
         } catch (\Exception $e) {
-            session()->flash('error', __('Status update failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Status update failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

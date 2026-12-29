@@ -48,6 +48,12 @@ class Business extends Model
         return $query->where(fn (Builder $q) => $q->active()->when($businessId, fn (Builder $q) => $q->orWhere($q->qualifyColumn('id'), $businessId)));
     }
 
+    /** Pharmacies are asked, for every product, whether batch number and expiry date are required. */
+    public function isPharmacy(): bool
+    {
+        return $this->type === 'pharmacy';
+    }
+
     // Relationships
     public function owner(): BelongsTo
     {

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Suppliers;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Rule;
@@ -187,7 +188,7 @@ class Index extends Component
 
             $this->closeModal();
         } catch (\Exception $e) {
-            session()->flash('error', __('Error saving supplier: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error saving supplier: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -213,6 +214,7 @@ class Index extends Component
             $supplier->delete();
             session()->flash('message', __('Supplier deleted successfully.'));
         } catch (\Exception $e) {
+            report($e);
             session()->flash('error', __('Error deleting supplier.'));
         }
     }

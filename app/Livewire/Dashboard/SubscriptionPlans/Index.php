@@ -28,7 +28,7 @@ class Index extends Component
     /** Same business-type set Module::keyForBusinessType() understands. */
     public array $businessTypes = [
         'car_wash', 'carwash', 'hotel', 'restaurant', 'bar', 'cafe',
-        'shop', 'pos', 'salon', 'spa', 'gym', 'rental', 'other',
+        'shop', 'pos', 'pharmacy', 'salon', 'spa', 'gym', 'rental', 'other',
     ];
 
     public array $billingIntervals = SubscriptionPlan::BILLING_INTERVAL_LABELS;

@@ -23,6 +23,7 @@ class CallbackController extends Controller
                 $transaction = $processor->confirm($orderTrackingId);
                 $transaction->update(['callback_received_at' => now()]);
             } catch (\Throwable $e) {
+                report($e);
                 $error = __('We could not confirm your payment status. Please contact support if you were charged.');
             }
         } else {

@@ -15,6 +15,8 @@ class item_balance extends Model
 
     protected $fillable = [
         'item_id',
+        'batch_id',
+        'sales_item_id',
         'user_id',
         'business_id',
         'outlet_id',
@@ -62,7 +64,23 @@ class item_balance extends Model
         return $this->belongsTo(PosOrder::class, 'order_id');
     }
 
+    public function batch(): BelongsTo
+    {
+        return $this->belongsTo(ItemBatch::class, 'batch_id');
+    }
+
+    public function salesItem(): BelongsTo
+    {
+        return $this->belongsTo(sales_item::class, 'sales_item_id');
+    }
+
     // Scopes
+    /** Newest row first. One sale can write several rows in the same second, so the time alone is not enough. */
+    public function scopeNewest($query)
+    {
+        return $query->latest()->latest('id');
+    }
+
     public function scopeStockIn($query)
     {
         return $query->where('stock_type', 'in');

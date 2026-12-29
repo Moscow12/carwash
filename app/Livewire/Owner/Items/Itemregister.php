@@ -57,6 +57,10 @@ class Itemregister extends Component
     #[Rule('required|in:yes,no')]
     public $product_stock = 'yes';
 
+    /** Pharmacies must answer this for every product: '' until answered, then yes or no. */
+    #[Rule('nullable|in:yes,no')]
+    public $track_batch = '';
+
     #[Rule('required|in:yes,no')]
     public $require_plate_number = 'no';
 
@@ -141,6 +145,14 @@ class Itemregister extends Component
         return in_array($business?->type, ['car_wash', 'carwash'], true);
     }
 
+    /** Whether to ask if batch number and expiry date are required: products of a pharmacy, or items already tracked. */
+    public function asksForBatch(): bool
+    {
+        $business = collect($this->ownerBusinesses)->firstWhere('id', $this->business_id);
+
+        return $this->type === 'product' && ($business?->type === 'pharmacy' || ($this->editMode && $this->track_batch === 'yes'));
+    }
+
     public function createCategory(): void
     {
         $this->validate([
@@ -221,6 +233,7 @@ class Itemregister extends Component
         $this->market_price = $item->market_price ?? '';
         $this->type = $item->type;
         $this->product_stock = $item->product_stock;
+        $this->track_batch = $item->track_batch ? 'yes' : 'no';
         $this->require_plate_number = $item->require_plate_number;
         $this->commission = $item->commission ?? '';
         $this->commission_type = $item->commission_type ?? '';
@@ -309,6 +322,13 @@ class Itemregister extends Component
     {
         $this->validate();
 
+        if ($this->asksForBatch() && ! in_array($this->track_batch, ['yes', 'no'], true)) {
+            $this->addError('track_batch', __('Choose whether this item needs a batch number and expiry date.'));
+            return;
+        }
+
+        $trackBatch = $this->asksForBatch() && $this->track_batch === 'yes';
+
         if (! category::whereKey($this->category_id)->where('business_id', $this->business_id)->exists()) {
             $this->addError('category_id', __('Choose a category from this business.'));
             return;
@@ -344,7 +364,8 @@ class Itemregister extends Component
             'selling_price' => $this->selling_price,
             'market_price' => $this->market_price ?: null,
             'type' => $this->type,
-            'product_stock' => $this->product_stock,
+            'product_stock' => $trackBatch ? 'yes' : $this->product_stock,
+            'track_batch' => $trackBatch,
             'require_plate_number' => $this->require_plate_number,
             'commission' => $this->commission ?: null,
             'commission_type' => $this->commission ? ($this->commission_type ?: 'fixed') : null,
@@ -365,6 +386,12 @@ class Itemregister extends Component
 
         if ($this->editMode) {
             $item = items::whereKey($this->itemId)->whereIn('business_id', $businessIds)->firstOrFail();
+
+            if ((! $trackBatch || $item->business_id !== $this->business_id) && $item->hasBatchStock()) {
+                $this->addError('track_batch', __('This item still has stock in batches. Sell or write off those batches first.'));
+                return;
+            }
+
             $item->update($data);
             session()->flash('message', __('Item updated successfully.'));
         } else {
@@ -374,7 +401,7 @@ class Itemregister extends Component
 
         if ($addAnother && ! $this->editMode) {
             // Keep business, category, unit and type so similar items are quick to enter
-            $keep = ['business_id' => $this->business_id, 'category_id' => $this->category_id, 'unit_id' => $this->unit_id, 'type' => $this->type];
+            $keep = ['business_id' => $this->business_id, 'category_id' => $this->category_id, 'unit_id' => $this->unit_id, 'type' => $this->type, 'track_batch' => $this->track_batch];
             $this->closeModal();
             foreach ($keep as $property => $value) {
                 $this->{$property} = $value;
@@ -423,7 +450,7 @@ class Itemregister extends Component
     {
         $this->reset([
             'itemId', 'name', 'barcode', 'description', 'cost_price', 'selling_price',
-            'market_price', 'type', 'product_stock', 'require_plate_number',
+            'market_price', 'type', 'product_stock', 'track_batch', 'require_plate_number',
             'commission', 'commission_type', 'status', 'is_published', 'category_id', 'unit_id',
             'image', 'existingImage', 'showScannerModal', 'showNewCategory', 'newCategoryName'
         ]);

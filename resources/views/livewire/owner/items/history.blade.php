@@ -152,6 +152,7 @@
                                 <th>{{ __('Type') }}</th>
                                 <th class="text-end">{{ __('Quantity change') }}</th>
                                 <th class="text-end">{{ __('New Quantity') }}</th>
+                                <th>{{ __('Batch') }}</th>
                                 <th>{{ __('Date') }}</th>
                                 <th>{{ __('Reference No') }}</th>
                                 <th>{{ __('Customer/Supplier') }}</th>
@@ -162,6 +163,8 @@
                                 @php
                                     $info = $this->getTransactionInfo($transaction);
                                     $qtyChange = $transaction->quantity_changed ?? ($transaction->current_balance - $transaction->previous_balance);
+                                    // Sales are stored without a sign, so the direction comes from the stock type
+                                    $qtyChange = $transaction->stock_type === 'out' ? -abs($qtyChange) : abs($qtyChange);
                                     $isPositive = $qtyChange >= 0;
                                 @endphp
                                 <tr>
@@ -176,6 +179,14 @@
                                         </span>
                                     </td>
                                     <td class="text-end fw-medium">{{ number_format($transaction->current_balance, 2) }}</td>
+                                    <td>
+                                        @if($transaction->batch)
+                                            <span class="fw-medium">{{ $transaction->batch->batch_no }}</span>
+                                            <small class="d-block text-muted">{{ __('Exp') }} {{ $transaction->batch->expiry_date->format('d/m/Y') }}</small>
+                                        @else
+                                            <span class="text-muted">-</span>
+                                        @endif
+                                    </td>
                                     <td>{{ $transaction->created_at->format('m/d/Y H:i') }}</td>
                                     <td>
                                         <span class="text-muted">{{ $info['reference'] }}</span>
@@ -184,7 +195,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="text-center py-5">
+                                    <td colspan="7" class="text-center py-5">
                                         <div class="text-muted">
                                             <i class="ti ti-history-off fs-1 d-block mb-2"></i>
                                             {{ __('No transaction history found') }}

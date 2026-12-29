@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Restaurant;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\Auth;
@@ -406,7 +407,7 @@ class RestaurantPOS extends Component
 
             $this->currentOrder = PosOrder::create($orderData);
         } catch (\Exception $e) {
-            session()->flash('error', __('Error creating order: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error creating order: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -543,7 +544,7 @@ class RestaurantPOS extends Component
             session()->flash('message', __('Order sent to kitchen successfully!'));
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', __('Error sending order to kitchen: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error sending order to kitchen: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -593,7 +594,7 @@ class RestaurantPOS extends Component
                 session()->flash('message', __('Item voided successfully.'));
             }
         } catch (\Exception $e) {
-            session()->flash('error', __('Error voiding item: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error voiding item: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -791,7 +792,7 @@ class RestaurantPOS extends Component
             session()->flash('message', __('Payment processed successfully!'));
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', __('Error processing payment: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error processing payment: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

@@ -208,6 +208,9 @@
                                 </div>
                                 <div>
                                     <div class="fw-medium">{{ $purchase->item->name ?? '-' }}</div>
+                                    @if($purchase->batch_no)
+                                        <small class="text-muted d-block">{{ __('Batch') }} {{ $purchase->batch_no }} · {{ __('Exp') }} {{ $purchase->expiry_date?->format('d/m/Y') }}</small>
+                                    @endif
                                     @if($purchase->notes)
                                         <small class="text-muted">{{ Str::limit($purchase->notes, 25) }}</small>
                                     @endif
@@ -326,7 +329,7 @@
                                 <x-forms.select2
                                     name="item_id"
                                     :options="collect($availableItems)->map(fn($item) => ['id' => $item['id'], 'name' => $item['name'] . ' ('.__('Stock').': ' . $this->getItemBalance($item['id']) . ')'])"
-                                    wire:model="item_id"
+                                    wire:model.live="item_id"
                                     :placeholder="__('Select Product')"
                                     wrapper="false"
                                 />
@@ -351,6 +354,21 @@
                                 />
                                 @error('supplier_id') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                             </div>
+
+                            {{-- Batch, for medicines --}}
+                            @if(collect($availableItems)->firstWhere('id', $item_id)?->track_batch)
+                                <div class="col-md-6" wire:key="purchase-batch">
+                                    <label class="form-label" for="purchaseBatch">{{ __('Batch number') }}</label>
+                                    <input type="text" id="purchaseBatch" wire:model="batch_no" maxlength="60" class="form-control @error('batch_no') is-invalid @enderror">
+                                    @error('batch_no') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                    <small class="text-muted">{{ __('Batch and expiry date are needed once the goods are received.') }}</small>
+                                </div>
+                                <div class="col-md-6" wire:key="purchase-expiry">
+                                    <label class="form-label" for="purchaseExpiry">{{ __('Expiry date') }}</label>
+                                    <input type="date" id="purchaseExpiry" wire:model="expiry_date" class="form-control @error('expiry_date') is-invalid @enderror">
+                                    @error('expiry_date') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                </div>
+                            @endif
 
                             {{-- Quantity --}}
                             <div class="col-md-4">

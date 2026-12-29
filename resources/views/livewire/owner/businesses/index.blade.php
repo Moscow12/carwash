@@ -349,6 +349,7 @@
                                     <option value="hotel">{{ __('Hotel') }}</option>
                                     <option value="rental">{{ __('Rental') }}</option>
                                     <option value="pos">POS</option>
+                                    <option value="pharmacy">{{ __('Pharmacy') }}</option>
                                     <option value="other">{{ __('Other') }}</option>
                                 </select>
                             </div>

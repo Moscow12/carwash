@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Subscription;
 
+use App\Support\FriendlyError;
 use App\Models\Business;
 use App\Models\BusinessSubscription;
 use App\Models\PaymentGatewaySetting;
@@ -83,7 +84,7 @@ class Index extends Component
             return $this->redirect($response['redirect_url'], navigate: false);
         } catch (PesapalException $e) {
             $transaction->update(['status' => 'failed']);
-            session()->flash('error', __('Could not start payment: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Could not start payment: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

@@ -2,11 +2,14 @@
 
 namespace App\Livewire\Owner\Settings;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Auth;
+use App\Models\Business;
 use App\Models\CarwashSetting;
+use App\Services\Stock\BatchStock;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use App\Models\payment_method;
@@ -59,6 +62,9 @@ class Setup extends Component
     public $enable_stock_management = true;
     public $allow_negative_stock = false;
     public $low_stock_threshold = 10;
+    public $batch_method = 'fifo';
+    public $expiry_alert_days = 90;
+    public $is_pharmacy = false;
 
     // Contact Settings
     public $contact_phone = '';
@@ -317,6 +323,9 @@ class Setup extends Component
         $this->enable_stock_management = $settings->enable_stock_management ?? true;
         $this->allow_negative_stock = $settings->allow_negative_stock ?? false;
         $this->low_stock_threshold = $settings->low_stock_threshold ?? 10;
+        $this->batch_method = $settings->batch_method ?? 'fifo';
+        $this->expiry_alert_days = $settings->expiry_alert_days ?? 90;
+        $this->is_pharmacy = (bool) Business::find($this->selectedBusiness)?->isPharmacy();
 
         // Contact Settings
         $this->contact_phone = $settings->contact_phone ?? '';
@@ -437,6 +446,8 @@ class Setup extends Component
         $this->authorizeBusiness($this->selectedBusiness);
 
         $this->validate([
+            'batch_method' => ['required', Rule::in(array_keys(BatchStock::METHODS))],
+            'expiry_alert_days' => ['required', 'integer', 'min:1', 'max:730'],
             'currency' => ['required', Rule::in(array_keys(CarwashSetting::CURRENCIES))],
             'currency_symbol' => ['required', Rule::in($this->currencySymbolOptions())],
             'currency_position' => ['required', Rule::in(array_keys(CarwashSetting::SYMBOL_POSITIONS))],
@@ -502,6 +513,8 @@ class Setup extends Component
                 'enable_stock_management' => $this->enable_stock_management,
                 'allow_negative_stock' => $this->allow_negative_stock,
                 'low_stock_threshold' => $this->low_stock_threshold,
+                'batch_method' => $this->batch_method,
+                'expiry_alert_days' => $this->expiry_alert_days,
                 // Contact Settings
                 'contact_phone' => $this->contact_phone,
                 'contact_email' => $this->contact_email,
@@ -600,7 +613,7 @@ class Setup extends Component
 
             session()->flash('message', __('Settings saved successfully!'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Error saving settings: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error saving settings: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -753,7 +766,7 @@ class Setup extends Component
             $this->closePaymentMethodModal();
             $this->loadPaymentMethods();
         } catch (\Exception $e) {
-            session()->flash('error', __('Error saving payment method: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error saving payment method: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -781,6 +794,7 @@ class Setup extends Component
                 session()->flash('message', __('Payment method deleted successfully.'));
             }
         } catch (\Exception $e) {
+            report($e);
             session()->flash('error', __('Cannot delete payment method. It may be in use.'));
         }
     }

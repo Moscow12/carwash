@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Sales;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\WithPagination;
@@ -12,6 +13,7 @@ use App\Models\sales;
 use App\Models\sales_payments;
 use App\Models\payment_method;
 use App\Services\Sms\SaleSmsNotifier;
+use App\Services\Stock\BatchStock;
 
 #[Layout('components.layouts.app-owner')]
 class Index extends Component
@@ -176,7 +178,7 @@ class Index extends Component
 
     public function viewSale($id)
     {
-        $sale = $this->ownedSales()->with(['customer', 'user', 'items.item', 'payments.paymentMethod'])->find($id);
+        $sale = $this->ownedSales()->with(['customer', 'user', 'items.item', 'items.dispensed.batch', 'payments.paymentMethod'])->find($id);
         if ($sale) {
             $this->selectedSale = $sale->toArray();
             $this->selectedSaleItems = $sale->items->toArray();
@@ -337,7 +339,7 @@ class Index extends Component
             session()->flash('message', __('Payment added successfully!'));
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', __('Error processing payment: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error processing payment: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -353,9 +355,19 @@ class Index extends Component
 
     public function cancelSale($id)
     {
-        $sale = $this->ownedSales()->find($id);
-        if ($sale && $sale->sale_status !== 'canceled') {
+        $canceled = DB::transaction(function () use ($id) {
+            $sale = $this->ownedSales()->lockForUpdate()->find($id);
+            if (! $sale || $sale->sale_status === 'canceled') {
+                return false;
+            }
+
             $sale->update(['sale_status' => 'canceled']);
+            app(BatchStock::class)->returnSale($sale);
+
+            return true;
+        });
+
+        if ($canceled) {
             session()->flash('message', __('Sale canceled successfully.'));
             $this->loadStats();
         }
@@ -363,7 +375,7 @@ class Index extends Component
 
     public function showReceipt($saleId)
     {
-        $sale = $this->ownedSales()->with(['customer', 'user', 'items.item', 'payments.paymentMethod', 'business.settings'])
+        $sale = $this->ownedSales()->with(['customer', 'user', 'items.item', 'items.dispensed.batch', 'payments.paymentMethod', 'business.settings'])
             ->find($saleId);
         if (!$sale) return;
 

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Items;
 
+use App\Support\FriendlyError;
 use App\Models\Business;
 use App\Models\category;
 use App\Models\items;
@@ -73,6 +74,7 @@ class Uploaditems extends Component
             'description' => ['required' => false, 'description' => 'Item description', 'example' => 'Complete exterior and interior cleaning', 'default' => 'empty'],
             'market_price' => ['required' => false, 'description' => 'Market price (number)', 'example' => '20000', 'default' => 'empty'],
             'product_stock' => ['required' => false, 'description' => 'Track stock (yes/no)', 'example' => 'no', 'default' => 'no'],
+            'track_batch' => ['required' => false, 'description' => 'Pharmacy: batch number and expiry date required (yes/no)', 'example' => 'no', 'default' => 'no'],
             'commission' => ['required' => false, 'description' => 'Commission amount', 'example' => '1000', 'default' => 'empty'],
             'commission_type' => ['required' => false, 'description' => 'fixed or percentage', 'example' => 'fixed', 'default' => 'empty'],
         ];
@@ -304,6 +306,13 @@ class Uploaditems extends Component
             $errors[] = "Row {$rowNumber}: product_stock must be 'yes' or 'no'";
         }
 
+        $trackBatch = Str::lower($data['track_batch']);
+        if (! in_array($trackBatch, ['', 'yes', 'no'], true)) {
+            $errors[] = "Row {$rowNumber}: track_batch must be 'yes' or 'no'";
+        } elseif ($trackBatch === 'yes' && (Str::lower($data['type']) !== 'product' || collect($this->ownerBusinesses)->firstWhere('id', $this->business_id)?->type !== 'pharmacy')) {
+            $errors[] = "Row {$rowNumber}: track_batch is only for products of a pharmacy";
+        }
+
         if ($data['category_name'] === '') {
             $errors[] = "Row {$rowNumber}: Category name is required";
         }
@@ -404,6 +413,7 @@ class Uploaditems extends Component
                 $categories[$categoryKey] ??= $this->resolveCategory($data['category_name']);
                 $units[$unitKey] ??= $this->resolveUnit($data['unit_name']);
 
+                $trackBatch = Str::lower($data['track_batch'] ?? '') === 'yes';
                 $hasCommission = $data['commission'] !== '';
 
                 items::create([
@@ -413,7 +423,8 @@ class Uploaditems extends Component
                     'selling_price' => $data['selling_price'],
                     'market_price' => $data['market_price'] !== '' ? $data['market_price'] : null,
                     'type' => Str::lower($data['type']) === 'service' ? 'Service' : 'product',
-                    'product_stock' => $data['product_stock'] !== '' ? Str::lower($data['product_stock']) : 'no',
+                    'product_stock' => $trackBatch ? 'yes' : ($data['product_stock'] !== '' ? Str::lower($data['product_stock']) : 'no'),
+                    'track_batch' => $trackBatch,
                     'require_plate_number' => 'no',
                     'commission' => $hasCommission ? $data['commission'] : null,
                     'commission_type' => $hasCommission && $data['commission_type'] !== '' ? Str::lower($data['commission_type']) : null,
@@ -428,7 +439,7 @@ class Uploaditems extends Component
 
             } catch (\Exception $e) {
                 $this->errorCount++;
-                $this->parsedItems[$index]['_import_error'] = $e->getMessage();
+                $this->parsedItems[$index]['_import_error'] = FriendlyError::message($e);
             }
         }
 

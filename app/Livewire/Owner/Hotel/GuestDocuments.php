@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Hotel;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Rule;
@@ -113,7 +114,7 @@ class GuestDocuments extends Component
             session()->flash('message', __('Document uploaded successfully.'));
             $this->closeModal();
         } catch (\Exception $e) {
-            session()->flash('error', __('Upload failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Upload failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

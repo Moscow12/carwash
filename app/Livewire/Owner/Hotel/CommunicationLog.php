@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Hotel;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Rule;
@@ -105,7 +106,7 @@ class CommunicationLog extends Component
             $this->closeModal();
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', __('Failed to log communication: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Failed to log communication: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

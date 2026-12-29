@@ -12,6 +12,8 @@ class purchase extends Model
 
     protected $fillable = [
         'item_id',
+        'batch_no',
+        'expiry_date',
         'user_id',
         'supplier_id',
         'business_id',
@@ -31,6 +33,7 @@ class purchase extends Model
         'discount' => 'decimal:2',
         'paid_amount' => 'decimal:2',
         'balance' => 'decimal:2',
+        'expiry_date' => 'date:Y-m-d',
     ];
 
     /**

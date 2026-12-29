@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Expenses;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\WithPagination;
@@ -158,7 +159,7 @@ class Category extends Component
             $this->closeModal();
             $this->loadStats();
         } catch (\Exception $e) {
-            session()->flash('error', __('Error saving category: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error saving category: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -182,6 +183,7 @@ class Category extends Component
                 session()->flash('message', __('Category deleted successfully.'));
             }
         } catch (\Exception $e) {
+            report($e);
             session()->flash('error', __('Cannot delete category. It may have associated records.'));
         }
     }

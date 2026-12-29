@@ -81,6 +81,7 @@
               markup(percent) { $wire.selling_price = String(Math.round(this.cost * (100 + percent)) / 100); },
               get required() { return [
                   @if($ownerBusinesses->count() > 1) { id: 'itemBusiness', label: @js(__('Business')), done: this.filled($wire.business_id) }, @endif
+                  @if($this->asksForBatch()) { id: 'itemBatch', label: @js(__('Batch')), done: this.filled($wire.track_batch) }, @endif
                   { id: 'itemName', label: @js(__('Name')), done: this.filled($wire.name) },
                   { id: 'itemCategory', label: @js(__('Category')), done: this.filled($wire.category_id) },
                   { id: 'itemUnit', label: @js(__('Unit')), done: this.filled($wire.unit_id) },
@@ -116,6 +117,27 @@
                             @endforeach
                             @error('type') <div class="text-danger small">{{ $message }}</div> @enderror
                         </div>
+
+                        @if($this->asksForBatch())
+                            <fieldset class="mb-4" id="itemBatch" tabindex="-1" wire:key="batch-question">
+                                <legend class="form-label fs-6">{{ __('Does this item need a batch number and expiry date?') }} <span class="text-danger">*</span></legend>
+                                <div class="row g-3">
+                                    @foreach([
+                                        'yes' => ['label' => __('Yes, it has a batch and expiry date'), 'hint' => __('Medicines and anything that expires. Both are asked with every delivery, and expired stock cannot be sold.')],
+                                        'no' => ['label' => __('No, sell it like a normal product'), 'hint' => __('Cosmetics, combs, bags and other goods without a batch.')],
+                                    ] as $value => $option)
+                                        <div class="col-sm-6" wire:key="batch-option-{{ $value }}">
+                                            <label class="type-option d-flex align-items-start gap-3 p-3 h-100 m-0 {{ $track_batch === $value ? 'selected' : '' }}">
+                                                <input type="radio" class="visually-hidden" wire:model.live="track_batch" value="{{ $value }}">
+                                                <span><span class="fw-semibold d-block">{{ $option['label'] }}</span><small class="text-muted">{{ $option['hint'] }}</small></span>
+                                                @if($track_batch === $value)<i class="ti ti-circle-check-filled text-primary ms-auto fs-5"></i>@endif
+                                            </label>
+                                        </div>
+                                    @endforeach
+                                </div>
+                                @error('track_batch') <div class="text-danger small mt-2">{{ $message }}</div> @enderror
+                            </fieldset>
+                        @endif
 
                         <div class="row g-3">
                             @if($ownerBusinesses->count() > 1)
@@ -313,7 +335,7 @@
                             </div>
 
                             <div class="d-flex flex-column gap-2">
-                                @if($type === 'product')
+                                @if($type === 'product' && ! ($this->asksForBatch() && $track_batch === 'yes'))
                                     <label class="option-row form-switch" wire:key="option-stock">
                                         <span><span class="fw-semibold d-block">{{ __('Track stock') }}</span><small class="text-muted">{{ __('Deduct stock on each sale and warn when it runs low.') }}</small></span>
                                         <input class="form-check-input" type="checkbox" role="switch"

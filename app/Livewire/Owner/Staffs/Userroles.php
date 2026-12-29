@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Staffs;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\WithPagination;
@@ -277,7 +278,7 @@ class Userroles extends Component
             $this->loadStats();
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', __('Error saving user role: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error saving user role: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -303,7 +304,7 @@ class Userroles extends Component
                 session()->flash('message', __('User role removed successfully.'));
             }
         } catch (\Exception $e) {
-            session()->flash('error', __('Error deleting user role: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error deleting user role: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

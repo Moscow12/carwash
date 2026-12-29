@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Rental;
 
+use App\Support\FriendlyError;
 use App\Models\Business;
 use App\Models\countries;
 use App\Models\districts;
@@ -322,7 +323,7 @@ class RentalProperties extends Component
             }
             $this->closeModal();
         } catch (\Throwable $e) {
-            session()->flash('error', __('Error saving property: ') . $e->getMessage());
+            session()->flash('error', __('Error saving property: ') . FriendlyError::message($e));
         }
     }
 
@@ -341,7 +342,8 @@ class RentalProperties extends Component
         try {
             $property->delete();
             session()->flash('message', __('Property deleted.'));
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            report($e);
             session()->flash('error', __('Error deleting property.'));
         }
     }

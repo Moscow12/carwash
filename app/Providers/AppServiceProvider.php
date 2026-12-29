@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Support\FriendlyError;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -28,6 +29,8 @@ class AppServiceProvider extends ServiceProvider
 
         // The supplier list is open with either supplier permission
         Gate::define('view_suppliers', fn (User $user) => $user->hasPermission('view_all_supplier') || $user->hasPermission('view_own_supplier'));
+
+        \Livewire\on('exception', FriendlyError::handleLivewire(...));
 
         LogViewer::auth(function ($request) {
             return $request->user() && $request->user()->role === 'admin';

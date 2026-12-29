@@ -85,6 +85,13 @@
         <div class="alert alert-danger py-2">{{ $message }}</div>
     @enderror
 
+    @if($hasBatchItems && ! $isReadOnly)
+        <div class="alert alert-info py-2">
+            <i class="ti ti-info-circle me-1"></i>{{ __('Items with batch numbers are counted batch by batch.') }}
+            <a href="{{ route('owner.batches', ['business' => $business_id]) }}">{{ __('Open Batches & Expiry') }}</a>
+        </div>
+    @endif
+
     {{-- Count Sheet --}}
     <div class="card border-0 shadow-sm mb-4">
         <div class="table-responsive" style="max-height: 65vh; overflow-y: auto;">

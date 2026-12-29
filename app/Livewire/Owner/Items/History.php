@@ -138,7 +138,7 @@ class History extends Component
         // Get current stock from latest balance
         $lastBalance = item_balance::where('item_id', $this->itemId)
             ->where('business_id', $this->selectedBusiness)
-            ->latest()
+            ->newest()
             ->first();
 
         $this->currentStock = $lastBalance ? $lastBalance->current_balance : 0;
@@ -169,6 +169,11 @@ class History extends Component
             'customer_supplier' => '-',
             'reference' => $balance->invoice_number,
         ];
+
+        // Batch-tracked rows know their sale; other rows are matched by day below
+        if ($sale = $balance->salesItem?->sale) {
+            return ['customer_supplier' => $sale->customer?->name ?? 'Walk-In Customer', 'reference' => $sale->invoice_number];
+        }
 
         // Try to find related sale or purchase based on invoice number
         if (in_array($balance->stransaction_type, ['sale', 'refund', 'return'])) {
@@ -216,8 +221,8 @@ class History extends Component
             $query = item_balance::where('item_id', $this->itemId)
                 ->where('business_id', $this->selectedBusiness)
                 ->when($this->typeFilter, fn($q) => $q->where('stransaction_type', $this->typeFilter))
-                ->with(['user'])
-                ->orderBy('created_at', 'desc');
+                ->with(['user', 'batch', 'salesItem.sale.customer'])
+                ->newest();
 
             $transactions = $this->paginateForPrint($query);
         }

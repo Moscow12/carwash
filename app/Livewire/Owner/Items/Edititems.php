@@ -45,6 +45,9 @@ class Edititems extends Component
     public $product_stock = 'no';
 
     #[Rule('required|in:yes,no')]
+    public $track_batch = 'no';
+
+    #[Rule('required|in:yes,no')]
     public $require_plate_number = 'no';
 
     #[Rule('nullable|numeric|min:0')]
@@ -113,6 +116,7 @@ class Edititems extends Component
         $this->market_price = $this->item->market_price ?? '';
         $this->type = $this->item->type;
         $this->product_stock = $this->item->product_stock ?? 'no';
+        $this->track_batch = $this->item->track_batch ? 'yes' : 'no';
         $this->require_plate_number = $this->item->require_plate_number ?? 'no';
         $this->commission = $this->item->commission ?? '';
         $this->commission_type = $this->item->commission_type ?? '';
@@ -130,6 +134,13 @@ class Edititems extends Component
     {
         $this->loadCategories();
         $this->category_id = '';
+    }
+
+    public function asksForBatch(): bool
+    {
+        $business = collect($this->ownerBusinesses)->firstWhere('id', $this->business_id);
+
+        return $business?->type === 'pharmacy' || (bool) $this->item?->track_batch;
     }
 
     public function loadCategories()
@@ -194,6 +205,13 @@ class Edititems extends Component
             return;
         }
 
+        $trackBatch = $this->asksForBatch() && $this->type === 'product' && $this->track_batch === 'yes';
+
+        if ((! $trackBatch || $this->item->business_id !== $this->business_id) && $this->item->hasBatchStock()) {
+            $this->addError('track_batch', __('This item still has stock in batches. Sell or write off those batches first.'));
+            return;
+        }
+
         $data = [
             'name' => $this->name,
             'barcode' => $this->barcode ?: null,
@@ -202,7 +220,8 @@ class Edititems extends Component
             'selling_price' => $this->selling_price,
             'market_price' => $this->market_price ?: null,
             'type' => $this->type,
-            'product_stock' => $this->product_stock,
+            'product_stock' => $trackBatch ? 'yes' : $this->product_stock,
+            'track_batch' => $trackBatch,
             'require_plate_number' => $this->require_plate_number,
             'commission' => $this->commission ?: null,
             'commission_type' => $this->commission ? $this->commission_type : null,

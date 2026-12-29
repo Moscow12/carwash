@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Hotel;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Rule;
@@ -137,7 +138,7 @@ class FoodBeverage extends Component
 
             $this->closeModal();
         } catch (\Exception $e) {
-            session()->flash('error', __('Operation failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Operation failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -162,7 +163,7 @@ class FoodBeverage extends Component
             PosOutlet::findOrFail($id)->delete();
             session()->flash('message', __('Outlet deleted successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Delete failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Delete failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -194,7 +195,7 @@ class FoodBeverage extends Component
 
             $this->closeModal();
         } catch (\Exception $e) {
-            session()->flash('error', __('Operation failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Operation failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -218,7 +219,7 @@ class FoodBeverage extends Component
             PosTable::findOrFail($id)->delete();
             session()->flash('message', __('Table deleted successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Delete failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Delete failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -228,7 +229,7 @@ class FoodBeverage extends Component
             PosTable::findOrFail($id)->update(['status' => $status]);
             session()->flash('message', __('Table status updated.'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Update failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Update failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

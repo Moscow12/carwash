@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Restaurant;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Rule;
@@ -126,7 +127,7 @@ class WaiterManagement extends Component
             session()->flash('message', __('Waiter assigned successfully.'));
             $this->closeModal();
         } catch (\Exception $e) {
-            session()->flash('error', __('Assignment failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Assignment failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -141,7 +142,7 @@ class WaiterManagement extends Component
 
             session()->flash('message', __('Assignment released successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Release failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Release failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -153,7 +154,7 @@ class WaiterManagement extends Component
 
             session()->flash('message', __('Waiter reassigned successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Reassignment failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Reassignment failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

@@ -42,7 +42,7 @@ class Module extends Model
             'restaurant' => 'restaurant',
             'bar' => 'bar',
             'carwash', 'car_wash' => 'carwash',
-            // pos, shop, salon, spa, gym, cafe, other, null → POS
+            // pos, pharmacy, shop, salon, spa, gym, cafe, other, null → POS
             default => 'pos',
         };
     }

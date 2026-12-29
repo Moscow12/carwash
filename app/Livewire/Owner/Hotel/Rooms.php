@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Hotel;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Rule;
@@ -233,6 +234,8 @@ class Rooms extends Component
         } catch (\Illuminate\Database\QueryException $e) {
             $this->isProcessing = false;
 
+            report($e);
+
             // User-friendly database error messages
             if (str_contains($e->getMessage(), 'Duplicate entry')) {
                 session()->flash('error', __('This room number already exists. Please use a different number.'));
@@ -244,7 +247,7 @@ class Rooms extends Component
 
         } catch (\Exception $e) {
             $this->isProcessing = false;
-            session()->flash('error', __('An unexpected error occurred: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('An unexpected error occurred: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

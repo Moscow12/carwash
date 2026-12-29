@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Hotel;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Rule;
@@ -114,7 +115,7 @@ class WakeupCalls extends Component
 
             $this->closeModal();
         } catch (\Exception $e) {
-            session()->flash('error', __('Operation failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Operation failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -160,7 +161,7 @@ class WakeupCalls extends Component
 
             session()->flash('message', __('Wakeup call marked as delivered.'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Delivery failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Delivery failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -170,7 +171,7 @@ class WakeupCalls extends Component
             WakeupCall::findOrFail($id)->update(['status' => 'missed']);
             session()->flash('message', __('Wakeup call marked as missed.'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Update failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Update failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -180,7 +181,7 @@ class WakeupCalls extends Component
             WakeupCall::findOrFail($id)->update(['status' => 'cancelled']);
             session()->flash('message', __('Wakeup call cancelled.'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Cancel failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Cancel failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

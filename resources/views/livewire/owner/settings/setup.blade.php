@@ -248,6 +248,23 @@
                                 <label class="form-label">{{ __('Low Stock Alert Threshold') }}</label>
                                 <input type="number" wire:model="low_stock_threshold" class="form-control" min="0">
                             </div>
+                            @if($is_pharmacy)
+                                <div class="col-md-6">
+                                    <label class="form-label" for="batchMethod">{{ __('Batches are dispensed in this order') }}</label>
+                                    <select id="batchMethod" wire:model="batch_method" class="form-select @error('batch_method') is-invalid @enderror">
+                                        @foreach(\App\Services\Stock\BatchStock::METHODS as $value => $label)
+                                            <option value="{{ $value }}">{{ __($label) }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('batch_method') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                    <small class="text-muted">{{ __('Expired batches are never sold. The cashier can still choose another batch.') }}</small>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="expiryAlertDays">{{ __('Warn this many days before expiry') }}</label>
+                                    <input type="number" id="expiryAlertDays" wire:model="expiry_alert_days" class="form-control @error('expiry_alert_days') is-invalid @enderror" min="1" max="730">
+                                    @error('expiry_alert_days') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                </div>
+                            @endif
                         </div>
                     @endif
 

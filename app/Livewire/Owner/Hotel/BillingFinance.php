@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Hotel;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Rule;
@@ -153,7 +154,7 @@ class BillingFinance extends Component
             $this->closeModal();
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', __('Failed to add charge: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Failed to add charge: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -194,7 +195,7 @@ class BillingFinance extends Component
             $this->closeModal();
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', __('Failed to record payment: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Failed to record payment: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -243,7 +244,7 @@ class BillingFinance extends Component
 
             $this->closeModal();
         } catch (\Exception $e) {
-            session()->flash('error', __('Operation failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Operation failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -253,7 +254,7 @@ class BillingFinance extends Component
             HotelTaxConfig::findOrFail($id)->delete();
             session()->flash('message', __('Tax configuration deleted successfully.'));
         } catch (\Exception $e) {
-            session()->flash('error', __('Delete failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Delete failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Rental;
 
+use App\Support\FriendlyError;
 use App\Models\Business;
 use App\Models\Payment;
 use App\Models\payment_method;
@@ -219,7 +220,7 @@ class UtilityBills extends Component
             }
             $this->closeModal();
         } catch (\Throwable $e) {
-            session()->flash('error', __('Error saving bill: ') . $e->getMessage());
+            session()->flash('error', __('Error saving bill: ') . FriendlyError::message($e));
         }
     }
 
@@ -270,7 +271,7 @@ class UtilityBills extends Component
             session()->flash('message', __('Bill settled.'));
             $this->closeSettleModal();
         } catch (\Throwable $e) {
-            session()->flash('error', __('Error settling bill: ') . $e->getMessage());
+            session()->flash('error', __('Error settling bill: ') . FriendlyError::message($e));
         }
     }
 
@@ -336,7 +337,7 @@ class UtilityBills extends Component
             session()->flash('message', $msg);
             $this->closeBulkModal();
         } catch (\Throwable $e) {
-            session()->flash('error', __('Error during bulk issue: ') . $e->getMessage());
+            session()->flash('error', __('Error during bulk issue: ') . FriendlyError::message($e));
         }
     }
 
@@ -354,7 +355,8 @@ class UtilityBills extends Component
         try {
             $bill->delete();
             session()->flash('message', __('Bill deleted.'));
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            report($e);
             session()->flash('error', __('Error deleting bill.'));
         }
     }

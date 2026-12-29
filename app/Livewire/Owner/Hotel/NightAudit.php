@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Hotel;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\WithPagination;
@@ -144,7 +145,7 @@ class NightAudit extends Component
             session()->flash('message', __('Night audit completed successfully.'));
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', __('Night audit failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Night audit failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

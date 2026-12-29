@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class sales_item extends Model
@@ -57,6 +58,12 @@ class sales_item extends Model
     public function staff(): BelongsTo
     {
         return $this->belongsTo(staffs::class, 'staff_id');
+    }
+
+    /** Batches this line was dispensed from: one stock ledger row per batch. */
+    public function dispensed(): HasMany
+    {
+        return $this->hasMany(item_balance::class, 'sales_item_id')->where('stransaction_type', 'sale')->whereNotNull('batch_id');
     }
 
     public function voidedBy(): BelongsTo

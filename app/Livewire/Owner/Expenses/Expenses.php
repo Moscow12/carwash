@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Expenses;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\WithPagination;
@@ -322,7 +323,7 @@ class Expenses extends Component
             $this->closeModal();
             $this->loadStats();
         } catch (\Exception $e) {
-            session()->flash('error', __('Error saving expense: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error saving expense: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 
@@ -336,7 +337,7 @@ class Expenses extends Component
                 session()->flash('message', __('Expense deleted successfully.'));
             }
         } catch (\Exception $e) {
-            session()->flash('error', __('Error deleting expense: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Error deleting expense: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

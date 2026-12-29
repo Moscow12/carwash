@@ -221,6 +221,17 @@
                             @error('product_stock') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             <small class="text-muted">{{ __('Enable stock tracking for this item') }}</small>
                         </div>
+                        @if($this->asksForBatch())
+                            <div class="mb-3">
+                                <label class="form-label" for="editTrackBatch">{{ __('Does this item need a batch number and expiry date?') }}</label>
+                                <select id="editTrackBatch" wire:model="track_batch" class="form-select @error('track_batch') is-invalid @enderror">
+                                    <option value="no">{{ __('No') }}</option>
+                                    <option value="yes">{{ __('Yes') }}</option>
+                                </select>
+                                @error('track_batch') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                <small class="text-muted">{{ __('If yes, stock is tracked and expired stock cannot be sold.') }}</small>
+                            </div>
+                        @endif
                         <div>
                             <label class="form-label">{{ __('Require Plate Number') }} <span class="text-danger">*</span></label>
                             <select wire:model="require_plate_number" class="form-select @error('require_plate_number') is-invalid @enderror">

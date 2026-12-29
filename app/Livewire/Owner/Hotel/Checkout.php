@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Hotel;
 
+use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\WithPagination;
@@ -222,7 +223,7 @@ class Checkout extends Component
             $this->closeModal();
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', __('Check-out failed: :error', ['error' => $e->getMessage()]));
+            session()->flash('error', __('Check-out failed: :error', ['error' => FriendlyError::message($e)]));
         }
     }
 

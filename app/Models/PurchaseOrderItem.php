@@ -13,6 +13,8 @@ class PurchaseOrderItem extends Model
     protected $fillable = [
         'purchase_order_id',
         'item_id',
+        'batch_no',
+        'expiry_date',
         'unit_id',
         'quantity_ordered',
         'quantity_received',
@@ -29,6 +31,7 @@ class PurchaseOrderItem extends Model
         'unit_cost' => 'decimal:2',
         'tax_amount' => 'decimal:2',
         'subtotal' => 'decimal:2',
+        'expiry_date' => 'date:Y-m-d',
     ];
 
     public function purchaseOrder(): BelongsTo

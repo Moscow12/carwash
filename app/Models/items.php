@@ -22,6 +22,7 @@ class items extends Model
         'cost_price',
         'type',
         'product_stock',
+        'track_batch',
         'selling_price',
         'market_price',
         'image',
@@ -43,6 +44,7 @@ class items extends Model
         'market_price' => 'decimal:2',
         'commission' => 'decimal:2',
         'is_published' => 'boolean',
+        'track_batch' => 'boolean',
     ];
 
     /**
@@ -111,6 +113,17 @@ class items extends Model
     public function itemBalances(): HasMany
     {
         return $this->hasMany(item_balance::class, 'item_id');
+    }
+
+    public function batches(): HasMany
+    {
+        return $this->hasMany(ItemBatch::class, 'item_id');
+    }
+
+    /** Batches must be empty before the item stops being tracked by batch or moves to another business. */
+    public function hasBatchStock(): bool
+    {
+        return $this->track_batch && $this->batches()->inStock()->exists();
     }
 
     public function outlet(): BelongsTo

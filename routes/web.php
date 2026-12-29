@@ -189,6 +189,7 @@ Route::middleware(['auth', 'role:owner,staff', 'subscription.active'])->prefix('
     Route::get('/purchases', OwnerPurchases::class)->can('view_purchase')->middleware('not-rental-only')->name('owner.purchases');
     Route::get('/stocktaking', OwnerStocktaking::class)->can('stocktaking')->middleware('not-rental-only')->name('owner.stocktaking');
     Route::get('/stocktaking/count/{stock?}', OwnerStocktakingSheet::class)->can('stocktaking')->middleware('not-rental-only')->name('owner.stocktaking.sheet');
+    Route::get('/batches', \App\Livewire\Owner\Inventory\Batches::class)->can('view_item')->middleware('not-rental-only')->name('owner.batches');
     Route::get('/suppliers', OwnerSuppliers::class)->can('view_suppliers')->middleware('not-rental-only')->name('owner.people.suppliers');
     Route::get('/units', Units::class)->can('manage_units')->middleware('not-rental-only')->name('owner.units');
     Route::get('/my-business', Mybusiness::class)->can('manage_business')->name('owner.mybusiness');
