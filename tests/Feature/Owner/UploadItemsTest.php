@@ -190,6 +190,49 @@ class UploadItemsTest extends TestCase
         $this->assertDatabaseHas('items', ['name' => 'Note Book', 'category_id' => $category->id, 'unit_id' => $unit->id]);
     }
 
+    public function test_the_pharmacy_template_asks_only_what_the_system_cannot_fill_in(): void
+    {
+        $download = Livewire::actingAs($this->owner)->test(Uploaditems::class)->call('downloadTemplate')->assertFileDownloaded('items_template.csv');
+        $this->assertStringNotContainsString('track_batch', base64_decode($download->effects['download']['content']));
+
+        // With a pharmacy among several businesses, the business decides which template it is
+        $pharmacy = Business::create(['name' => 'Afya', 'type' => 'pharmacy', 'status' => 'active', 'owner_id' => $this->owner->id]);
+        $download = Livewire::actingAs($this->owner)->test(Uploaditems::class)
+            ->call('downloadTemplate')->assertNoFileDownloaded()->assertHasErrors('business_id')
+            ->set('business_id', $pharmacy->id)->assertDontSee('<code>product_stock</code>', false)
+            ->call('downloadTemplate')->assertFileDownloaded('pharmacy_items_template.csv');
+
+        $lines = explode("\n", trim(base64_decode($download->effects['download']['content'])));
+        $this->assertSame(['name (required)', 'cost_price (required)', 'selling_price (required)', 'category_name (required)', 'unit_name (required)', 'track_batch (required)'], str_getcsv($lines[0]));
+
+        // The template can be uploaded just as it was downloaded
+        Livewire::actingAs($this->owner)->test(Uploaditems::class)->set('business_id', $pharmacy->id)
+            ->set('file', UploadedFile::fake()->createWithContent('items.csv', implode("\n", $lines)))
+            ->assertSet('parseErrors', [])->assertSee('Batch and expiry date')->call('importItems')->assertSet('successCount', 1);
+
+        $item = items::sole();
+        $this->assertSame(['product', 'yes', true, null, null, null, null],
+            [$item->type, $item->product_stock, $item->track_batch, $item->description, $item->market_price, $item->commission, $item->commission_type]);
+    }
+
+    public function test_a_pharmacy_must_answer_the_batch_question_and_other_columns_are_ignored(): void
+    {
+        Business::query()->update(['type' => 'pharmacy']);
+        $page = Livewire::actingAs($this->owner)->test(Uploaditems::class);
+
+        $page->set('file', $this->csv([$this->header(), ['Panadol', '10', '20', 'product', 'Medicine', 'Tablet', '', '', '', '', '']]))
+            ->assertSee('Missing required column(s): track_batch');
+
+        $page->set('file', $this->csv([
+            [...$this->header(), 'track_batch'],
+            ['Panadol', '10', '20', 'Service', 'Medicine', 'Tablet', 'Text', 'NILL', 'no', 'NILL', 'NILL', 'YES'],
+            ['Comb', '10', '20', '', 'Cosmetics', 'Piece', '', '', '', '', '', ''],
+        ]))->assertSet('parseErrors', ["Row 3: track_batch must be 'yes' or 'no'"])->call('importItems')->assertSet('successCount', 1);
+
+        $item = items::sole();
+        $this->assertSame(['product', 'yes', true, null, null], [$item->type, $item->product_stock, $item->track_batch, $item->description, $item->commission]);
+    }
+
     public function test_the_batch_column_turns_on_batch_and_stock_tracking(): void
     {
         Business::query()->update(['type' => 'pharmacy']);
@@ -199,7 +242,7 @@ class UploadItemsTest extends TestCase
             ->set('file', $this->csv([
                 [...$this->header(), 'track_batch (optional)'],
                 ['Panadol', '10', '20', 'product', 'Medicine', 'Tablet', '', '', '', '', '', 'yes'],
-                ['Comb', '10', '20', 'product', 'Cosmetics', 'Piece', '', '', '', '', '', ''],
+                ['Comb', '10', '20', 'product', 'Cosmetics', 'Piece', '', '', '', '', '', 'no'],
             ]))
             ->call('parseFile')
             ->call('importItems')

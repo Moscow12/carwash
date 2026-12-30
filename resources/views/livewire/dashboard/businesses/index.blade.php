@@ -12,9 +12,18 @@
 
     <div class="card border-0 shadow-sm">
         <div class="card-header bg-transparent">
-            <div class="row align-items-center">
+            <div class="row g-2 align-items-center">
                 <div class="col-md-6">
                     <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="{{ __('Search businesses...') }}">
+                </div>
+                <div class="col-md-4">
+                    <select wire:model.live="typeFilter" class="form-select" aria-label="{{ __('Type') }}">
+                        <option value="">{{ __('All types') }}</option>
+                        @foreach($types as $key => $option)
+                            @continue($key === 'car_wash')
+                            <option value="{{ $key }}">{{ $option['label'] }} ({{ $typeCounts->only($this->sameType($key))->sum() }})</option>
+                        @endforeach
+                    </select>
                 </div>
             </div>
         </div>
@@ -33,10 +42,14 @@
                     </thead>
                     <tbody>
                         @forelse($businesses as $business)
-                        <tr>
+                        <tr wire:key="business-{{ $business->id }}">
                             <td class="fw-semibold">{{ $business->name }}</td>
                             <td>{{ $business->owner->name ?? __('No Owner') }}</td>
-                            <td><span class="badge bg-light text-dark border">{{ __(ucfirst(str_replace('_',' ', $business->type ?? '—'))) }}</span></td>
+                            <td>
+                                <span class="badge {{ $business->isPharmacy() ? 'bg-success-subtle text-success-emphasis' : 'bg-light text-dark border' }}">
+                                    <i class="ti {{ $types[$business->type]['icon'] ?? 'ti-building' }} me-1"></i>{{ $types[$business->type]['label'] ?? '—' }}
+                                </span>
+                            </td>
                             <td>
                                 @forelse($business->modules->filter(fn($m) => $m->pivot->is_active ?? true) as $module)
                                     <span class="badge bg-primary-subtle text-primary me-1 mb-1">
@@ -52,8 +65,8 @@
                                 </span>
                             </td>
                             <td class="text-end">
-                                <button wire:click="openModules('{{ $business->id }}')" class="btn btn-sm btn-outline-primary" title="{{ __('Manage modules') }}">
-                                    <i class="ti ti-puzzle me-1"></i> {{ __('Modules') }}
+                                <button wire:click="openManage('{{ $business->id }}')" class="btn btn-sm btn-outline-primary" title="{{ __('Type and modules') }}">
+                                    <i class="ti ti-settings me-1"></i> {{ __('Manage') }}
                                 </button>
                             </td>
                         </tr>
@@ -69,20 +82,35 @@
         <div class="card-footer bg-transparent">{{ $businesses->links() }}</div>
     </div>
 
-    {{-- Manage Modules Modal --}}
-    @if($showModulesModal)
+    {{-- Type and modules modal --}}
+    @if($showManageModal)
     <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0,0,0,0.5);">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">
-                        <i class="ti ti-puzzle me-2"></i>{{ __('Modules') }} — {{ $manageBusinessName }}
+                        <i class="ti ti-settings me-2"></i>{{ __('Manage') }} — {{ $manageBusinessName }}
                     </h5>
-                    <button type="button" class="btn-close" wire:click="closeModules"></button>
+                    <button type="button" class="btn-close" wire:click="closeManage"></button>
                 </div>
                 <div class="modal-body">
+                    <label class="form-label" for="businessType">{{ __('Business type') }}</label>
+                    <select id="businessType" wire:model.live="type" class="form-select @error('type') is-invalid @enderror">
+                        <option value="" disabled>{{ __('Choose a type') }}</option>
+                        @foreach($types as $key => $option)
+                            @continue($key === 'car_wash' && $type !== 'car_wash')
+                            <option value="{{ $key }}">{{ $option['label'] }}</option>
+                        @endforeach
+                    </select>
+                    @error('type') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    @if($type === 'pharmacy')
+                        <div class="alert alert-info small mt-2 mb-0">
+                            <i class="ti ti-pill me-1"></i>{{ __('A pharmacy sells through the POS module. It gets batch numbers, expiry dates and the Batches & Expiry page, and can sell cosmetics as normal products.') }}
+                        </div>
+                    @endif
+                    <h6 class="mt-4">{{ __('Modules') }}</h6>
                     <p class="text-muted small">
-                        {{ __('Choose which modules this business can access. The module matching the business type is assigned automatically at registration; you can grant or revoke others here.') }}
+                        {{ __('Choose which modules this business can access. The module matching the business type is switched on when you choose the type; you can grant or revoke others here.') }}
                     </p>
                     <div class="row g-2">
                         @foreach($allModules as $module)
@@ -103,10 +131,10 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" wire:click="closeModules">{{ __('Cancel') }}</button>
-                    <button type="button" class="btn btn-primary" wire:click="saveModules">
-                        <span wire:loading.remove wire:target="saveModules"><i class="ti ti-check me-1"></i>{{ __('Save Modules') }}</span>
-                        <span wire:loading wire:target="saveModules">{{ __('Saving...') }}</span>
+                    <button type="button" class="btn btn-secondary" wire:click="closeManage">{{ __('Cancel') }}</button>
+                    <button type="button" class="btn btn-primary" wire:click="saveManage" wire:loading.attr="disabled">
+                        <span wire:loading.remove wire:target="saveManage"><i class="ti ti-check me-1"></i>{{ __('Save') }}</span>
+                        <span wire:loading wire:target="saveManage">{{ __('Saving...') }}</span>
                     </button>
                 </div>
             </div>

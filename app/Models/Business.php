@@ -48,6 +48,36 @@ class Business extends Model
         return $query->where(fn (Builder $q) => $q->active()->when($businessId, fn (Builder $q) => $q->orWhere($q->qualifyColumn('id'), $businessId)));
     }
 
+    /**
+     * Every type the database accepts, with its name and icon.
+     *
+     * @return array<string, array{label: string, icon: string}>
+     */
+    public static function types(): array
+    {
+        return [
+            'pharmacy' => ['label' => __('Pharmacy'), 'icon' => 'ti-pill'],
+            'pos' => ['label' => __('POS / Shop'), 'icon' => 'ti-building-store'],
+            'shop' => ['label' => __('Shop'), 'icon' => 'ti-shopping-bag'],
+            'restaurant' => ['label' => __('Restaurant'), 'icon' => 'ti-tools-kitchen-2'],
+            'cafe' => ['label' => __('Cafe'), 'icon' => 'ti-coffee'],
+            'bar' => ['label' => __('Bar'), 'icon' => 'ti-glass'],
+            'hotel' => ['label' => __('Hotel'), 'icon' => 'ti-bed'],
+            'rental' => ['label' => __('Rental'), 'icon' => 'ti-home'],
+            'carwash' => ['label' => __('Carwash'), 'icon' => 'ti-car'],
+            'car_wash' => ['label' => __('Carwash'), 'icon' => 'ti-car'], // older spelling, still in some records
+            'salon' => ['label' => __('Salon'), 'icon' => 'ti-scissors'],
+            'spa' => ['label' => __('Spa'), 'icon' => 'ti-leaf'],
+            'gym' => ['label' => __('Gym'), 'icon' => 'ti-barbell'],
+            'other' => ['label' => __('Other'), 'icon' => 'ti-building'],
+        ];
+    }
+
+    public function hasBatchStock(): bool
+    {
+        return ItemBatch::where('business_id', $this->id)->inStock()->exists();
+    }
+
     /** Pharmacies are asked, for every product, whether batch number and expiry date are required. */
     public function isPharmacy(): bool
     {

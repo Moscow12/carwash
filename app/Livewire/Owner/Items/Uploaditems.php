@@ -57,13 +57,35 @@ class Uploaditems extends Component
         'business_id' => 'required|exists:businesses,id',
     ];
 
+    /** Same for every item a pharmacy imports, so not asked in its template and ignored when a file has them. Empty is saved as null. */
+    private const PHARMACY_VALUES = [
+        'type' => 'product',
+        'product_stock' => 'yes',
+        'description' => '',
+        'market_price' => '',
+        'commission' => '',
+        'commission_type' => '',
+    ];
+
     /**
-     * CSV template columns, required ones first.
+     * CSV template columns, required ones first. Pharmacies get a shorter template:
+     * the system fills in the rest itself, see PHARMACY_VALUES.
      *
      * @return array<string, array{required: bool, description: string, example: string, default: ?string}>
      */
-    public static function templateColumns(): array
+    public static function templateColumns(bool $pharmacy = false): array
     {
+        if ($pharmacy) {
+            return [
+                'name' => ['required' => true, 'description' => 'Item name', 'example' => 'Paracetamol 500mg', 'default' => null],
+                'cost_price' => ['required' => true, 'description' => 'Cost price (number)', 'example' => '50', 'default' => null],
+                'selling_price' => ['required' => true, 'description' => 'Selling price (number)', 'example' => '100', 'default' => null],
+                'category_name' => ['required' => true, 'description' => 'Category name (created if it does not exist)', 'example' => 'Medicine', 'default' => null],
+                'unit_name' => ['required' => true, 'description' => 'Unit name (created if it does not exist)', 'example' => 'Tablet', 'default' => null],
+                'track_batch' => ['required' => true, 'description' => 'yes for medicines (batch number and expiry date required), no for cosmetics and other goods', 'example' => 'yes', 'default' => null],
+            ];
+        }
+
         return [
             'name' => ['required' => true, 'description' => 'Item name', 'example' => 'Full Car Wash', 'default' => null],
             'cost_price' => ['required' => true, 'description' => 'Cost price (number)', 'example' => '5000', 'default' => null],
@@ -74,10 +96,14 @@ class Uploaditems extends Component
             'description' => ['required' => false, 'description' => 'Item description', 'example' => 'Complete exterior and interior cleaning', 'default' => 'empty'],
             'market_price' => ['required' => false, 'description' => 'Market price (number)', 'example' => '20000', 'default' => 'empty'],
             'product_stock' => ['required' => false, 'description' => 'Track stock (yes/no)', 'example' => 'no', 'default' => 'no'],
-            'track_batch' => ['required' => false, 'description' => 'Pharmacy: batch number and expiry date required (yes/no)', 'example' => 'no', 'default' => 'no'],
             'commission' => ['required' => false, 'description' => 'Commission amount', 'example' => '1000', 'default' => 'empty'],
             'commission_type' => ['required' => false, 'description' => 'fixed or percentage', 'example' => 'fixed', 'default' => 'empty'],
         ];
+    }
+
+    private function isPharmacy(): bool
+    {
+        return collect($this->ownerBusinesses)->firstWhere('id', $this->business_id)?->type === 'pharmacy';
     }
 
     public function mount()
@@ -126,12 +152,20 @@ class Uploaditems extends Component
 
     public function downloadTemplate()
     {
+        // A pharmacy has its own template, so with a pharmacy among the businesses we must know which one it is for
+        if (! $this->business_id && collect($this->ownerBusinesses)->contains('type', 'pharmacy')) {
+            $this->addError('business_id', __('Choose a business first, so you get the right template.'));
+
+            return;
+        }
+
+        $pharmacy = $this->isPharmacy();
         $headers = [
             'Content-Type' => 'text/csv',
-            'Content-Disposition' => 'attachment; filename="items_template.csv"',
+            'Content-Disposition' => 'attachment; filename="'.($pharmacy ? 'pharmacy_items_template.csv' : 'items_template.csv').'"',
         ];
 
-        $templateColumns = self::templateColumns();
+        $templateColumns = self::templateColumns($pharmacy);
 
         $columns = collect($templateColumns)
             ->map(fn ($column, $key) => $key.($column['required'] ? ' (required)' : ' (optional)'))
@@ -189,7 +223,9 @@ class Uploaditems extends Component
 
         $header = array_map(fn ($h) => $this->normalizeHeader((string) $h), $header);
 
-        $requiredColumns = collect(self::templateColumns())->filter(fn ($column) => $column['required'])->keys();
+        $pharmacy = $this->isPharmacy();
+        $templateColumns = self::templateColumns($pharmacy);
+        $requiredColumns = collect($templateColumns)->filter(fn ($column) => $column['required'])->keys();
         $missingColumns = $requiredColumns->diff($header);
 
         if ($missingColumns->isNotEmpty()) {
@@ -207,8 +243,8 @@ class Uploaditems extends Component
                 continue;
             }
 
-            $data = [];
-            foreach (array_keys(self::templateColumns()) as $column) {
+            $data = $pharmacy ? self::PHARMACY_VALUES : [];
+            foreach (array_keys($templateColumns) as $column) {
                 $position = array_search($column, $header, true);
                 $data[$column] = $position !== false ? trim((string) ($row[$position] ?? '')) : '';
             }
@@ -306,11 +342,9 @@ class Uploaditems extends Component
             $errors[] = "Row {$rowNumber}: product_stock must be 'yes' or 'no'";
         }
 
-        $trackBatch = Str::lower($data['track_batch']);
-        if (! in_array($trackBatch, ['', 'yes', 'no'], true)) {
+        // Only in the pharmacy template, where every item needs an answer
+        if (isset($data['track_batch']) && ! in_array(Str::lower($data['track_batch']), ['yes', 'no'], true)) {
             $errors[] = "Row {$rowNumber}: track_batch must be 'yes' or 'no'";
-        } elseif ($trackBatch === 'yes' && (Str::lower($data['type']) !== 'product' || collect($this->ownerBusinesses)->firstWhere('id', $this->business_id)?->type !== 'pharmacy')) {
-            $errors[] = "Row {$rowNumber}: track_batch is only for products of a pharmacy";
         }
 
         if ($data['category_name'] === '') {
@@ -473,7 +507,8 @@ class Uploaditems extends Component
     public function render()
     {
         return view('livewire.owner.items.uploaditems', [
-            'templateColumns' => self::templateColumns(),
+            'templateColumns' => self::templateColumns($this->isPharmacy()),
+            'isPharmacy' => $this->isPharmacy(),
         ]);
     }
 }

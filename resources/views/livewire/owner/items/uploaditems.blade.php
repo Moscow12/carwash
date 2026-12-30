@@ -133,7 +133,12 @@
                         <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
                             <li><i class="ti ti-check text-success me-1"></i> {{ __('Keep the header row. Columns marked') }} <code>(required)</code> {{ __('must be filled.') }}</li>
                             <li><i class="ti ti-check text-success me-1"></i> {{ __('New categories and units are created for you.') }}</li>
-                            <li><i class="ti ti-check text-success me-1"></i> <code>type</code> {{ __('is') }} <code>Service</code> {{ __('or') }} <code>product</code>.</li>
+                            @if($isPharmacy)
+                                <li><i class="ti ti-check text-success me-1"></i> <code>track_batch</code>: {{ __('yes for medicines (batch number and expiry date required), no for cosmetics and other goods') }}.</li>
+                                <li><i class="ti ti-check text-success me-1"></i> {{ __('Every item is saved as a product with stock tracking, so the file does not ask for it.') }}</li>
+                            @else
+                                <li><i class="ti ti-check text-success me-1"></i> <code>type</code> {{ __('is') }} <code>Service</code> {{ __('or') }} <code>product</code>.</li>
+                            @endif
                             <li><i class="ti ti-check text-success me-1"></i> {{ __('Imported items are active straight away.') }}</li>
                             <li><i class="ti ti-check text-success me-1"></i> {{ __('You\'ll review every row before anything is saved.') }}</li>
                         </ul>
@@ -295,6 +300,9 @@
                                         <div class="fw-semibold">{{ $item['name'] ?: '—' }}</div>
                                         <small class="text-muted">
                                             <span class="badge bg-{{ $isService ? 'success' : 'info' }}-subtle text-{{ $isService ? 'success' : 'info' }}-emphasis">{{ $item['type'] ?: '-' }}</span>
+                                            @if(strtolower($item['track_batch'] ?? '') === 'yes')
+                                                <span class="badge bg-warning-subtle text-warning-emphasis"><i class="ti ti-pill me-1"></i>{{ __('Batch and expiry date') }}</span>
+                                            @endif
                                             {{ Str::limit($item['description'] ?? '', 40) }}
                                         </small>
                                     </td>
