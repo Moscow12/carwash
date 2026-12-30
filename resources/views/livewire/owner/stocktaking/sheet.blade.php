@@ -69,7 +69,7 @@
                 <div class="col-md-4">
                     <div class="input-group">
                         <span class="input-group-text"><i class="ti ti-search"></i></span>
-                        <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="{{ __('Search products...') }}">
+                        <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="{{ $hasBatchItems ? __('Search name, barcode or batch number...') : __('Search name or barcode...') }}" aria-label="{{ __('Search') }}">
                     </div>
                 </div>
                 <div class="col-md-4 d-flex flex-wrap gap-2 justify-content-md-end">
@@ -81,14 +81,11 @@
         </div>
     </div>
 
-    @error('counts.*')
-        <div class="alert alert-danger py-2">{{ $message }}</div>
-    @enderror
-
-    @if($hasBatchItems && ! $isReadOnly)
-        <div class="alert alert-info py-2">
-            <i class="ti ti-info-circle me-1"></i>{{ __('Items with batch numbers are counted batch by batch.') }}
-            <a href="{{ route('owner.batches', ['business' => $business_id]) }}">{{ __('Open Batches & Expiry') }}</a>
+    @if($errors->any())
+        <div class="alert alert-danger py-2" role="alert">
+            @foreach(array_slice(array_unique($errors->all()), 0, 8) as $message)
+                <div>{{ $message }}</div>
+            @endforeach
         </div>
     @endif
 
@@ -106,53 +103,110 @@
                                 <small class="text-muted fw-normal">{{ $sortDirection === 'asc' ? 'A–Z' : 'Z–A' }}</small>
                             </button>
                         </th>
-                        <th class="border-0">{{ __('Unit') }}</th>
+                        @if($hasBatchItems)
+                            <th class="border-0" style="min-width: 150px;">{{ __('Batch number') }}</th>
+                            <th class="border-0" style="min-width: 150px;">{{ __('Expiry date') }}</th>
+                        @endif
+                        @if($showPrice)
+                            <th class="border-0 text-end" style="min-width: 130px;">{{ __('Buying price') }}</th>
+                        @endif
                         <th class="border-0 text-end">{{ __('Previous Balance') }}</th>
-                        <th class="border-0 text-end" style="width: 180px;">{{ __('Current Balance') }}</th>
+                        <th class="border-0 text-end" style="min-width: 130px;">{{ __('Counted') }}</th>
                         <th class="border-0 text-end">{{ __('Variance') }}</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($products as $product)
                         @php
-                            $previous = $balances[$product->id] ?? 0;
-                            $count = $counts[$product->id] ?? null;
-                            $isCounted = $count !== null && trim((string) $count) !== '' && is_numeric($count);
-                            $variance = $isCounted ? (float) $count - $previous : null;
+                            // One line per thing to count: the item itself, or each of its batches
+                            $lines = [];
+                            if ($isReadOnly) {
+                                foreach ($savedLines[$product->id] as $saved) {
+                                    $lines[] = ['key' => $saved->id, 'batch' => $saved->batch_no ?: ($product->track_batch ? __('Without a batch') : null), 'expiry' => $saved->expiry_date,
+                                        'previous' => (float) $saved->previous_balance, 'count' => (float) $saved->current_balance, 'price' => $saved->cost_price];
+                                }
+                            } elseif (! $product->track_batch) {
+                                $lines[] = ['key' => 'item', 'previous' => $balances[$product->id] ?? 0, 'model' => "counts.{$product->id}", 'priceModel' => "prices.{$product->id}", 'price' => $product->cost_price];
+                            } else {
+                                foreach ($batches[$product->id] ?? [] as $batch) {
+                                    $lines[] = ['key' => $batch->id, 'batch' => $batch->batch_no, 'expiry' => $batch->expiry_date, 'previous' => (float) $batch->quantity,
+                                        'model' => "batchCounts.{$batch->id}", 'priceModel' => "batchPrices.{$batch->id}", 'price' => $batch->cost_price ?? $product->cost_price];
+                                }
+                                $unassigned = round(($balances[$product->id] ?? 0) - ($batches[$product->id] ?? collect())->sum('quantity'), 3);
+                                if ($unassigned > 0 || filled($counts[$product->id] ?? null)) {
+                                    $lines[] = ['key' => 'none', 'batch' => __('Without a batch'), 'previous' => $unassigned, 'model' => "counts.{$product->id}", 'priceModel' => "prices.{$product->id}", 'price' => $product->cost_price];
+                                }
+                                $newRows = $newBatches[$product->id] ?? [];
+                                $rowIndexes = $newRows || isset($batches[$product->id]) ? array_keys($newRows) : [0];
+                                foreach ($rowIndexes as $index) {
+                                    $path = "newBatches.{$product->id}.{$index}";
+                                    $lines[] = ['key' => "new-{$index}", 'new' => $path, 'index' => $index, 'previous' => 0, 'model' => "{$path}.quantity", 'priceModel' => "{$path}.price", 'price' => $product->cost_price];
+                                }
+                            }
                         @endphp
-                        <tr wire:key="stock-row-{{ $product->id }}" class="{{ $isCounted ? '' : 'text-muted' }}">
-                            <td><span class="badge bg-light text-dark">{{ $loop->iteration }}</span></td>
-                            <td>
-                                <div class="fw-medium text-body">{{ $product->name }}</div>
-                                <small class="text-muted">{{ $product->category?->name ?? '-' }}</small>
-                            </td>
-                            <td>{{ $product->unit?->name ?? '-' }}</td>
-                            <td class="text-end">{{ rtrim(rtrim(number_format($previous, 3), '0'), '.') }}</td>
-                            <td class="text-end">
-                                <input type="number"
-                                       step="any"
-                                       min="0"
-                                       inputmode="decimal"
-                                       wire:model.blur="counts.{{ $product->id }}"
-                                       class="form-control form-control-sm text-end @error('counts.'.$product->id) is-invalid @enderror"
-                                       placeholder="{{ __('Enter count') }}"
-                                       @disabled($isReadOnly)>
-                            </td>
-                            <td class="text-end fw-medium">
-                                @if($variance === null)
-                                    <span class="text-muted">-</span>
-                                @elseif($variance > 0)
-                                    <span class="text-success">+{{ rtrim(rtrim(number_format($variance, 3), '0'), '.') }}</span>
-                                @elseif($variance < 0)
-                                    <span class="text-danger">{{ rtrim(rtrim(number_format($variance, 3), '0'), '.') }}</span>
-                                @else
-                                    <span class="text-muted">0</span>
+                        @foreach($lines as $line)
+                            @php
+                                $count = $isReadOnly ? $line['count'] : data_get($this, $line['model']);
+                                $isCounted = $count !== null && is_numeric($count);
+                                $variance = $isCounted ? round((float) $count - $line['previous'], 3) : null;
+                            @endphp
+                            <tr wire:key="stock-row-{{ $product->id }}-{{ $line['key'] }}" class="{{ $isCounted ? '' : 'text-muted' }}">
+                                <td>@if($loop->first)<span class="badge bg-light text-dark">{{ $loop->parent->iteration }}</span>@endif</td>
+                                <td>
+                                    @if($loop->first)
+                                        <div class="fw-medium text-body">{{ $product->name }}</div>
+                                        <small class="text-muted">{{ $product->category?->name ?? '-' }} · {{ $product->unit?->name ?? '-' }}</small>
+                                        @if($product->track_batch && ! $isReadOnly)
+                                            <button type="button" wire:click="addBatch('{{ $product->id }}')" class="btn btn-link btn-sm p-0 d-block text-decoration-none"><i class="ti ti-plus me-1"></i>{{ __('Add batch') }}</button>
+                                        @endif
+                                    @endif
+                                </td>
+                                @if($hasBatchItems)
+                                    @if(isset($line['new']))
+                                        <td><input type="text" maxlength="60" wire:model.blur="{{ $line['new'] }}.batch_no" class="form-control form-control-sm text-uppercase @error($line['new'].'.batch_no') is-invalid @enderror" placeholder="{{ __('Batch number') }}" aria-label="{{ $product->name }}: {{ __('Batch number') }}"></td>
+                                        <td><input type="date" wire:model.blur="{{ $line['new'] }}.expiry_date" class="form-control form-control-sm @error($line['new'].'.expiry_date') is-invalid @enderror" aria-label="{{ $product->name }}: {{ __('Expiry date') }}"></td>
+                                    @else
+                                        <td class="text-body">{{ $line['batch'] ?? '' }}</td>
+                                        <td>
+                                            {{ ($line['expiry'] ?? null)?->format('d/m/Y') }}
+                                            @if(! $isReadOnly && ($line['expiry'] ?? null)?->lt(today()))
+                                                <span class="badge bg-danger-subtle text-danger-emphasis">{{ __('Expired') }}</span>
+                                            @endif
+                                        </td>
+                                    @endif
                                 @endif
-                            </td>
-                        </tr>
+                                @if($showPrice)
+                                    <td class="text-end">
+                                        @if($isReadOnly)
+                                            {{ $line['price'] !== null ? number_format((float) $line['price'], 2) : '-' }}
+                                        @else
+                                            <input type="number" step="any" min="0" inputmode="decimal" wire:model.blur="{{ $line['priceModel'] }}" class="form-control form-control-sm text-end @error($line['priceModel']) is-invalid @enderror" placeholder="{{ (float) $line['price'] }}" aria-label="{{ $product->name }}: {{ __('Buying price') }}">
+                                        @endif
+                                    </td>
+                                @endif
+                                <td class="text-end">{{ rtrim(rtrim(number_format($line['previous'], 3), '0'), '.') }}</td>
+                                <td class="text-end">
+                                    @if($isReadOnly)
+                                        {{ $count }}
+                                    @else
+                                        <input type="number" step="any" min="0" inputmode="decimal" wire:model.blur="{{ $line['model'] }}" class="form-control form-control-sm text-end @error($line['model']) is-invalid @enderror" placeholder="{{ __('Enter count') }}" aria-label="{{ $product->name }}: {{ __('Counted') }}">
+                                    @endif
+                                </td>
+                                <td class="text-end fw-medium text-nowrap">
+                                    @if($variance === null)
+                                        <span class="text-muted">-</span>
+                                    @else
+                                        <span class="{{ $variance > 0 ? 'text-success' : ($variance < 0 ? 'text-danger' : 'text-muted') }}">{{ $variance > 0 ? '+' : '' }}{{ rtrim(rtrim(number_format($variance, 3), '0'), '.') }}</span>
+                                    @endif
+                                    @if(isset($line['new'], $newBatches[$product->id][$line['index']]))
+                                        <button type="button" wire:click="removeBatch('{{ $product->id }}', {{ $line['index'] }})" class="btn btn-sm btn-link text-danger p-0 ms-2" aria-label="{{ __('Remove') }}"><i class="ti ti-x"></i></button>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center text-muted py-5">
+                            <td colspan="8" class="text-center text-muted py-5">
                                 <i class="ti ti-package-off fs-1 d-block mb-2"></i>
                                 {{ $search ? __('No products match your search.') : __('No active products found for this business.') }}
                             </td>
@@ -173,6 +227,8 @@
                 <small class="text-muted d-block mt-2">
                     <i class="ti ti-info-circle me-1"></i>
                     {{ __('Leave a product blank to skip it. Only counted products are adjusted when the count is approved.') }}
+                    @if($showPrice) {{ __('Leave the buying price blank to keep the current one.') }} @endif
+                    @if($hasBatchItems) {{ __('Enter 0 for a batch that is finished. If you find a batch that is not on the list, use Add batch.') }} @endif
                 </small>
             @endunless
         </div>

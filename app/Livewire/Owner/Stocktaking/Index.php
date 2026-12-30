@@ -4,6 +4,7 @@ namespace App\Livewire\Owner\Stocktaking;
 
 use App\Models\Stock;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -91,7 +92,8 @@ class Index extends Component
             ->when($this->statusFilter, fn ($query) => $query->where('status', $this->statusFilter))
             ->when($this->search, fn ($query) => $query->where('reference_no', 'like', "%{$this->search}%"))
             ->with(['business:id,name', 'createdBy:id,name', 'approvedBy:id,name'])
-            ->withCount('items')
+            // An item counted in several batches is still one item
+            ->withCount(['items' => fn ($query) => $query->select(DB::raw('count(distinct item_id)'))])
             ->withSum('items', 'variance')
             ->latest()
             ->paginate(10);

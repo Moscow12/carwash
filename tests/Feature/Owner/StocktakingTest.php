@@ -7,11 +7,13 @@ use App\Livewire\Owner\Stocktaking\Sheet;
 use App\Models\Business;
 use App\Models\category;
 use App\Models\item_balance;
+use App\Models\ItemBatch;
 use App\Models\items;
 use App\Models\Stock;
 use App\Models\StockItem;
 use App\Models\unit;
 use App\Models\User;
+use App\Services\Stock\BatchStock;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
@@ -115,6 +117,8 @@ class StocktakingTest extends TestCase
             $table->uuid('business_id');
             $table->uuid('outlet_id')->nullable();
             $table->uuid('order_id')->nullable();
+            $table->uuid('batch_id')->nullable();
+            $table->uuid('sales_item_id')->nullable();
             $table->decimal('previous_balance', 14, 3)->default(0);
             $table->decimal('current_balance', 14, 3)->default(0);
             $table->decimal('quantity_changed', 14, 3)->default(0);
@@ -124,6 +128,20 @@ class StocktakingTest extends TestCase
             $table->string('movement_reason')->default('normal');
             $table->string('invoice_number');
             $table->timestamps();
+        });
+
+        Schema::create('item_batches', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('business_id');
+            $table->uuid('item_id');
+            $table->string('batch_no');
+            $table->date('expiry_date');
+            $table->decimal('quantity', 14, 3)->default(0);
+            $table->decimal('cost_price', 14, 2)->nullable();
+            $table->uuid('supplier_id')->nullable();
+            $table->timestamp('received_at');
+            $table->timestamps();
+            $table->unique(['item_id', 'batch_no']);
         });
 
         Schema::create('stocks', function (Blueprint $table) {
@@ -146,8 +164,11 @@ class StocktakingTest extends TestCase
             $table->decimal('previous_balance', 14, 3)->default(0);
             $table->decimal('current_balance', 14, 3)->default(0);
             $table->decimal('variance', 14, 3)->default(0);
+            $table->string('batch_no')->default('');
+            $table->date('expiry_date')->nullable();
+            $table->decimal('cost_price', 14, 2)->nullable();
             $table->timestamps();
-            $table->unique(['stock_id', 'item_id']);
+            $table->unique(['stock_id', 'item_id', 'batch_no']);
         });
 
         $this->owner = User::factory()->create(['role' => 'owner']);
@@ -190,13 +211,100 @@ class StocktakingTest extends TestCase
         ]);
     }
 
-    public function test_items_with_batches_are_not_counted_on_the_sheet(): void
+    /** @return array<string, float> */
+    private function left(items $item): array
     {
-        $this->product('Soap');
-        $this->product('Paracetamol', ['track_batch' => true]);
+        return ItemBatch::where('item_id', $item->id)->orderBy('batch_no')->get()->mapWithKeys(fn ($batch) => [$batch->batch_no => (float) $batch->quantity])->all();
+    }
 
-        Livewire::actingAs($this->owner)->test(Sheet::class)
-            ->assertSee('Soap')->assertDontSee('Paracetamol')->assertSee('Open Batches & Expiry');
+    private function balance(items $item): float
+    {
+        return (float) item_balance::where('item_id', $item->id)->newest()->value('current_balance');
+    }
+
+    public function test_medicines_are_counted_per_batch_next_to_other_items(): void
+    {
+        $soap = $this->product('Soap');
+        $panadol = $this->product('Panadol', ['track_batch' => true]);
+        $this->actingAs($this->owner);
+        foreach (['A' => 10, 'B' => 5] as $no => $quantity) {
+            app(BatchStock::class)->receive($panadol, $quantity, $no, today()->addYear());
+        }
+        [$a, $b] = ItemBatch::orderBy('batch_no')->pluck('id')->all();
+
+        $sheet = Livewire::test(Sheet::class)->assertSee('Soap')->assertSee('Panadol')
+            ->set('search', 'b')->assertDontSee('Soap')->assertSee('Panadol')->set('search', '')
+            ->set("counts.{$soap->id}", '4')->set("prices.{$soap->id}", '120')
+            ->set("batchCounts.{$a}", '8')->set("batchCounts.{$b}", '0')->set("batchPrices.{$a}", '150')
+            ->call('addBatch', $panadol->id)
+            ->set("newBatches.{$panadol->id}.0", ['batch_no' => 'c1', 'expiry_date' => today()->addMonths(6)->toDateString(), 'quantity' => '3', 'price' => '160'])
+            ->call('saveDraft')->assertHasNoErrors();
+
+        $this->assertSame(['A' => 10.0, 'B' => 5.0], $this->left($panadol));
+        $this->assertEquals(100, $soap->fresh()->cost_price);
+        $draft = Stock::sole();
+        $this->assertSame(4, $draft->items()->count());
+
+        // Opened again from the draft, everything is still filled in
+        Livewire::test(Sheet::class, ['stock' => $draft])
+            ->assertSet("batchCounts.{$a}", '8')->assertSet("batchCounts.{$b}", '0')->assertSet("newBatches.{$panadol->id}.0.batch_no", 'C1')
+            ->assertViewHas('summary', ['total' => 2, 'counted' => 2, 'remaining' => 0])
+            ->call('approve')->assertHasNoErrors()->assertRedirect(route('owner.stocktaking'));
+
+        $this->assertSame(['A' => 8.0, 'B' => 0.0, 'C1' => 3.0], $this->left($panadol));
+        $this->assertSame([11.0, 4.0], [$this->balance($panadol), $this->balance($soap)]);
+        $this->assertSame(['150.00', null, '160.00'], ItemBatch::orderBy('batch_no')->pluck('cost_price')->all());
+        $this->assertEquals(120, $soap->fresh()->cost_price);
+        $this->assertEquals(100, $panadol->fresh()->cost_price); // its batches cost different prices
+
+        Livewire::test(Sheet::class, ['stock' => $draft->fresh()])->assertSet('isReadOnly', true)->assertSee('C1')->assertSee('150.00');
+        Livewire::test(Index::class)->assertViewHas('stocks', fn ($stocks) => (int) $stocks->first()->items_count === 2);
+    }
+
+    public function test_counting_a_first_batch_names_the_stock_that_had_none(): void
+    {
+        $panadol = $this->product('Panadol', ['track_batch' => true]);
+        $this->recordBalance($panadol, 7);
+        $this->travel(1)->seconds();
+        $batch = ['batch_no' => 'A', 'expiry_date' => today()->addYear()->toDateString(), 'quantity' => '5'];
+
+        Livewire::actingAs($this->owner)->test(Sheet::class)->assertSee('Without a batch')
+            ->set("newBatches.{$panadol->id}.0", $batch)->set("counts.{$panadol->id}", '0')
+            ->call('approve')->assertHasNoErrors();
+
+        // 5 of the 7 were found, in batch A; the other 2 are gone
+        $this->assertSame([['A' => 5.0], 5.0], [$this->left($panadol), $this->balance($panadol)]);
+        $this->assertSame(['-2.000', '0.000'], StockItem::orderBy('batch_no')->pluck('variance')->all());
+    }
+
+    public function test_new_batches_must_be_complete_and_not_listed_twice(): void
+    {
+        $panadol = $this->product('Panadol', ['track_batch' => true]);
+        $this->actingAs($this->owner);
+        app(BatchStock::class)->receive($panadol, 5, 'A', today()->addYear());
+        $path = "newBatches.{$panadol->id}";
+
+        Livewire::test(Sheet::class)
+            ->set($path, [['quantity' => '3'], ['batch_no' => 'a', 'expiry_date' => today()->subDay()->toDateString(), 'quantity' => '0'], []])
+            ->set("prices.{$panadol->id}", '50')
+            ->call('approve')
+            ->assertHasErrors(["{$path}.0.batch_no", "{$path}.0.expiry_date", "{$path}.1.batch_no", "{$path}.1.expiry_date", "{$path}.1.quantity", "counts.{$panadol->id}"])
+            ->assertHasNoErrors(["{$path}.2.batch_no", "{$path}.0.quantity"]);
+
+        $this->assertSame([0, 5.0], [Stock::count(), $this->balance($panadol)]);
+    }
+
+    public function test_only_who_may_edit_items_can_change_the_buying_price(): void
+    {
+        $soap = $this->product('Soap');
+        $stock = Stock::factory()->create(['business_id' => $this->business->id, 'created_by' => $this->owner->id]);
+        StockItem::factory()->create(['stock_id' => $stock->id, 'item_id' => $soap->id, 'current_balance' => 4, 'cost_price' => 130]);
+
+        Livewire::actingAs($this->owner)->test(SheetWithoutPrice::class, ['stock' => $stock])->assertDontSee('Buying price')
+            ->set("prices.{$soap->id}", '1')->call('approve')->assertHasNoErrors();
+
+        // The colleague's price in the draft counts, not the one sent by this user
+        $this->assertEquals(130, $soap->fresh()->cost_price);
     }
 
     public function test_sheet_lists_only_active_products_and_sorts_by_name(): void
@@ -410,5 +518,13 @@ class StocktakingTest extends TestCase
             ->call('deleteDraft', $approved->id);
 
         $this->assertSame([$approved->id], Stock::pluck('id')->all());
+    }
+}
+
+class SheetWithoutPrice extends Sheet
+{
+    public function canSetPrice(): bool
+    {
+        return false;
     }
 }

@@ -178,6 +178,42 @@ class BatchStock
         });
     }
 
+    /**
+     * Set a batch to the quantity found in a stock count. What was found is first taken from stock that has no batch yet;
+     * only the rest changes the balance.
+     *
+     * @param  array<string, mixed>  $ledger
+     * @return array{previous: float, variance: float} what the system had, and how much the balance changed
+     */
+    public function count(items $item, string $batchNo, mixed $expiry, float $quantity, ?float $cost = null, array $ledger = []): array
+    {
+        return DB::transaction(function () use ($item, $batchNo, $expiry, $quantity, $cost, $ledger) {
+            $this->lock([$item->id]);
+            $find = fn () => ItemBatch::where('item_id', $item->id)->where('batch_no', ItemBatch::normalizeNumber($batchNo))->lockForUpdate()->first();
+            $batch = $find();
+            $left = (float) $batch?->quantity;
+            $change = round($quantity - $left, 3);
+            $named = max(0.0, min($change, $this->unassigned($item)));
+
+            if ($named > 0) {
+                $this->assignExisting($item, $named, $batchNo, $batch?->expiry_date ?? $expiry);
+                $change = round($change - $named, 3);
+            }
+
+            if ($change > 0 && $left <= 0) {
+                $this->receive($item, $change, $batchNo, $expiry, $ledger + ['stransaction_type' => 'adjustment'], $cost ?? (float) $item->cost_price);
+            } else {
+                $this->adjust($item, $batchNo, $change, $ledger);
+            }
+
+            if ($cost !== null) {
+                $find()?->update(['cost_price' => $cost]);
+            }
+
+            return ['previous' => round($left + $named, 3), 'variance' => $change];
+        });
+    }
+
     /** Ledger stock that is not in any batch: positive when batches still have to be named. */
     public function unassigned(items $item): float
     {

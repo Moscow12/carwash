@@ -15,9 +15,12 @@ class StockItem extends Model
     protected $fillable = [
         'stock_id',
         'item_id',
+        'batch_no',
+        'expiry_date',
         'previous_balance',
         'current_balance',
         'variance',
+        'cost_price',
     ];
 
     protected function casts(): array
@@ -26,6 +29,8 @@ class StockItem extends Model
             'previous_balance' => 'decimal:3',
             'current_balance' => 'decimal:3',
             'variance' => 'decimal:3',
+            'cost_price' => 'decimal:2',
+            'expiry_date' => 'date:Y-m-d',
         ];
     }
 
