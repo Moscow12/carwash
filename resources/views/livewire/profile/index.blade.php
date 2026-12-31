@@ -89,8 +89,14 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label">{{ __('Email') }}</label>
-                            <input type="email" wire:model="email" class="form-control" required>
-                            @error('email') <span class="text-danger small">{{ $message }}</span> @enderror
+                            <input type="email" value="{{ $user->email }}" class="form-control" disabled>
+                            <div class="form-text">
+                                {{ match ($user->role) {
+                                    'admin' => __('You can change your email in Settings.'),
+                                    'staff' => __('To change your email, contact your employer.'),
+                                    default => __('To change your email, contact support.'),
+                                } }}
+                            </div>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">{{ __('Phone') }}</label>
@@ -111,20 +117,26 @@
                 </div>
                 <div class="card-body">
                     <form wire:submit="updatePassword">
-                        <div class="mb-3">
-                            <label class="form-label">{{ __('Current Password') }}</label>
-                            <input type="password" wire:model="currentPassword" class="form-control" required>
-                            @error('currentPassword') <span class="text-danger small">{{ $message }}</span> @enderror
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">{{ __('New Password') }}</label>
-                            <input type="password" wire:model="newPassword" class="form-control" required>
-                            @error('newPassword') <span class="text-danger small">{{ $message }}</span> @enderror
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">{{ __('Confirm New Password') }}</label>
-                            <input type="password" wire:model="newPasswordConfirmation" class="form-control" required>
-                        </div>
+                        @foreach([
+                            'currentPassword' => [__('Current Password'), 'current-password'],
+                            'newPassword' => [__('New Password'), 'new-password'],
+                            'newPasswordConfirmation' => [__('Confirm New Password'), 'new-password'],
+                        ] as $field => [$label, $autocomplete])
+                            <div class="mb-3" x-data="{ show: false }" wire:key="{{ $field }}">
+                                <label for="{{ $field }}" class="form-label">{{ $label }}</label>
+                                <div class="input-group">
+                                    <input type="password" :type="show ? 'text' : 'password'" id="{{ $field }}" wire:model="{{ $field }}"
+                                           autocomplete="{{ $autocomplete }}" class="form-control" required>
+                                    <button type="button" class="btn btn-outline-secondary" @click="show = ! show"
+                                            :aria-pressed="show.toString()"
+                                            :title="show ? '{{ __('Hide password') }}' : '{{ __('Show password') }}'"
+                                            aria-label="{{ __('Show password') }}">
+                                        <i class="ti" :class="show ? 'ti-eye-off' : 'ti-eye'"></i>
+                                    </button>
+                                </div>
+                                @error($field) <span class="text-danger small">{{ $message }}</span> @enderror
+                            </div>
+                        @endforeach
                         <button type="submit" class="btn btn-primary">{{ __('Change Password') }}</button>
                     </form>
                 </div>

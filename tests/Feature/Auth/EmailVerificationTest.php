@@ -111,7 +111,7 @@ class EmailVerificationTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    public function test_changing_the_email_in_the_profile_asks_for_verification_again(): void
+    public function test_only_a_new_email_asks_for_verification_again(): void
     {
         $user = $this->user();
         $oldLink = $this->link($user);
@@ -121,9 +121,8 @@ class EmailVerificationTest extends TestCase
         $this->assertTrue($user->fresh()->hasVerifiedEmail());
         Notification::assertNothingSent();
 
-        Livewire::test(Profile::class)->set('email', 'new@example.com')->call('updateProfile')->assertRedirect(route('verification.notice'));
+        $user->update(['email' => 'new@example.com']);
         $this->assertFalse($user->fresh()->hasVerifiedEmail());
-        Notification::assertSentToTimes($user, VerifyEmailNotification::class, 1);
 
         // The link for the old address does not confirm the new one
         $this->get($oldLink)->assertSessionHas('error');
@@ -156,7 +155,8 @@ class EmailVerificationTest extends TestCase
         $user->forceFill(['email_verification_optional' => true])->save();
         $this->actingAs($user);
 
-        Livewire::test(Profile::class)->set('email', 'new@example.com')->call('updateProfile')->assertRedirect(route('verification.notice'));
+        Livewire::test(VerifyEmail::class)->set('email', 'new@example.com')->call('changeEmail')->assertHasNoErrors();
+        Notification::assertSentToTimes($user, VerifyEmailNotification::class, 1);
         $this->actingAs($user->fresh())->get(route('customer.profile'))->assertRedirect(route('verification.notice'));
     }
 

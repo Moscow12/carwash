@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Profile;
 
-use App\Support\EmailVerification;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Component;
@@ -17,7 +16,6 @@ class Index extends Component
     use WithFileUploads;
 
     public $name;
-    public $email;
     public $phone;
     public $currentPassword = '';
     public $newPassword = '';
@@ -30,7 +28,6 @@ class Index extends Component
     {
         $user = Auth::user();
         $this->name = $user->name;
-        $this->email = $user->email;
         $this->phone = $user->phone;
     }
 
@@ -68,28 +65,13 @@ class Index extends Component
         session()->flash('photo_success', __('Profile picture removed.'));
     }
 
+    /** The email is only shown: it is what the user signs in with, and is not changed here. */
     public function updateProfile()
     {
-        $this->validate([
+        Auth::user()->update($this->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . Auth::id(),
             'phone' => 'nullable|string|max:20',
-        ]);
-
-        Auth::user()->update([
-            'name' => $this->name,
-            'email' => $this->email,
-            'phone' => $this->phone,
-        ]);
-
-        // A new address must be confirmed before the user can go on
-        if (Auth::user()->mustVerifyEmailNow()) {
-            if (! EmailVerification::send(Auth::user())) {
-                session()->flash('error', __('We could not send the email right now. Please try again later.'));
-            }
-
-            return redirect()->route('verification.notice');
-        }
+        ]));
 
         session()->flash('success', __('Profile updated successfully!'));
     }
