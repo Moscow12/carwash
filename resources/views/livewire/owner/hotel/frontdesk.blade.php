@@ -6,7 +6,7 @@
             <p class="text-muted mb-0">{{ __('Overview of hotel operations') }}</p>
         </div>
         <div class="d-flex gap-2">
-            <button wire:click="$refresh" class="btn btn-outline-primary btn-sm">
+            <button wire:click="loadDashboardData" class="btn btn-outline-primary btn-sm">
                 <i class="ti ti-refresh me-1"></i> {{ __('Refresh') }}
             </button>
             <a href="{{ route('owner.hotel.reservations') }}" class="btn btn-primary btn-sm">
