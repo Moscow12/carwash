@@ -258,11 +258,11 @@ class PosSaleTest extends TestCase
 
     public function test_net_profit_takes_a_discount_off_only_once(): void
     {
-        foreach ([\App\Models\PurchaseOrder::class, \App\Models\PurchaseOrderItem::class, \App\Models\expenses::class, \App\Models\StockAdjustment::class] as $model) {
+        foreach ([\App\Models\PurchaseOrder::class, \App\Models\PurchaseOrderItem::class, \App\Models\expenses::class, \App\Models\expense_category::class, \App\Models\purchase::class] as $model) {
             if (class_exists($model) && ! Schema::hasTable((new $model)->getTable())) {
                 Schema::create((new $model)->getTable(), function (Blueprint $table) use ($model) {
                     $table->uuid('id')->primary();
-                    foreach (array_diff((new $model)->getFillable(), ['id']) as $column) {
+                    foreach (array_diff([...(new $model)->getFillable(), ...($model === \App\Models\purchase::class ? ['received_date'] : [])], ['id']) as $column) {
                         $table->text($column)->nullable();
                     }
                     $table->softDeletes();
@@ -270,17 +270,13 @@ class PosSaleTest extends TestCase
                 });
             }
         }
-        // MySQL functions the report uses
-        $pdo = \Illuminate\Support\Facades\DB::connection()->getPdo();
-        $pdo->sqliteCreateFunction('DAYNAME', fn ($date) => date('l', strtotime($date)));
-        $pdo->sqliteCreateFunction('DAYOFWEEK', fn ($date) => (int) date('w', strtotime($date)) + 1);
-
         $wash = $this->item('Wash', 5000);
         Livewire::actingAs($this->owner)->test(Posscreen::class)->call('addToCart', $wash->id)->set('discountValue', '1000')->call('quickCashOut');
 
         Livewire::actingAs($this->owner)->test(\App\Livewire\Owner\Reports\Profitandloss::class)
             ->set('business_id', $this->business->id)
-            ->assertSet('totalSales', 4000.0)->assertSet('totalSellDiscount', 1000.0)->assertSet('netProfit', 4000.0);
+            ->assertViewHas('totals', fn ($totals) => $totals['sales'] === 4000.0 && $totals['discount'] === 1000.0)
+            ->assertViewHas('current', fn ($current) => $current['net'] === 4000.0);
     }
 
     public function test_another_owners_business_cannot_be_used(): void
