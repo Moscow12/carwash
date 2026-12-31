@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Profile;
 
+use App\Support\EmailVerification;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Component;
@@ -80,6 +81,15 @@ class Index extends Component
             'email' => $this->email,
             'phone' => $this->phone,
         ]);
+
+        // A new address must be confirmed before the user can go on
+        if (Auth::user()->mustVerifyEmailNow()) {
+            if (! EmailVerification::send(Auth::user())) {
+                session()->flash('error', __('We could not send the email right now. Please try again later.'));
+            }
+
+            return redirect()->route('verification.notice');
+        }
 
         session()->flash('success', __('Profile updated successfully!'));
     }

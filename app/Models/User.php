@@ -2,8 +2,7 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,7 +14,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable, HasUuids, SoftDeletes;
@@ -55,9 +54,42 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'email_verification_optional' => 'boolean',
             'last_login_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // A new address has to be confirmed again, wherever it was changed. Other changes and sign-ins keep the confirmation.
+        static::updating(function (User $user) {
+            if ($user->isDirty('email') && ! $user->isDirty('email_verified_at')
+                && mb_strtolower((string) $user->email) !== mb_strtolower((string) $user->getOriginal('email'))) {
+                $user->email_verified_at = null;
+
+                if ($user->email_verification_optional) {
+                    $user->email_verification_optional = false;
+                }
+            }
+        });
+    }
+
+    /** False for verified users, and for accounts from before email verification, which are only reminded on the dashboard. */
+    public function mustVerifyEmailNow(): bool
+    {
+        return ! $this->hasVerifiedEmail() && ! $this->email_verification_optional;
+    }
+
+    /** The first page after signing in, by role. */
+    public function dashboardUrl(): string
+    {
+        return match ($this->role) {
+            'admin' => route('admin.dashboard'),
+            'owner', 'staff' => route('owner.dashboard'),
+            'customer' => route('customer.dashboard'),
+            default => route('site.home'),
+        };
     }
 
     /**

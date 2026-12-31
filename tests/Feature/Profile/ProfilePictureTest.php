@@ -48,6 +48,7 @@ class ProfilePictureTest extends TestCase
             'role' => 'customer',
             'password' => 'secret123',
         ]);
+        $this->user->markEmailAsVerified();
     }
 
     public function test_user_without_photo_gets_initials_avatar(): void

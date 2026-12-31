@@ -100,7 +100,7 @@ class AdminSmsTest extends TestCase
             ->set('name', 'Asha Juma')->set('email', $email)->set('phone', $phone)
             ->set('password', 'secret123')->set('password_confirmation', 'secret123')->set('terms', true)
             ->set('registerBusiness', true)->set('business_name', 'Asha Shop')->set('business_type', 'pos')
-            ->call('register')->assertHasNoErrors()->assertRedirect(route('owner.dashboard'));
+            ->call('register')->assertHasNoErrors()->assertRedirect(route('verification.notice'));
     }
 
     private function subscription(string $status, $expiresAt): BusinessSubscription

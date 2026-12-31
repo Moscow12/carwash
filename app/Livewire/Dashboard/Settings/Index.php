@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Dashboard\Settings;
 
+use App\Support\EmailVerification;
 use App\Support\FriendlyError;
 use App\Models\PaymentGatewaySetting;
 use App\Models\SiteSetting;
@@ -180,6 +181,15 @@ class Index extends Component
             'name' => $this->name,
             'email' => $this->email,
         ]);
+
+        // A new address must be confirmed before the user can go on
+        if (Auth::user()->mustVerifyEmailNow()) {
+            if (! EmailVerification::send(Auth::user())) {
+                session()->flash('error', __('We could not send the email right now. Please try again later.'));
+            }
+
+            return redirect()->route('verification.notice');
+        }
 
         session()->flash('success', __('Profile updated successfully.'));
     }

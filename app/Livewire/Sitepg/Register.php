@@ -5,6 +5,7 @@ namespace App\Livewire\Sitepg;
 use App\Models\Business;
 use App\Models\User;
 use App\Services\Sms\AdminSmsNotifier;
+use App\Support\EmailVerification;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -122,14 +123,19 @@ class Register extends Component
         Auth::login($user);
         session()->regenerate();
 
+        if (! EmailVerification::send($user)) {
+            session()->flash('error', __('We could not send the email right now. Please try again later.'));
+        }
+
         if ($this->registerBusiness) {
             session()->flash('success', __('Welcome to BIMS! Your business ":business_name" is ready.', ['business_name' => $this->business_name]));
-            return redirect()->route('owner.dashboard');
+
+            return redirect()->route('verification.notice');
         }
 
         session()->flash('success', __('Welcome to BIMS, :user!', ['user' => $user->name]));
 
-        return redirect()->route('customer.dashboard');
+        return redirect()->route('verification.notice');
     }
 
     public function render()

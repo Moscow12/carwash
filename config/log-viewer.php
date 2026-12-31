@@ -103,6 +103,7 @@ return [
     'middleware' => [
         'web',
         'auth',
+        'verified',
         'role:admin',
         \Opcodes\LogViewer\Http\Middleware\AuthorizeLogViewer::class,
     ],
@@ -120,6 +121,7 @@ return [
     'api_middleware' => [
         'web',
         'auth',
+        'verified',
         'role:admin',
         \Opcodes\LogViewer\Http\Middleware\AuthorizeLogViewer::class,
     ],

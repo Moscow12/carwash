@@ -3,6 +3,7 @@
 namespace App\Livewire\Dashboard\Users;
 
 use App\Models\User;
+use App\Support\EmailVerification;
 use App\Support\UserActivity;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -116,11 +117,12 @@ class Index extends Component
         }
 
         if ($this->editMode) {
-            User::find($this->userId)->update($data);
-            session()->flash('success', __('User updated successfully.'));
+            $user = User::findOrFail($this->userId);
+            $user->update($data);
+            session()->flash('success', __('User updated successfully.').EmailVerification::sendIfNew($user));
         } else {
-            User::create($data);
-            session()->flash('success', __('User created successfully.'));
+            $user = User::create($data);
+            session()->flash('success', __('User created successfully.').EmailVerification::sendIfNew($user));
         }
 
         $this->closeModal();

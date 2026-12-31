@@ -40,6 +40,7 @@
 
         <!-- container -->
         <div class="custom-container">
+          @include('components.layouts.partials.verify-email-alert')
           @if (session()->has('subscription_warning'))
             <div class="alert alert-warning alert-dismissible fade show" role="alert">
               <i class="ti ti-alert-triangle me-2"></i>{{ session('subscription_warning') }}

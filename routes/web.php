@@ -78,6 +78,10 @@ Route::get('/shop/{business}', ShopDetails::class)->name('site.shop');
 Route::get('/forgot-password', ForgotPassword::class)->name('password.request');
 Route::get('/reset-password/{token}', ResetPassword::class)->name('password.reset');
 
+// Email verification: once after registering, and again after changing the address
+Route::get('/email/verify', \App\Livewire\Sitepg\VerifyEmail::class)->middleware('auth')->name('verification.notice');
+Route::get('/email/verify/{id}/{hash}', \App\Http\Controllers\Auth\VerifyEmailController::class)->middleware('throttle:20,1')->name('verification.verify');
+
 // Admin Authentication
 use App\Http\Controllers\Auth\LoginController;
 use App\Livewire\Owner\Expenses\Category;
@@ -136,7 +140,7 @@ Route::match(['get', 'post'], '/admin/logout', function () {
 })->name('admin.logout');
 
 // Admin Dashboard (Protected Routes - Admin Only)
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
+Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/', DashboardIndex::class)->name('admin.dashboard');
 
     // User Management
@@ -167,10 +171,10 @@ Route::get('/subscriptions/callback', SubscriptionsCallbackController::class)->n
 Route::match(['get', 'post'], '/subscriptions/ipn', SubscriptionsIpnController::class)->name('subscriptions.ipn');
 
 // Owner/Staff profile — outside the subscription gate so it stays reachable when a plan lapses.
-Route::middleware(['auth', 'role:owner,staff'])->get('/owner/profile', ProfileIndex::class)->name('owner.profile');
+Route::middleware(['auth', 'verified', 'role:owner,staff'])->get('/owner/profile', ProfileIndex::class)->name('owner.profile');
 
 // Owner Dashboard (Protected Routes - Owner and Staff)
-Route::middleware(['auth', 'role:owner,staff', 'subscription.active'])->prefix('owner')->group(function () {
+Route::middleware(['auth', 'verified', 'role:owner,staff', 'subscription.active'])->prefix('owner')->group(function () {
     Route::get('/', OwnerDashboard::class)->name('owner.dashboard');
     Route::get('/subscription', OwnerSubscription::class)->can('manage_subscription')->name('owner.subscription');
     Route::get('/sales/dashboard', OwnerSalesDashboard::class)->middleware('module:pos')->can('view_sale')->name('owner.sales.dashboard');
@@ -319,7 +323,7 @@ Route::middleware(['auth', 'role:owner,staff', 'subscription.active'])->prefix('
 });
 
 // Customer Dashboard (Protected Routes - Customer Only)
-Route::middleware(['auth', 'role:customer'])->prefix('customer')->group(function () {
+Route::middleware(['auth', 'verified', 'role:customer'])->prefix('customer')->group(function () {
     Route::get('/', CustomerDashboard::class)->name('customer.dashboard');
     Route::get('/businesses', BrowseBusinesses::class)->name('customer.businesses');
     Route::get('/businesses/{id}', BusinessDetails::class)->name('customer.business.details');

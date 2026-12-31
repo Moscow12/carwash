@@ -110,6 +110,9 @@ return [
     |
     */
 
+    // Minutes that an emailed verification link stays valid
+    'verification' => ['expire' => 60 * 24],
+
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
 ];

@@ -58,6 +58,10 @@
                                         </div>
                                     @endif
 
+                                    @if (session('error'))
+                                        <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
+                                    @endif
+
                                     <form wire:submit.prevent="login" class="auth-form" x-data="{ show: false }" @submit="show = false">
                                         <div class="row g-4">
                                         <div class="col-12">

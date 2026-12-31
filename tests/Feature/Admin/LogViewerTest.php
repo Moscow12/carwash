@@ -9,7 +9,7 @@ class LogViewerTest extends TestCase
 {
     private function signIn(string $role, string $status = 'active'): static
     {
-        return $this->actingAs((new User)->forceFill(['id' => $role, 'name' => 'Test', 'email' => 'test@example.com', 'role' => $role, 'status' => $status]));
+        return $this->actingAs((new User)->forceFill(['id' => $role, 'name' => 'Test', 'email' => 'test@example.com', 'role' => $role, 'status' => $status, 'email_verified_at' => now()]));
     }
 
     public function test_an_admin_can_open_it_from_the_menu_and_read_the_log_files(): void

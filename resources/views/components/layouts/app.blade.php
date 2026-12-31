@@ -34,6 +34,7 @@
 
         <!-- container -->
         <div class="custom-container">
+          @include('components.layouts.partials.verify-email-alert')
           
           {{ $slot }}
 

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Owner\Staffs;
 
+use App\Support\EmailVerification;
 use App\Support\FriendlyError;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
@@ -195,6 +196,8 @@ class Index extends Component
 
         $this->validate($rules);
 
+        $user = null;
+
         try {
             DB::beginTransaction();
 
@@ -286,6 +289,12 @@ class Index extends Component
             }
 
             DB::commit();
+
+            // Only after the commit, so that no link is sent for an account that was not saved
+            if ($user && $sent = EmailVerification::sendIfNew($user)) {
+                session()->flash('message', session('message').$sent);
+            }
+
             $this->closeModal();
             $this->loadStats();
         } catch (\Illuminate\Database\QueryException $e) {
