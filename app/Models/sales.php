@@ -146,14 +146,26 @@ class sales extends Model
             ->when($filters['to'] ?? null, fn ($q, $to) => $q->whereDate('sales.sale_date', '<=', $to))
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($query) use ($search) {
-                    $query->whereHas('customer', fn ($cq) => $cq->where('name', 'like', "%{$search}%"))
+                    $query->whereHas('customer', fn ($cq) => $cq->where(fn ($q) => $q->where('name', 'like', "%{$search}%")->orWhere('phone', 'like', "%{$search}%")))
                         ->orWhereHas('items', fn ($iq) => $iq->where('plate_number', 'like', "%{$search}%"));
+
+                    // An invoice number is the start of the sale's id, see getInvoiceNumberAttribute()
+                    if (preg_match('/^(?:inv-([0-9a-f]+)|([0-9a-f]{8}))$/i', $search, $invoice)) {
+                        $query->orWhere('sales.id', 'like', ($invoice[2] ?? $invoice[1]).'%');
+                    }
                 });
             });
     }
 
+    /** The sales that count in totals: canceled ones only when the list is about them. */
+    public function scopeCounted($query, array $filters)
+    {
+        return $query->when(($filters['sale_status'] ?? null) !== 'canceled', fn ($q) => $q->where('sales.sale_status', '!=', 'canceled'));
+    }
+
     /**
      * Count, total, paid and unpaid for every sale matched by a (filtered) query, in one SQL query.
+     * Paid is what was kept towards the sales, without change given back, so paid and unpaid add up to the total.
      *
      * @return array{count: int, total: float, paid: float, unpaid: float}
      */
@@ -166,7 +178,6 @@ class sales extends Model
             ->leftJoinSub($payments, 'sale_paid', 'sale_paid.sale_id', '=', 'sales.id')
             ->selectRaw('COUNT(*) as sale_count')
             ->selectRaw('COALESCE(SUM(sales.total_amount), 0) as total_amount_sum')
-            ->selectRaw('COALESCE(SUM(sale_paid.paid), 0) as paid_sum')
             ->selectRaw('COALESCE(SUM(CASE WHEN sales.total_amount > COALESCE(sale_paid.paid, 0) THEN sales.total_amount - COALESCE(sale_paid.paid, 0) ELSE 0 END), 0) as unpaid_sum')
             ->toBase()
             ->first();
@@ -174,7 +185,7 @@ class sales extends Model
         return [
             'count' => (int) ($row->sale_count ?? 0),
             'total' => (float) ($row->total_amount_sum ?? 0),
-            'paid' => (float) ($row->paid_sum ?? 0),
+            'paid' => round((float) ($row->total_amount_sum ?? 0) - (float) ($row->unpaid_sum ?? 0), 2),
             'unpaid' => (float) ($row->unpaid_sum ?? 0),
         ];
     }
@@ -195,9 +206,9 @@ class sales extends Model
         return max(0, $this->total_amount - $this->total_paid);
     }
 
-    public function getItemsCountAttribute()
+    public function getItemsCountAttribute($value)
     {
-        return $this->items()->count();
+        return $value ?? $this->items()->count(); // already there after withCount('items')
     }
 
     public function getSaleStatusBadgeClassAttribute()

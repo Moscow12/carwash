@@ -99,30 +99,21 @@ class Dashboard extends Component
     }
 
     /**
-     * Revenue for each hour of one day. Hours still to come are left out.
+     * Revenue for each hour of one day.
      *
      * @param  Collection<int, string>  $businessIds
      * @return Collection<int, array{short: string, label: string, revenue: float}>
      */
     private function hourlyRevenue(Collection $businessIds, Carbon $day): Collection
     {
-        $hours = array_fill(0, 24, 0.0);
+        $rows = collect();
         foreach ($this->revenueSources() as [$query, $date, $amount]) {
-            foreach ($this->inPeriod($query, $date, $businessIds, $day, $day)
+            $rows->push(...$this->inPeriod($query, $date, $businessIds, $day, $day)
                 ->selectRaw("SUBSTR({$date}, 12, 2) as part, SUM({$amount}) as total")->groupBy('part')
-                ->toBase()->get() as $row) {
-                $hours[(int) $row->part] += (float) $row->total;
-            }
+                ->toBase()->get());
         }
-        $busy = array_keys(array_filter($hours));
-        $last = max($day->isToday() ? now()->hour : 23, $busy ? max($busy) : 0);
 
-        // The night is only shown when something was sold in it
-        return collect(range(min($last, 6, $busy ? min($busy) : 6), $last))->map(fn (int $hour) => [
-            'short' => sprintf('%02d:00', $hour),
-            'label' => sprintf('%02d:00 – %02d:59', $hour, $hour),
-            'revenue' => round($hours[$hour], 2),
-        ]);
+        return $this->perHour($rows, 'part', $day, fn (Collection $rows) => ['revenue' => round((float) $rows->sum('total'), 2)]);
     }
 
     /**

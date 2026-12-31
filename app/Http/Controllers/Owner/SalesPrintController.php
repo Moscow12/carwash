@@ -33,7 +33,7 @@ class SalesPrintController extends Controller
 
         return view('owner.sales.print.list', [
             'sales' => $sales,
-            'totals' => sales::totalsFor($filtered),
+            'totals' => sales::totalsFor((clone $filtered)->counted($filters)),
             'filters' => $filters,
             'business' => $business,
         ]);

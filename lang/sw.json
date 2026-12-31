@@ -5071,5 +5071,15 @@
     "Share of revenue": "Sehemu ya mapato",
     "Revenue by hour": "Mapato kwa saa",
     "Revenue over time": "Mapato kwa muda",
-    ":active of :count with activity": ":active kati ya :count zina shughuli"
+    ":active of :count with activity": ":active kati ya :count zina shughuli",
+    ":amount left to pay": ":amount bado kulipwa",
+    ":count canceled sale is not counted in the totals.|:count canceled sales are not counted in the totals.": "Mauzo :count yaliyoghairiwa hayajahesabiwa kwenye jumla.|Mauzo :count yaliyoghairiwa hayajahesabiwa kwenye jumla.",
+    "All sales": "Mauzo yote",
+    "Canceled sales are listed but not counted in the totals.": "Mauzo yaliyoghairiwa yameorodheshwa lakini hayajahesabiwa kwenye jumla.",
+    "Click a status to see only those sales": "Bofya hali kuona mauzo hayo tu",
+    "Collected from customers": "Zilizokusanywa kutoka kwa wateja",
+    "Customer, phone, plate or invoice": "Mteja, simu, namba ya gari au ankara",
+    "Customers still have to pay this": "Wateja bado wanadaiwa kiasi hiki",
+    "Sales by hour": "Mauzo kwa saa",
+    "Without canceled sales": "Bila mauzo yaliyoghairiwa"
 }

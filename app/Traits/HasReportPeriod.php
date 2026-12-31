@@ -165,4 +165,23 @@ trait HasReportPeriod
 
         return $points;
     }
+
+    /**
+     * Points for a line chart of one day, one per hour. Hours still to come are left out.
+     *
+     * @param  Collection<int, array<string, mixed>|object>  $rows  rows with their hour in $key
+     * @param  callable(Collection): array<string, mixed>  $point  the values of one point, from the rows that fall in it
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function perHour(Collection $rows, string $key, Carbon $day, callable $point): Collection
+    {
+        $hours = $rows->groupBy(fn ($row) => (int) data_get($row, $key));
+        $last = max($day->isToday() ? now()->hour : 23, $hours->keys()->max() ?? 0);
+
+        // The night is only shown when something happened in it
+        return collect(range(min($last, 6, $hours->keys()->min() ?? 6), $last))->map(fn (int $hour) => [
+            'short' => sprintf('%02d:00', $hour),
+            'label' => sprintf('%02d:00 – %02d:59', $hour, $hour),
+        ] + $point($hours->get($hour, collect())));
+    }
 }

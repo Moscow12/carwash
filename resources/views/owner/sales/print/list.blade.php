@@ -40,8 +40,8 @@
         <tbody>
             @forelse($sales as $sale)
                 @php
-                    $paid = (float) $sale->payments->sum('amount');
-                    $unpaid = max(0, (float) $sale->total_amount - $paid);
+                    $paid = min((float) $sale->total_amount, (float) $sale->payments->sum('amount')); // without change given back
+                    $unpaid = (float) $sale->total_amount - $paid;
                 @endphp
                 <tr>
                     <td>{{ $loop->iteration }}</td>
@@ -76,4 +76,7 @@
             </tfoot>
         @endif
     </table>
+    @if(($filters['sale_status'] ?? null) !== 'canceled' && $sales->contains('sale_status', 'canceled'))
+        <p class="muted">{{ __('Canceled sales are listed but not counted in the totals.') }}</p>
+    @endif
 @endsection

@@ -1,18 +1,68 @@
-<div class="container-fluid py-4">
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h4 class="mb-1">{{ __('Sales') }}</h4>
-            <p class="text-muted mb-0">{{ __('View and manage all sales transactions') }}</p>
+<div class="owner-dashboard owner-report">
+    @include('livewire.owner.partials.dashboard-styles')
+    @include('livewire.owner.reports.partials.styles')
+
+    @if(! $business_id)
+        <h3 class="mb-4">{{ __('Sales') }}</h3>
+        <div class="card shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="ti ti-building-store display-5 text-muted d-block mb-3"></i>
+                <h5>{{ __('No business yet') }}</h5>
+            </div>
         </div>
-        <div class="d-flex gap-2">
-            <a href="{{ route('owner.posscreen') }}" class="btn btn-primary">
-                <i class="ti ti-plus me-1"></i> {{ __('New Sale (POS)') }}
-            </a>
+    @else
+    @php
+        $money = $format->money(...);
+        $dates = $format->dates(...);
+        $oneDay = $from->isSameDay($to);
+        $filtered = $filters['search'] || $filters['sale_status'] || $filters['payment_status'];
+        // Changes with the filters, so the charts and numbers animate again
+        $slice = md5(json_encode($filters));
+        $loading = 'business_id, date_filter, start_date, end_date, search, sale_status, payment_status, filterPayment, resetFilters';
+        $statuses = [
+            'paid' => ['label' => __('Paid'), 'tone' => 'success'],
+            'partial' => ['label' => __('Partial'), 'tone' => 'warning'],
+            'unpaid' => ['label' => __('Unpaid'), 'tone' => 'danger'],
+        ];
+        $saleStatuses = [
+            'completed' => ['label' => __('Completed'), 'tone' => 'success'],
+            'pending' => ['label' => __('Pending'), 'tone' => 'warning'],
+            'canceled' => ['label' => __('Canceled'), 'tone' => 'secondary'],
+        ];
+    @endphp
+
+    {{-- Header and period --}}
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-3">
+        <div>
+            <h3 class="mb-1">{{ __('Sales') }}</h3>
+            <p class="text-muted mb-0">
+                <i class="ti ti-calendar-event me-1"></i>{{ $dates($from, $to) }}
+                <span wire:loading wire:target="{{ $loading }}" class="spinner-border spinner-border-sm text-primary ms-2" role="status" aria-label="{{ __('Loading...') }}"></span>
+            </p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            @if(count($businesses) > 1)
+                <select wire:model.live="business_id" class="form-select w-auto" aria-label="{{ __('Business') }}">
+                    <option value="all">{{ __('All Businesses') }}</option>
+                    @foreach($businesses as $id => $name)
+                        <option value="{{ $id }}">{{ $name }}</option>
+                    @endforeach
+                </select>
+            @endif
+            <select wire:model.live="date_filter" class="form-select w-auto" aria-label="{{ __('Period') }}">
+                @foreach($periods as $key => $label)
+                    <option value="{{ $key }}">{{ $label }}</option>
+                @endforeach
+            </select>
+            @if($date_filter === 'custom')
+                <input type="date" wire:model.live.debounce.500ms="start_date" class="form-control w-auto" aria-label="{{ __('Start Date') }}">
+                <input type="date" wire:model.live.debounce.500ms="end_date" class="form-control w-auto" aria-label="{{ __('End Date') }}">
+            @endif
+            <a href="{{ route('owner.posscreen') }}" class="btn btn-primary"><i class="ti ti-plus me-1"></i>{{ __('New Sale (POS)') }}</a>
         </div>
     </div>
 
-    <!-- Flash Messages -->
+    {{-- Flash messages --}}
     @if (session()->has('message'))
         <div class="alert alert-success alert-dismissible fade show" role="alert">
             <i class="ti ti-check me-2"></i>{{ session('message') }}
@@ -26,273 +76,240 @@
         </div>
     @endif
 
-    <!-- Summary Cards -->
-    <div class="row g-3 mb-4">
-        <div class="col-md-3">
-            <div class="card border-0 shadow-sm bg-primary text-white h-100" role="button" wire:click="$set('paymentStatusFilter', '')">
+    <div wire:loading.class="opacity-50" wire:target="{{ $loading }}" style="transition: opacity .15s;">
+
+    {{-- Headline numbers --}}
+    @php
+        $versus = __('vs :dates', ['dates' => $dates($previousFrom, $previousTo)]);
+        $cards = [
+            ['key' => 'total', 'label' => __('Total Sales'), 'icon' => 'ti-cash', 'tone' => 'primary', 'note' => __('Without canceled sales')],
+            ['key' => 'count', 'label' => __('Number of sales'), 'icon' => 'ti-receipt', 'tone' => 'info', 'note' => __('Average sale').': '.$money($totals['count'] > 0 ? $totals['total'] / $totals['count'] : 0)],
+            ['key' => 'paid', 'label' => __('Paid Amount'), 'icon' => 'ti-circle-check', 'tone' => 'success', 'note' => __('Collected from customers')],
+            ['key' => 'unpaid', 'label' => __('Unpaid Amount'), 'icon' => 'ti-clock', 'tone' => 'danger', 'note' => __('Customers still have to pay this')],
+        ];
+        if ($filters['sale_status'] === 'canceled') {
+            $cards[0]['note'] = __('Canceled');
+        }
+    @endphp
+    <div class="row g-3 mb-3">
+        @foreach($cards as $card)
+            <div class="col-6 col-xl-3" wire:key="kpi-{{ $card['key'] }}">
+                @include('livewire.owner.reports.partials.kpi-card', $card + [
+                    'value' => $totals[$card['key']],
+                    'text' => $card['key'] === 'count' ? number_format($totals['count']) : $format->whole($totals[$card['key']]),
+                    'affixes' => $card['key'] === 'count' ? ['', ''] : $format->affixes(),
+                    'change' => $changes[$card['key']],
+                    'good' => ($changes[$card['key']] >= 0) === ($card['key'] !== 'unpaid'),
+                ])
+            </div>
+        @endforeach
+    </div>
+
+    <div class="row g-3 mb-3">
+        {{-- Sales over time --}}
+        <div class="col-xl-8">
+            <div class="card shadow-sm h-100" style="animation-delay: 240ms">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
                         <div>
-                            <p class="mb-1 opacity-75 small">{{ __('Total Sales') }}</p>
-                            <h3 class="mb-0">{{ number_format($totalSales) }}</h3>
-                            <small class="opacity-75">{{ __('transactions') }}</small>
+                            <h5 class="mb-1">{{ $oneDay ? __('Sales by hour') : __('Sales over time') }}</h5>
+                            <small class="text-muted">{{ $dates($from, $to) }}</small>
                         </div>
-                        <div class="bg-white bg-opacity-25 rounded-circle p-3">
-                            <i class="ti ti-receipt fs-4"></i>
-                        </div>
+                        @if($totals['total'] > 0)
+                            @php $best = $trend->sortByDesc('sales')->first(); @endphp
+                            <div><small class="text-muted d-block">{{ __('Best') }}</small><span class="fw-semibold">{{ $best['label'] }} · {{ $money($best['sales']) }}</span></div>
+                        @endif
                     </div>
+                    @if($totals['total'] > 0)
+                        @include('livewire.owner.reports.partials.line-chart', [
+                            'label' => __('Sales over time. Use the left and right arrow keys to read each point.'),
+                            'series' => ['sales' => ['label' => __('Sales'), 'colour' => 'var(--series-revenue)', 'area' => true]],
+                        ])
+                    @else
+                        <div class="text-center text-muted py-5"><i class="ti ti-chart-line fs-1 d-block mb-2"></i>{{ __('No sales in this period.') }}</div>
+                    @endif
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card border-0 shadow-sm bg-success text-white h-100" role="button" wire:click="$set('paymentStatusFilter', '')">
+
+        {{-- How far the sales are paid; a status filters the list --}}
+        <div class="col-xl-4">
+            <div class="card shadow-sm h-100" style="animation-delay: 300ms">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <p class="mb-1 opacity-75 small">{{ __('Total Revenue') }}</p>
-                            <h3 class="mb-0">TZS {{ number_format($totalRevenue, 2) }}</h3>
-                            <small class="opacity-75">{{ __('expected') }}</small>
-                        </div>
-                        <div class="bg-white bg-opacity-25 rounded-circle p-3">
-                            <i class="ti ti-currency-dollar fs-4"></i>
-                        </div>
+                    @php $allPayments = $payments->sum('total'); @endphp
+                    <h5 class="mb-1">{{ __('Payment Status') }}</h5>
+                    <small class="text-muted d-block mb-4">{{ __('Click a status to see only those sales') }}</small>
+                    <div class="d-flex mb-3" style="height: 20px; gap: 2px;" aria-hidden="true">
+                        @if($allPayments > 0)
+                            @foreach($statuses as $key => $status)
+                                @if($payments[$key]['total'] > 0)
+                                    <span class="rounded-1 bg-{{ $status['tone'] }}" style="width: {{ round($payments[$key]['total'] / $allPayments * 100, 2) }}%; min-width: 3px;"></span>
+                                @endif
+                            @endforeach
+                        @else
+                            <span class="rounded-1 w-100" style="background: var(--ds-secondary-bg)"></span>
+                        @endif
                     </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card border-0 shadow-sm bg-info text-white h-100" role="button" wire:click="$set('paymentStatusFilter', 'paid')">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <p class="mb-1 opacity-75 small">{{ __('Paid Amount') }}</p>
-                            <h3 class="mb-0">TZS {{ number_format($paidSales, 2) }}</h3>
-                            <small class="opacity-75">{{ __('collected') }}</small>
-                        </div>
-                        <div class="bg-white bg-opacity-25 rounded-circle p-3">
-                            <i class="ti ti-check fs-4"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card border-0 shadow-sm bg-danger text-white h-100" role="button" wire:click="$set('paymentStatusFilter', 'unpaid')">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <p class="mb-1 opacity-75 small">{{ __('Unpaid Amount') }}</p>
-                            <h3 class="mb-0">TZS {{ number_format($unpaidSales, 2) }}</h3>
-                            <small class="opacity-75">{{ __(':count pending', ['count' => $unpaidSalesCount + $partialSalesCount]) }}</small>
-                        </div>
-                        <div class="bg-white bg-opacity-25 rounded-circle p-3">
-                            <i class="ti ti-clock fs-4"></i>
-                        </div>
+                    <div class="d-grid gap-2">
+                        @foreach($statuses as $key => $status)
+                            <button type="button" class="option-row" wire:key="payment-{{ $key }}" wire:click="filterPayment('{{ $key }}')" aria-pressed="{{ $payment_status === $key ? 'true' : 'false' }}">
+                                <span class="rounded-1 flex-shrink-0 bg-{{ $status['tone'] }}" style="width: 10px; height: 10px;"></span>
+                                <span class="flex-grow-1">
+                                    <span class="d-block fw-medium">{{ $status['label'] }}</span>
+                                    <small class="text-muted">{{ trans_choice(':count sale|:count sales', $payments[$key]['count'], ['count' => number_format($payments[$key]['count'])]) }}</small>
+                                </span>
+                                <span class="text-end">
+                                    <span class="d-block num fw-semibold">{{ $money($payments[$key]['total']) }}</span>
+                                    @if($payments[$key]['unpaid'] > 0 && $key === 'partial')
+                                        <small class="text-danger">{{ __(':amount left to pay', ['amount' => $money($payments[$key]['unpaid'])]) }}</small>
+                                    @endif
+                                </span>
+                            </button>
+                        @endforeach
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Filters -->
-    <div class="card border-0 shadow-sm mb-4">
+    {{-- The sales themselves --}}
+    <div class="card shadow-sm" style="animation-delay: 360ms">
         <div class="card-body">
-            <div class="row g-3 align-items-end">
-                <div class="col-md-2">
-                    <label class="form-label">{{ __('Business') }}</label>
-                    <select wire:model.live="selectedBusiness" class="form-select">
-                        <option value="">{{ __('All Businesses') }}</option>
-                        @foreach($businesses as $business)
-                            <option value="{{ $business->id }}">{{ $business->name }}</option>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                <div>
+                    <h5 class="mb-1">{{ __('All sales') }}</h5>
+                    <small class="text-muted">{{ __('Amounts in :currency.', ['currency' => $format->currency()]) }}</small>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <input type="search" wire:model.live.debounce.300ms="search" class="form-control form-control-sm w-auto" style="min-width: 240px;" maxlength="100" placeholder="{{ __('Customer, phone, plate or invoice') }}" aria-label="{{ __('Search') }}">
+                    <select wire:model.live="sale_status" class="form-select form-select-sm w-auto" aria-label="{{ __('Sale Status') }}">
+                        <option value="">{{ __('All Status') }}</option>
+                        @foreach($saleStatuses as $key => $status)
+                            <option value="{{ $key }}">{{ $status['label'] }}</option>
                         @endforeach
                     </select>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label">{{ __('Sale Status') }}</label>
-                    <select wire:model.live="saleStatusFilter" class="form-select">
-                        <option value="">{{ __('All Status') }}</option>
-                        <option value="completed">{{ __('Completed') }}</option>
-                        <option value="pending">{{ __('Pending') }}</option>
-                        <option value="canceled">{{ __('Canceled') }}</option>
+                    <select class="form-select form-select-sm w-auto" wire:model.live="perPage" aria-label="{{ __('Rows per page') }}">
+                        @foreach([10, 25, 50, 100] as $size)
+                            <option value="{{ $size }}">{{ $size }}</option>
+                        @endforeach
                     </select>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label">{{ __('Payment Status') }}</label>
-                    <select wire:model.live="paymentStatusFilter" class="form-select">
-                        <option value="">{{ __('All Status') }}</option>
-                        <option value="paid">{{ __('Paid') }}</option>
-                        <option value="unpaid">{{ __('Unpaid') }}</option>
-                        <option value="partial">{{ __('Partial') }}</option>
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label small">{{ __('From Date') }}</label>
-                    <input type="date" wire:model.live="dateFrom" class="form-control">
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label small">{{ __('To Date') }}</label>
-                    <input type="date" wire:model.live="dateTo" class="form-control">
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label small">{{ __('Search') }}</label>
-                    <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="{{ __('Customer, plate...') }}">
+                    <a href="{{ route('owner.sales.print', array_filter($filters)) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary" title="{{ __('Opens a printable report of all sales matching these filters') }}">
+                        <i class="ti ti-printer me-1"></i>{{ __('Print report') }}
+                    </a>
                 </div>
             </div>
-        </div>
-    </div>
 
-    <!-- Sales Table -->
-    <div class="card border-0 shadow-sm">
-        <div class="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <div class="d-flex align-items-center gap-2">
-                <label class="mb-0 small text-muted">{{ __('Show') }}</label>
-                <select wire:model.live="perPage" class="form-select form-select-sm" style="width: auto;">
-                    <option value="25">25</option>
-                    <option value="50">50</option>
-                    <option value="100">100</option>
-                    <option value="250">250</option>
-                    <option value="all">{{ __('All') }}</option>
-                </select>
-                <label class="mb-0 small text-muted">{{ __('entries') }}</label>
-            </div>
-            <div class="d-flex align-items-center gap-3">
-                <span class="text-muted small">
-                    {{ __('Showing :first_item to :last_item of :count transactions', ['first_item' => $sales->firstItem() ?? 0, 'last_item' => $sales->lastItem() ?? 0, 'count' => $sales->total()]) }}
-                </span>
-                <a href="{{ route('owner.sales.print', array_filter($this->listFilters())) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary" title="{{ __('Opens a printable report of all sales matching these filters') }}">
-                    <i class="ti ti-printer me-1"></i> {{ __('Print report') }}
-                </a>
-            </div>
-        </div>
-        <div class="card-body p-0">
-            <div class="table-responsive" style="max-height: 60vh; overflow-y: auto;">
-                <table class="table table-hover table-striped mb-0">
-                    <thead class="table-light position-sticky top-0" style="z-index: 1;">
-                        <tr>
-                            <th style="width: 60px;">{{ __('S/N') }}</th>
-                            <th>{{ __('Invoice') }}</th>
-                            <th>{{ __('Date') }}</th>
-                            <th>{{ __('Customer') }}</th>
-                            <th>{{ __('Items') }}</th>
-                            <th class="text-end">{{ __('Total') }}</th>
-                            <th class="text-end">{{ __('Paid') }}</th>
-                            <th class="text-end">{{ __('Unpaid') }}</th>
-                            <th class="text-center">{{ __('Status') }}</th>
-                            <th class="text-center">{{ __('Actions') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($sales as $sale)
-                            @php
-                                $paidAmount = (float) $sale->payments->sum('amount');
-                                $unpaidAmount = max(0, (float) $sale->total_amount - $paidAmount);
-                            @endphp
-                            <tr wire:key="sale-{{ $sale->id }}">
-                                <td class="text-muted">{{ $sales->firstItem() + $loop->index }}</td>
-                                <td>
-                                    <span class="fw-medium text-primary">{{ $sale->invoice_number }}</span>
-                                    <br>
-                                    <small class="text-muted">{{ __($sale->sale_type) }}</small>
-                                </td>
-                                <td class="text-nowrap">
-                                    {{ $sale->sale_date ? $sale->sale_date->translatedFormat('M d, Y') : '-' }}
-                                    <br>
-                                    <small class="text-muted">{{ $sale->sale_date ? $sale->sale_date->format('H:i') : '' }}</small>
-                                </td>
-                                <td>
-                                    @if($sale->customer)
-                                        <span class="fw-medium">{{ Str::limit($sale->customer->name, 15) }}</span>
-                                        <br>
-                                        <small class="text-muted">{{ $sale->customer->phone ?? '' }}</small>
-                                    @else
-                                        <span class="text-muted">{{ __('Walk-in') }}</span>
-                                    @endif
-                                </td>
-                                <td>
-                                    @php $itemCount = $sale->items_count; @endphp
-                                    <span class="badge bg-secondary">{{ $itemCount }}</span>
-                                    @if($sale->items->first())
-                                        <br>
-                                        <small class="text-muted">{{ Str::limit($sale->items->first()->item->name ?? '', 12) }}</small>
-                                    @endif
-                                </td>
-                                <td class="text-end fw-bold text-nowrap">TZS {{ number_format($sale->total_amount, 2) }}</td>
-                                <td class="text-end text-success fw-medium text-nowrap">TZS {{ number_format($paidAmount, 2) }}</td>
-                                <td class="text-end {{ $unpaidAmount > 0 ? 'text-danger fw-bold' : 'text-muted' }} text-nowrap">
-                                    TZS {{ number_format($unpaidAmount, 2) }}
-                                </td>
-                                <td class="text-center">
-                                    <span class="badge bg-{{ $sale->sale_status_badge_class }} mb-1">
-                                        {{ __(ucfirst($sale->sale_status)) }}
-                                    </span>
-                                    <br>
-                                    <span class="badge bg-{{ $sale->payment_status_badge_class }}">
-                                        {{ __(ucfirst($sale->payment_status)) }}
-                                    </span>
-                                </td>
-                                <td class="text-center">
-                                    <div class="btn-group btn-group-sm">
-                                        <button wire:click="viewSale('{{ $sale->id }}')" class="btn btn-outline-primary" title="{{ __('View Details') }}">
-                                            <i class="ti ti-eye"></i>
-                                        </button>
-                                        <button wire:click="showReceipt('{{ $sale->id }}')" class="btn btn-outline-info" title="{{ __('Print Receipt') }}">
-                                            <i class="ti ti-printer"></i>
-                                        </button>
-                                        @if($sale->payment_status === 'unpaid' || $sale->payment_status === 'partial')
-                                            <button wire:click="openAddPaymentModal('{{ $sale->id }}')" class="btn btn-outline-success" title="{{ __('Add Payment') }}">
-                                                <i class="ti ti-cash"></i>
-                                            </button>
-                                        @endif
-                                        @if($sale->sale_status !== 'canceled')
-                                            <button wire:click="cancelSale('{{ $sale->id }}')" wire:confirm="{{ __('Are you sure you want to cancel this sale?') }}" class="btn btn-outline-danger" title="{{ __('Cancel Sale') }}">
-                                                <i class="ti ti-x"></i>
-                                            </button>
-                                        @endif
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
+            @if($filtered || $canceled > 0)
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3 small">
+                    @if($filters['search'])
+                        <button type="button" class="btn btn-sm btn-light rounded-pill" wire:key="chip-search" wire:click="$set('search', '')" title="{{ __('Remove') }}">“{{ $filters['search'] }}” <i class="ti ti-x ms-1"></i></button>
+                    @endif
+                    @if($filters['sale_status'])
+                        <button type="button" class="btn btn-sm btn-light rounded-pill" wire:key="chip-sale" wire:click="$set('sale_status', '')" title="{{ __('Remove') }}">{{ $saleStatuses[$filters['sale_status']]['label'] }} <i class="ti ti-x ms-1"></i></button>
+                    @endif
+                    @if($filters['payment_status'])
+                        <button type="button" class="btn btn-sm btn-light rounded-pill" wire:key="chip-payment" wire:click="$set('payment_status', '')" title="{{ __('Remove') }}">{{ $statuses[$filters['payment_status']]['label'] }} <i class="ti ti-x ms-1"></i></button>
+                    @endif
+                    @if($filtered)
+                        <button type="button" class="btn btn-sm btn-link" wire:click="resetFilters">{{ __('Reset Filters') }}</button>
+                    @endif
+                    @if($canceled > 0)
+                        <span class="text-muted">{{ trans_choice(':count canceled sale is not counted in the totals.|:count canceled sales are not counted in the totals.', $canceled) }}
+                            <button type="button" class="btn btn-sm btn-link p-0 align-baseline" wire:click="$set('sale_status', 'canceled')">{{ __('Show') }}</button></span>
+                    @endif
+                </div>
+            @endif
+
+            <div wire:loading.class="opacity-50" wire:target="sortTable, perPage, gotoPage, nextPage, previousPage" style="transition: opacity .15s;">
+                @if($rows->isEmpty())
+                    <div class="text-center text-muted py-5"><i class="ti ti-receipt-off fs-1 d-block mb-2"></i>{{ __('No sales found for the selected filters') }}</div>
+                @else
+                <div class="table-responsive" wire:key="table-{{ $slice }}">
+                    <table class="table table-hover align-middle mb-0 breakdown">
+                        <thead>
                             <tr>
-                                <td colspan="10" class="text-center py-5">
-                                    <div class="text-muted">
-                                        <i class="ti ti-receipt-off fs-1 d-block mb-2"></i>
-                                        {{ __('No sales found for the selected filters') }}
-                                    </div>
-                                </td>
+                                <th style="width: 48px;">#</th>
+                                <th>{{ __('Invoice') }}</th>
+                                @include('livewire.owner.partials.sort-header', ['field' => 'date', 'label' => __('Date')])
+                                <th>{{ __('Customer') }}</th>
+                                <th>{{ __('Items') }}</th>
+                                @include('livewire.owner.partials.sort-header', ['field' => 'total', 'label' => __('Total'), 'class' => 'text-end'])
+                                <th class="text-end">{{ __('Paid') }}</th>
+                                @include('livewire.owner.partials.sort-header', ['field' => 'unpaid', 'label' => __('Unpaid'), 'class' => 'text-end'])
+                                <th>{{ __('Status') }}</th>
+                                <th class="text-end">{{ __('Actions') }}</th>
                             </tr>
-                        @endforelse
-                    </tbody>
-                    @if($sales->count() > 0)
-                        <tfoot class="table-light position-sticky bottom-0" style="z-index: 1;">
-                            @if($sales->total() > $sales->count())
-                                <tr class="small">
-                                    <td colspan="5" class="text-end text-muted">{{ __('Page subtotal') }} ({{ trans_choice(':count sale|:count sales', $sales->count()) }})</td>
-                                    <td class="text-end text-nowrap">TZS {{ number_format($pageTotals['total'], 2) }}</td>
-                                    <td class="text-end text-nowrap text-success">TZS {{ number_format($pageTotals['paid'], 2) }}</td>
-                                    <td class="text-end text-nowrap {{ $pageTotals['unpaid'] > 0 ? 'text-danger' : 'text-muted' }}">TZS {{ number_format($pageTotals['unpaid'], 2) }}</td>
-                                    <td colspan="2"></td>
+                        </thead>
+                        <tbody>
+                            @foreach($rows as $sale)
+                                @php
+                                    $isCanceled = $sale->sale_status === 'canceled';
+                                    $paid = min((float) $sale->total_amount, (float) $sale->payments_sum_amount); // without change given back
+                                    $unpaid = (float) $sale->total_amount - $paid;
+                                    $product = $sale->items->first()?->item?->name;
+                                @endphp
+                                <tr wire:key="sale-{{ $sale->id }}" class="{{ $isCanceled ? 'text-muted' : '' }}" style="animation-delay: {{ min($loop->index, 14) * 25 }}ms">
+                                    <td class="text-muted">{{ $rows->firstItem() + $loop->index }}</td>
+                                    <td class="text-nowrap">
+                                        <button type="button" class="btn btn-link p-0 fw-medium" wire:click="viewSale('{{ $sale->id }}')" title="{{ __('View Details') }}">{{ $sale->invoice_number }}</button>
+                                        @if($business_id === 'all')<small class="d-block text-muted">{{ $businesses[$sale->business_id] ?? '' }}</small>@endif
+                                    </td>
+                                    <td class="text-nowrap">{{ $sale->sale_date?->translatedFormat('j M Y') ?? '–' }} <small class="d-block text-muted">{{ $sale->sale_date?->format('H:i') }}</small></td>
+                                    <td>
+                                        @if($sale->customer)
+                                            <span class="fw-medium">{{ $sale->customer->name }}</span>
+                                            <small class="d-block text-muted text-nowrap">{{ $sale->customer->phone }}</small>
+                                        @else
+                                            <span class="text-muted">{{ __('Walk-in') }}</span>
+                                        @endif
+                                    </td>
+                                    <td title="{{ $product }}">{{ \Illuminate\Support\Str::limit($product ?? __('Unknown'), 28) }}@if($sale->items_count > 1) <small class="text-muted text-nowrap">{{ __('+:count more', ['count' => $sale->items_count - 1]) }}</small>@endif</td>
+                                    <td class="text-end num fw-semibold {{ $isCanceled ? 'text-decoration-line-through' : '' }}">{{ $format->plain((float) $sale->total_amount) }}</td>
+                                    <td class="text-end num">{{ $format->plain($paid) }}</td>
+                                    <td class="text-end num {{ $unpaid > 0 && ! $isCanceled ? 'text-danger fw-semibold' : 'text-muted' }}">{{ $unpaid > 0 && ! $isCanceled ? $format->plain($unpaid) : '–' }}</td>
+                                    <td>
+                                        {{-- Only what stands out: a completed sale needs no extra badge --}}
+                                        @if($sale->sale_status !== 'completed')
+                                            <span class="badge bg-{{ $sale->sale_status_badge_class }}-subtle text-{{ $sale->sale_status_badge_class }}">{{ __(ucfirst($sale->sale_status)) }}</span>
+                                        @endif
+                                        @unless($isCanceled)
+                                            <span class="badge bg-{{ $sale->payment_status_badge_class }}-subtle text-{{ $sale->payment_status_badge_class }}">{{ __(ucfirst($sale->payment_status)) }}</span>
+                                        @endunless
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="btn-group btn-group-sm">
+                                            @if(! $isCanceled && in_array($sale->payment_status, ['unpaid', 'partial'], true))
+                                                <button type="button" wire:click="openAddPaymentModal('{{ $sale->id }}')" class="btn btn-outline-success" title="{{ __('Add Payment') }}" aria-label="{{ __('Add Payment') }}"><i class="ti ti-cash"></i></button>
+                                            @endif
+                                            <button type="button" wire:click="viewSale('{{ $sale->id }}')" class="btn btn-outline-secondary" title="{{ __('View Details') }}" aria-label="{{ __('View Details') }}"><i class="ti ti-eye"></i></button>
+                                            <button type="button" wire:click="showReceipt('{{ $sale->id }}')" class="btn btn-outline-secondary" title="{{ __('Print Receipt') }}" aria-label="{{ __('Print Receipt') }}"><i class="ti ti-printer"></i></button>
+                                            @unless($isCanceled)
+                                                <button type="button" wire:click="cancelSale('{{ $sale->id }}')" wire:confirm="{{ __('Are you sure you want to cancel this sale?') }}" class="btn btn-outline-danger" title="{{ __('Cancel Sale') }}" aria-label="{{ __('Cancel Sale') }}"><i class="ti ti-x"></i></button>
+                                            @endunless
+                                        </div>
+                                    </td>
                                 </tr>
-                            @endif
-                            <tr class="fw-bold">
-                                <td colspan="5" class="text-end">{{ __('Total') }} ({{ trans_choice(':count sale|:count sales', $grandTotals['count']) }})</td>
-                                <td class="text-end text-nowrap">TZS {{ number_format($grandTotals['total'], 2) }}</td>
-                                <td class="text-end text-nowrap text-success">TZS {{ number_format($grandTotals['paid'], 2) }}</td>
-                                <td class="text-end text-nowrap {{ $grandTotals['unpaid'] > 0 ? 'text-danger' : 'text-muted' }}">TZS {{ number_format($grandTotals['unpaid'], 2) }}</td>
+                            @endforeach
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="5">{{ __('Total') }} ({{ trans_choice(':count sale|:count sales', $totals['count'], ['count' => number_format($totals['count'])]) }})</td>
+                                <td class="text-end num">{{ $format->plain($totals['total']) }}</td>
+                                <td class="text-end num">{{ $format->plain($totals['paid']) }}</td>
+                                <td class="text-end num {{ $totals['unpaid'] > 0 ? 'text-danger' : '' }}">{{ $format->plain($totals['unpaid']) }}</td>
                                 <td colspan="2"></td>
                             </tr>
                         </tfoot>
-                    @endif
-                </table>
+                    </table>
+                </div>
+                @if($rows->hasPages())
+                    <div class="mt-3">{{ $rows->links() }}</div>
+                @endif
+                @endif
             </div>
         </div>
-        <div class="card-footer bg-transparent d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <div class="text-muted small">
-                {{ __('Total: :count transactions', ['count' => $sales->total()]) }}
-            </div>
-            @if($sales->hasPages())
-                {{ $sales->links() }}
-            @endif
-        </div>
+    </div>
+
     </div>
 
     <!-- Sale Details Modal -->
@@ -447,7 +464,7 @@
                         @endif
                     </div>
                     <div class="modal-footer">
-                        @if($selectedSaleUnpaidAmount > 0)
+                        @if($selectedSaleUnpaidAmount > 0 && $selectedSale['sale_status'] !== 'canceled')
                             <button type="button" class="btn btn-success" wire:click="openAddPaymentModal('{{ $selectedSale['id'] }}')">
                                 <i class="ti ti-cash me-1"></i> {{ __('Add Payment') }}
                             </button>
@@ -725,6 +742,8 @@
             </div>
         </div>
     </div>
+    @endif
+
     @endif
 
     <!-- Receipt Styles -->
