@@ -5,10 +5,8 @@ namespace App\Providers;
 use App\Http\Middleware\EnsureEmailIsVerified;
 use App\Models\User;
 use App\Support\FriendlyError;
-use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Opcodes\LogViewer\Facades\LogViewer;
@@ -36,14 +34,6 @@ class AppServiceProvider extends ServiceProvider
 
         // Also check it on the actions of a page that was already open when the address changed
         Livewire::addPersistentMiddleware(EnsureEmailIsVerified::class);
-
-        VerifyEmail::toMailUsing(fn (User $user, string $url) => (new MailMessage)
-            ->subject(__('Verify Your Email'))
-            ->greeting(__('Hello :name,', ['name' => $user->name]))
-            ->line(__('Please click the button below to confirm that this is your email address.'))
-            ->action(__('Verify Email Address'), $url)
-            ->line(__('This link expires in 24 hours.'))
-            ->line(__('If you did not expect this email, you can ignore it.')));
 
         \Livewire\on('exception', FriendlyError::handleLivewire(...));
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\EmailVerification;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -79,6 +80,12 @@ class User extends Authenticatable implements MustVerifyEmail
     public function mustVerifyEmailNow(): bool
     {
         return ! $this->hasVerifiedEmail() && ! $this->email_verification_optional;
+    }
+
+    /** The address is confirmed with a code, so the framework's own email with a link is never sent. */
+    public function sendEmailVerificationNotification(): void
+    {
+        EmailVerification::send($this);
     }
 
     /** The first page after signing in, by role. */

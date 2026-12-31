@@ -80,7 +80,6 @@ Route::get('/reset-password/{token}', ResetPassword::class)->name('password.rese
 
 // Email verification: once after registering, and again after changing the address
 Route::get('/email/verify', \App\Livewire\Sitepg\VerifyEmail::class)->middleware('auth')->name('verification.notice');
-Route::get('/email/verify/{id}/{hash}', \App\Http\Controllers\Auth\VerifyEmailController::class)->middleware('throttle:20,1')->name('verification.verify');
 
 // Admin Authentication
 use App\Http\Controllers\Auth\LoginController;

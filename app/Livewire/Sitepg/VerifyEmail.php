@@ -12,9 +12,37 @@ class VerifyEmail extends Component
 {
     public string $email = '';
 
+    public string $code = '';
+
     public function mount(): void
     {
-        $this->email = Auth::user()->email;
+        $user = Auth::user();
+        $this->email = $user->email;
+
+        // For example a staff member who signs in long after the account was made
+        if ($user->mustVerifyEmailNow() && ! EmailVerification::hasCode($user) && ! EmailVerification::waitSeconds($user)) {
+            $this->sendCode();
+        }
+    }
+
+    public function verify(): void
+    {
+        $user = Auth::user();
+
+        if ($user->hasVerifiedEmail()) {
+            return;
+        }
+
+        $this->code = preg_replace('/\D/', '', $this->code); // it may be pasted with spaces
+        $this->validate(['code' => 'required|digits:6'], [
+            'code.required' => __('Enter the 6-digit code from the email.'),
+            'code.digits' => __('Enter the 6-digit code from the email.'),
+        ]);
+
+        if ($error = EmailVerification::verify($user, $this->code)) {
+            $this->addError('code', $error);
+        }
+        $this->code = '';
     }
 
     public function resend(): void
@@ -31,7 +59,7 @@ class VerifyEmail extends Component
             return;
         }
 
-        $this->sendLink();
+        $this->sendCode();
     }
 
     public function changeEmail(): void
@@ -60,21 +88,25 @@ class VerifyEmail extends Component
         RateLimiter::hit($key, 3600);
 
         $user->update(['email' => $data['email']]);
-        $this->sendLink();
+        $this->sendCode();
     }
 
-    private function sendLink(): void
+    private function sendCode(): void
     {
+        // Messages about the previous code no longer apply
+        $this->reset('code');
+        $this->resetErrorBag();
+
         $user = Auth::user();
 
         EmailVerification::send($user)
-            ? session()->flash('success', __('A verification link was sent to :email.', ['email' => $user->email]))
+            ? session()->flash('success', __('A verification code was sent to :email.', ['email' => $user->email]))
             : $this->addError('resend', __('We could not send the email right now. Please try again later.'));
     }
 
     public function render()
     {
-        return view('livewire.sitepg.verify-email', ['user' => Auth::user()])
+        return view('livewire.sitepg.verify-email', ['user' => Auth::user(), 'hasCode' => EmailVerification::hasCode(Auth::user())])
             ->layout('components.layouts.sitepg', ['title' => __('Verify Your Email - BIMS')]);
     }
 }

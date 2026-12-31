@@ -9,8 +9,9 @@ use App\Livewire\Sitepg\Login;
 use App\Livewire\Sitepg\Register;
 use App\Livewire\Sitepg\VerifyEmail;
 use App\Models\User;
+use App\Notifications\EmailVerificationCode;
 use App\Services\Sms\AdminSmsNotifier;
-use Illuminate\Auth\Notifications\VerifyEmail as VerifyEmailNotification;
+use App\Support\EmailVerification;
 use Illuminate\Contracts\Notifications\Dispatcher;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
@@ -57,12 +58,18 @@ class EmailVerificationTest extends TestCase
         return $user;
     }
 
-    private function link(User $user): string
+    /** The code in the last email. */
+    private function sentCode(User $user): string
     {
-        return (new VerifyEmailNotification)->toMail($user)->actionUrl;
+        return Notification::sent($user, EmailVerificationCode::class)->last()->code;
     }
 
-    public function test_registering_sends_one_link_and_the_dashboard_stays_closed_until_it_is_opened(): void
+    private function wrong(string $code): string
+    {
+        return $code === '111111' ? '222222' : '111111';
+    }
+
+    public function test_registering_sends_one_code_and_the_dashboard_stays_closed_until_it_is_entered(): void
     {
         $this->mock(AdminSmsNotifier::class)->shouldReceive('userRegistered')->once();
 
@@ -74,12 +81,17 @@ class EmailVerificationTest extends TestCase
             ->assertRedirect(route('verification.notice'));
 
         $user = User::sole();
-        Notification::assertSentToTimes($user, VerifyEmailNotification::class, 1);
+        Notification::assertSentToTimes($user, EmailVerificationCode::class, 1);
 
         $this->get(route('customer.dashboard'))->assertRedirect(route('verification.notice'));
         $this->get(route('verification.notice'))->assertOk()->assertSee('asha@example.com');
 
-        $this->get($this->link($user))->assertRedirect(route('verification.notice'));
+        Notification::assertSentToTimes($user, EmailVerificationCode::class, 1); // opening the page sends no second one
+
+        $code = $this->sentCode($user);
+        $this->assertMatchesRegularExpression('/^\d{6}$/', $code);
+        Livewire::test(VerifyEmail::class)->set('code', substr($code, 0, 3).' '.substr($code, 3))->call('verify')
+            ->assertHasNoErrors()->assertSee(route('customer.dashboard'));
         $this->assertTrue($user->fresh()->hasVerifiedEmail());
         // A new request loads the user again
         $this->actingAs($user->fresh())->get(route('verification.notice'))->assertOk()->assertSee(route('customer.dashboard'));
@@ -114,7 +126,6 @@ class EmailVerificationTest extends TestCase
     public function test_only_a_new_email_asks_for_verification_again(): void
     {
         $user = $this->user();
-        $oldLink = $this->link($user);
         $this->actingAs($user);
 
         Livewire::test(Profile::class)->set('name', 'Asha J')->call('updateProfile')->assertNoRedirect();
@@ -124,8 +135,12 @@ class EmailVerificationTest extends TestCase
         $user->update(['email' => 'new@example.com']);
         $this->assertFalse($user->fresh()->hasVerifiedEmail());
 
-        // The link for the old address does not confirm the new one
-        $this->get($oldLink)->assertSessionHas('error');
+        // A code for the old address does not confirm the next one
+        EmailVerification::send($user);
+        $code = $this->sentCode($user);
+        $user->update(['email' => 'newer@example.com']);
+        $this->assertFalse(EmailVerification::hasCode($user));
+        $this->assertNotNull(EmailVerification::verify($user, $code));
         $this->assertFalse($user->fresh()->hasVerifiedEmail());
     }
 
@@ -138,13 +153,13 @@ class EmailVerificationTest extends TestCase
         // Other pages stay open, without the alert; the dashboard shows it
         $this->get(route('customer.profile'))->assertOk()->assertDontSee(__('Please verify your email address.'));
         $this->assertStringContainsString(route('verification.notice'), $this->alertOnDashboard());
-        $this->get(route('verification.notice'))->assertOk()->assertSee(__('Send Verification Link'))->assertSee(route('customer.dashboard'));
+        $this->get(route('verification.notice'))->assertOk()->assertSee(__('Send Code'))->assertDontSee('id="verify-code"', false)->assertSee(route('customer.dashboard'));
 
         // Saving the profile without a new address does not send them away
         Livewire::test(Profile::class)->set('name', 'Asha J')->call('updateProfile')->assertNoRedirect();
         Notification::assertNothingSent();
 
-        $this->get($this->link($user));
+        Livewire::test(VerifyEmail::class)->call('resend')->assertSee('id="verify-code"', false)->set('code', $this->sentCode($user))->call('verify')->assertHasNoErrors();
         $this->actingAs($user->fresh());
         $this->assertSame('', $this->alertOnDashboard());
     }
@@ -156,7 +171,7 @@ class EmailVerificationTest extends TestCase
         $this->actingAs($user);
 
         Livewire::test(VerifyEmail::class)->set('email', 'new@example.com')->call('changeEmail')->assertHasNoErrors();
-        Notification::assertSentToTimes($user, VerifyEmailNotification::class, 1);
+        Notification::assertSentToTimes($user, EmailVerificationCode::class, 1);
         $this->actingAs($user->fresh())->get(route('customer.profile'))->assertRedirect(route('verification.notice'));
     }
 
@@ -190,7 +205,7 @@ class EmailVerificationTest extends TestCase
         return trim(view('components.layouts.partials.verify-email-alert')->render());
     }
 
-    public function test_an_admin_changing_a_users_email_sends_them_a_link(): void
+    public function test_an_admin_changing_a_users_email_sends_them_a_code(): void
     {
         $user = $this->user();
 
@@ -203,10 +218,10 @@ class EmailVerificationTest extends TestCase
         })->call('edit', $user->id)->set('email', 'new@example.com')->call('save')->assertHasNoErrors();
 
         $this->assertFalse($user->fresh()->hasVerifiedEmail());
-        Notification::assertSentToTimes($user, VerifyEmailNotification::class, 1);
+        Notification::assertSentToTimes($user, EmailVerificationCode::class, 1);
     }
 
-    public function test_a_staff_login_gets_a_link_when_created_and_when_its_email_changes(): void
+    public function test_a_staff_login_gets_a_code_when_created_and_when_its_email_changes(): void
     {
         foreach (['staffs' => ['user_id', 'name', 'position', 'phone', 'email', 'payment_mode', 'commission_type', 'amount', 'status', 'business_id'],
             'user_business_roles' => ['user_id', 'business_id', 'role', 'is_active'], 'roles' => ['name']] as $name => $columns) {
@@ -237,9 +252,9 @@ class EmailVerificationTest extends TestCase
             'commission_type' => 'fixed', 'canLogin' => true, 'selectedRoleId' => 'role-1', 'password' => 'password1'];
 
         Livewire::test($page)->set($form)->call('save')->assertHasNoErrors()
-            ->assertSee('A verification link was sent to juma@example.com.');
+            ->assertSee('A verification code was sent to juma@example.com.');
         $user = User::sole();
-        Notification::assertSentToTimes($user, VerifyEmailNotification::class, 1);
+        Notification::assertSentToTimes($user, EmailVerificationCode::class, 1);
         $user->markEmailAsVerified();
 
         $edit = ['editingId' => DB::table('staffs')->value('id'), ...$form, 'password' => ''];
@@ -248,31 +263,70 @@ class EmailVerificationTest extends TestCase
 
         Livewire::test($page)->set([...$edit, 'email' => 'juma2@example.com'])->call('save')->assertHasNoErrors();
         $this->assertFalse($user->fresh()->hasVerifiedEmail());
-        Notification::assertSentToTimes($user, VerifyEmailNotification::class, 2);
+        Notification::assertSentToTimes($user, EmailVerificationCode::class, 2);
     }
 
     public function test_the_email_can_be_built_in_both_languages(): void
     {
-        foreach (['en' => 'Verify Email Address', 'sw' => 'Thibitisha Barua Pepe'] as $locale => $button) {
+        $user = $this->user(false);
+
+        foreach (['en' => '012345 is your verification code', 'sw' => '012345 ni namba yako ya uthibitisho'] as $locale => $subject) {
             app()->setLocale($locale);
-            $this->assertStringContainsString($button, (string) (new VerifyEmailNotification)->toMail($this->user(false))->render());
-            User::query()->forceDelete();
+            $mail = (new EmailVerificationCode('012345'))->toMail($user);
+            $this->assertSame($subject, $mail->subject);
+            $this->assertStringContainsString('012345', (string) $mail->render());
         }
     }
 
-    public function test_the_link_works_on_another_device_but_not_when_expired_or_altered(): void
+    public function test_a_code_expires_and_is_replaced_by_a_new_one(): void
     {
         $user = $this->user(false);
-        $link = $this->link($user);
+        $this->actingAs($user);
 
-        $this->get($link.'x')->assertRedirect(route('site.login'))->assertSessionHas('error');
-        $this->travel(25)->hours();
-        $this->get($link)->assertSessionHas('error');
+        $page = Livewire::test(VerifyEmail::class); // sends the first code by itself
+        $first = $this->sentCode($user);
+        $page->set('code', '12')->call('verify')->assertHasErrors('code');
+
+        $this->travel(EmailVerification::CODE_MINUTES + 1)->minutes();
+        $page->set('code', $first)->call('verify')->assertSee('This code has expired.');
+
+        $page->call('resend')->assertHasNoErrors();
+        $second = $this->sentCode($user);
+        if ($first !== $second) {
+            $page->set('code', $first)->call('verify')->assertSee('This code is not correct.');
+        }
         $this->assertFalse($user->fresh()->hasVerifiedEmail());
 
-        $this->get($this->link($user))->assertRedirect(route('site.login'))->assertSessionHas('success');
+        $page->set('code', $second)->call('verify')->assertHasNoErrors()->assertSee('Email Verified');
         $this->assertTrue($user->fresh()->hasVerifiedEmail());
-        $this->assertGuest();
+    }
+
+    public function test_guessing_codes_is_limited(): void
+    {
+        $user = $this->user(false);
+        EmailVerification::send($user);
+        $code = $this->sentCode($user);
+
+        foreach (range(1, 5) as $try) {
+            $this->assertSame('This code is not correct. Please check the latest email.', EmailVerification::verify($user, $this->wrong($code)));
+        }
+        // Now even the right code is refused
+        $this->assertSame('Too many wrong codes. Please request a new one.', EmailVerification::verify($user, $code));
+
+        // New codes do not reset the limit per hour
+        foreach (range(1, 3) as $round) {
+            EmailVerification::send($user);
+            foreach (range(1, 5) as $try) {
+                EmailVerification::verify($user, $this->wrong($this->sentCode($user)));
+            }
+        }
+        EmailVerification::send($user);
+        $this->assertSame('Too many wrong codes. Please try again later.', EmailVerification::verify($user, $this->sentCode($user)));
+        $this->assertFalse($user->fresh()->hasVerifiedEmail());
+
+        $this->travel(61)->minutes();
+        EmailVerification::send($user);
+        $this->assertNull(EmailVerification::verify($user, $this->sentCode($user)));
     }
 
     public function test_a_mistyped_address_can_be_corrected_and_resending_is_limited(): void
@@ -281,20 +335,19 @@ class EmailVerificationTest extends TestCase
         $this->actingAs($user);
 
         Livewire::test(VerifyEmail::class)
-            ->call('resend')->assertHasNoErrors()
-            ->call('resend')->assertHasErrors('resend')
+            ->call('resend')->assertHasErrors('resend') // opening the page has just sent one
             ->set('email', 'right@example.com')->call('changeEmail')->assertHasNoErrors()->assertSee('right@example.com');
 
         $this->assertSame('right@example.com', $user->fresh()->email);
-        Notification::assertSentToTimes($user, VerifyEmailNotification::class, 2);
+        Notification::assertSentToTimes($user, EmailVerificationCode::class, 2);
     }
 
     public function test_a_mail_failure_is_shown_and_can_be_retried_at_once(): void
     {
         $this->actingAs($this->user(false));
-        $this->mock(Dispatcher::class)->shouldReceive('send')->twice()->andThrow(new TransportException('down'));
+        $this->mock(Dispatcher::class)->shouldReceive('send')->times(3)->andThrow(new TransportException('down'));
 
-        Livewire::test(VerifyEmail::class)
+        Livewire::test(VerifyEmail::class)->assertSee('We could not send the email right now.')
             ->call('resend')->assertSee('We could not send the email right now.')
             ->call('resend')->assertSee('We could not send the email right now.');
     }

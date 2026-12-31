@@ -290,7 +290,7 @@ class Index extends Component
 
             DB::commit();
 
-            // Only after the commit, so that no link is sent for an account that was not saved
+            // Only after the commit, so that no code is sent for an account that was not saved
             if ($user && $sent = EmailVerification::sendIfNew($user)) {
                 session()->flash('message', session('message').$sent);
             }
