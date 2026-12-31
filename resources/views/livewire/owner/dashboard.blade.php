@@ -1,5 +1,6 @@
-<div class="owner-dashboard">
+<div class="owner-dashboard owner-report">
     @include('livewire.owner.partials.dashboard-styles')
+    @include('livewire.owner.reports.partials.styles')
 
     @if (session()->has('error'))
         <div class="alert alert-warning alert-dismissible fade show" role="alert">
@@ -13,36 +14,33 @@
         $hour = now()->hour;
         $greeting = $hour < 12 ? __('Good morning') : ($hour < 17 ? __('Good afternoon') : __('Good evening'));
         $firstName = Str::of(auth()->user()->name)->explode(' ')->first();
-        $money = fn (float $amount) => 'TZS '.number_format($amount, 0);
-        $signed = fn (float $amount) => ($amount < 0 ? '−' : '').$money(abs($amount));
-        // Short form for axes and small labels: 7,500 · 74K · 1.2M
-        $compact = fn (float $amount) => match (true) {
-            abs($amount) >= 1_000_000_000 => round($amount / 1_000_000_000, 1).'B',
-            abs($amount) >= 1_000_000 => round($amount / 1_000_000, 1).'M',
-            abs($amount) >= 10_000 => round($amount / 1_000, 1).'K',
-            default => number_format($amount, $amount == floor($amount) ? 0 : 1),
-        };
+        $money = $format->whole(...);
+        $compact = $format->compact(...);
+        $dates = $format->dates(...);
+        $isLoss = $current['profit'] < 0;
+        $periodText = $date_filter === 'custom' ? $dates($from, $to) : $periods[$date_filter].' ('.$dates($from, $to).')';
+        // Changes with the period, so the charts and numbers animate again
+        $slice = md5($from->toDateString().$to->toDateString());
+        $filters = 'date_filter, start_date, end_date, openMonth';
     @endphp
     <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
         <div>
             <h3 class="mb-1">{{ $greeting }}, {{ $firstName }}</h3>
             <p class="text-muted mb-0">
-                {{ trans_choice(':count business location|:count business locations', $businessCount) }} · {{ __('results for') }} <strong>{{ $selected->translatedFormat('F Y') }}</strong>{{ $isCurrentMonth ? ' '.__('so far') : '' }}
+                {{ trans_choice(':count business location|:count business locations', $businessCount) }} · {{ __('results for') }} <strong>{{ $periodText }}</strong>
+                <span wire:loading wire:target="{{ $filters }}" class="spinner-border spinner-border-sm text-primary ms-2" role="status" aria-label="{{ __('Loading...') }}"></span>
             </p>
         </div>
         <div class="d-flex flex-wrap gap-2 align-items-center">
-            <div class="btn-group" role="group" aria-label="{{ __('Choose month') }}">
-                <button type="button" wire:click="previousMonth" class="btn btn-outline-secondary" title="{{ __('Previous month') }}" aria-label="{{ __('Previous month') }}">
-                    <i class="ti ti-chevron-left"></i>
-                </button>
-                <input type="month" wire:model.live="month" max="{{ now()->format('Y-m') }}" class="form-control rounded-0 border-secondary-subtle text-center fw-semibold" style="width: 170px;" aria-label="{{ __('Month') }}">
-                <button type="button" wire:click="nextMonth" class="btn btn-outline-secondary" title="{{ __('Next month') }}" aria-label="{{ __('Next month') }}" @disabled($isCurrentMonth)>
-                    <i class="ti ti-chevron-right"></i>
-                </button>
-            </div>
-            @unless($isCurrentMonth)
-                <button type="button" wire:click="thisMonth" class="btn btn-link text-decoration-none">{{ __('This month') }}</button>
-            @endunless
+            <select wire:model.live="date_filter" class="form-select w-auto" aria-label="{{ __('Period') }}">
+                @foreach($periods as $key => $label)
+                    <option value="{{ $key }}">{{ $label }}</option>
+                @endforeach
+            </select>
+            @if($date_filter === 'custom')
+                <input type="date" wire:model.live.debounce.500ms="start_date" class="form-control w-auto" aria-label="{{ __('Start Date') }}">
+                <input type="date" wire:model.live.debounce.500ms="end_date" class="form-control w-auto" aria-label="{{ __('End Date') }}">
+            @endif
             <a href="{{ route('owner.businesses') }}" class="btn btn-outline-primary">
                 <i class="ti ti-building-store me-1"></i> {{ __('My Businesses') }}
             </a>
@@ -60,7 +58,7 @@
         </div>
     @else
 
-    <div wire:loading.class="opacity-50" wire:target="previousMonth,nextMonth,thisMonth,month" style="transition: opacity .15s;">
+    <div wire:loading.class="opacity-50" wire:target="{{ $filters }}" style="transition: opacity .15s;">
 
     {{-- New rental owners see their next setup step here; others find it under Rentals --}}
     @php $rentalSetup = auth()->user()->role === 'owner' ? \App\Support\RentalSetup::unfinishedFor(auth()->user()) : null; @endphp
@@ -83,42 +81,12 @@
     @endphp
     <div class="row g-3 mb-4">
         @foreach($kpiCards as $card)
-            @php
-                $change = $changes[$card['key']];
-                $isGood = $change === null ? null : (($change >= 0) === $card['goodWhenUp']);
-            @endphp
+            @php $change = $changes[$card['key']]; @endphp
             <div class="col-6 col-xl-3" wire:key="kpi-{{ $card['key'] }}">
-                <div class="card kpi-card shadow-sm h-100" style="animation-delay: {{ $loop->index * 60 }}ms">
-                    <div class="card-body">
-                        <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
-                            <span class="text-muted small fw-medium">{{ $card['label'] }}</span>
-                            <span class="kpi-icon bg-{{ $card['tone'] }}-subtle text-{{ $card['tone'] }}"><i class="ti {{ $card['icon'] }} fs-4"></i></span>
-                        </div>
-                        <div class="kpi-value {{ $card['key'] === 'profit' && $card['value'] < 0 ? 'text-danger' : '' }}">
-                            {{ $card['value'] < 0 ? '−' : '' }}{{ $money(abs($card['value'])) }}
-                        </div>
-                        <div class="small mt-1">
-                            @if($change === null)
-                                <span class="text-muted">{{ __('No data for :sub_month to compare', ['sub_month' => $selected->copy()->subMonth()->translatedFormat('M')]) }}</span>
-                            @else
-                                <span class="fw-semibold text-{{ $isGood ? 'success' : 'danger' }}">
-                                    <i class="ti ti-arrow-{{ $change >= 0 ? 'up' : 'down' }}-right"></i>
-                                    {{ $change >= 0 ? '+' : '' }}{{ $change }}%
-                                </span>
-                                <span class="text-muted">{{ __('vs') }} {{ $selected->copy()->subMonth()->translatedFormat('M') }}</span>
-                            @endif
-                        </div>
-                        <div class="d-flex align-items-end justify-content-between gap-2 mt-2">
-                            <div class="small text-muted">{{ $card['note'] }}</div>
-                            @php $sparkMax = max(1, $trend->max(fn ($point) => abs($point[$card['key']]))); @endphp
-                            <div class="spark flex-shrink-0 d-none d-sm-flex" aria-hidden="true" title="{{ __('Last 6 months') }}" style="--spark-color: {{ $card['key'] === 'profit' && $card['value'] < 0 ? 'var(--ds-danger)' : 'var(--series-'.$card['key'].')' }}">
-                                @foreach($trend as $point)
-                                    <span wire:key="spark-{{ $card['key'] }}-{{ $point['key'] }}" style="height: {{ round(max(0, $point[$card['key']]) / $sparkMax * 100, 1) }}%; animation-delay: {{ $loop->index * 50 }}ms"></span>
-                                @endforeach
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                @include('livewire.owner.reports.partials.kpi-card', $card + [
+                    'text' => $money($card['value']), 'affixes' => $format->affixes(), 'change' => $change, 'good' => ($change >= 0) === $card['goodWhenUp'],
+                    'versus' => __('vs :dates', ['dates' => $dates($previousFrom, $previousTo)]),
+                ])
             </div>
         @endforeach
     </div>
@@ -151,10 +119,10 @@
                             @foreach($trend as $point)
                                 <button type="button"
                                         wire:key="trend-{{ $point['key'] }}"
-                                        wire:click="$set('month', '{{ $point['key'] }}')"
-                                        class="trend-month {{ $point['key'] === $selected->format('Y-m') ? 'selected' : '' }}"
+                                        wire:click="openMonth('{{ $point['key'] }}')"
+                                        class="trend-month {{ $point['selected'] ? 'selected' : '' }}"
                                         style="animation-delay: {{ $loop->index * 70 }}ms"
-                                        aria-label="{{ __(':long: revenue :revenue, expenses :expenses, purchases :purchases, profit :profit', ['long' => $point['long'], 'revenue' => $money($point['revenue']), 'expenses' => $money($point['expenses']), 'purchases' => $money($point['purchases']), 'profit' => $signed($point['profit'])]) }}">
+                                        aria-label="{{ __(':long: revenue :revenue, expenses :expenses, purchases :purchases, profit :profit', ['long' => $point['long'], 'revenue' => $money($point['revenue']), 'expenses' => $money($point['expenses']), 'purchases' => $money($point['purchases']), 'profit' => $money($point['profit'])]) }}">
                                     <span class="trend-bar revenue" style="height: {{ round($point['revenue'] / $trendTop * 100, 2) }}%"></span>
                                     <span class="trend-bar costs" style="height: {{ round($point['costs'] / $trendTop * 100, 2) }}%">
                                         @foreach(['purchases', 'expenses'] as $measure)
@@ -168,7 +136,7 @@
                                         @foreach(['revenue' => __('Revenue'), 'expenses' => __('Expenses'), 'purchases' => __('Purchases')] as $measure => $measureLabel)
                                             <span class="d-flex justify-content-between gap-3"><span class="text-muted"><span class="line-key me-1" style="background: var(--series-{{ $measure }})"></span>{{ $measureLabel }}</span><strong class="num">{{ $money($point[$measure]) }}</strong></span>
                                         @endforeach
-                                        <span class="d-flex justify-content-between gap-3 border-top mt-1 pt-1"><span class="text-muted">{{ $point['profit'] < 0 ? __('Loss') : __('Profit') }}</span><strong class="num">{{ $signed($point['profit']) }}</strong></span>
+                                        <span class="d-flex justify-content-between gap-3 border-top mt-1 pt-1"><span class="text-muted">{{ $point['profit'] < 0 ? __('Loss') : __('Profit') }}</span><strong class="num">{{ $money($point['profit']) }}</strong></span>
                                     </span>
                                 </button>
                             @endforeach
@@ -178,7 +146,7 @@
                         <span class="row-title small text-muted">{{ __('Profit') }}</span>
                         @foreach($trend as $point)
                             <div wire:key="trend-label-{{ $point['key'] }}">
-                                <div class="small {{ $point['key'] === $selected->format('Y-m') ? 'fw-bold' : 'text-muted' }}">{{ $point['label'] }}</div>
+                                <div class="small {{ $point['selected'] ? 'fw-bold' : 'text-muted' }}">{{ $point['label'] }}</div>
                                 <div class="small num {{ $point['profit'] < 0 ? 'text-danger fw-semibold' : ($point['profit'] > 0 ? 'fw-semibold' : 'text-muted') }}">
                                     {{ $point['profit'] == 0 ? '–' : ($point['profit'] < 0 ? '−' : '+').$compact(abs($point['profit'])) }}
                                 </div>
@@ -193,7 +161,7 @@
                                 <thead><tr><th>{{ __('Month') }}</th><th class="text-end">{{ __('Revenue') }}</th><th class="text-end">{{ __('Expenses') }}</th><th class="text-end">{{ __('Purchases') }}</th><th class="text-end">{{ __('Profit') }}</th></tr></thead>
                                 <tbody>
                                     @foreach($trend as $point)
-                                        <tr wire:key="trend-row-{{ $point['key'] }}"><td>{{ $point['long'] }}</td><td class="text-end num">{{ $money($point['revenue']) }}</td><td class="text-end num">{{ $money($point['expenses']) }}</td><td class="text-end num">{{ $money($point['purchases']) }}</td><td class="text-end num">{{ $signed($point['profit']) }}</td></tr>
+                                        <tr wire:key="trend-row-{{ $point['key'] }}"><td>{{ $point['long'] }}</td><td class="text-end num">{{ $money($point['revenue']) }}</td><td class="text-end num">{{ $money($point['expenses']) }}</td><td class="text-end num">{{ $money($point['purchases']) }}</td><td class="text-end num">{{ $money($point['profit']) }}</td></tr>
                                     @endforeach
                                 </tbody>
                             </table>
@@ -208,8 +176,7 @@
             <div class="card shadow-sm h-100" style="animation-delay: 260ms">
                 <div class="card-body d-flex flex-column">
                     @php
-                        $isLoss = $current['profit'] < 0;
-                        // In a loss month the costs are the bigger total, so the parts still add up to 100%
+                        // In a loss the costs are the bigger total, so the parts still add up to 100%
                         $whole = max($current['revenue'], $current['costs']);
                         $parts = collect([
                             ['key' => 'expenses', 'label' => __('Expenses'), 'amount' => $current['expenses']],
@@ -219,14 +186,14 @@
                             ->map(fn ($part) => $part + ['share' => $whole > 0 ? round($part['amount'] / $whole * 100, 1) : 0]);
                     @endphp
                     <h5 class="mb-1">{{ __('Where the money went') }}</h5>
-                    <small class="text-muted d-block mb-4">{{ $isLoss ? __('Share of costs in :month', ['month' => $selected->translatedFormat('F')]) : __('Share of revenue in :month', ['month' => $selected->translatedFormat('F')]) }}</small>
+                    <small class="text-muted d-block mb-4">{{ ($isLoss ? __('Share of costs') : __('Share of revenue')).' · '.$dates($from, $to) }}</small>
                     @if($whole <= 0)
                         <div class="text-center text-muted py-4 my-auto">
                             <i class="ti ti-chart-bar-off fs-1 d-block mb-2"></i>
-                            {{ __('Nothing recorded in :selected yet.', ['selected' => $selected->translatedFormat('F')]) }}
+                            {{ __('Nothing recorded in this period.') }}
                         </div>
                     @else
-                        <div class="split-bar mb-4" wire:key="split-{{ $selected->format('Y-m') }}" role="img" aria-label="{{ $parts->map(fn ($part) => $part['label'].' '.$money($part['amount']).', '.$part['share'].'%')->implode('; ') }}">
+                        <div class="split-bar mb-4" wire:key="split-{{ $slice }}" role="img" aria-label="{{ $parts->map(fn ($part) => $part['label'].' '.$money($part['amount']).', '.$part['share'].'%')->implode('; ') }}">
                             @foreach($parts as $part)
                                 @if($part['amount'] > 0)
                                     <span title="{{ $part['label'] }}: {{ $money($part['amount']) }} ({{ $part['share'] }}%)" style="flex: {{ $part['share'] }} 1 0; background: var(--series-{{ $part['key'] }}); {{ $part['share'] < 18 ? 'padding: 0;' : '' }}">{{ $part['share'] >= 18 ? round($part['share']).'%' : '' }}</span>
@@ -243,8 +210,8 @@
                         </div>
                         <div class="border-top mt-auto pt-3 d-flex justify-content-between align-items-center gap-2">
                             @if($isLoss)
-                                <span class="text-danger fw-semibold"><i class="ti ti-alert-triangle me-1"></i>{{ __('Loss this month') }}</span>
-                                <span class="fs-4 fw-bold text-danger num">{{ $signed($current['profit']) }}</span>
+                                <span class="text-danger fw-semibold"><i class="ti ti-alert-triangle me-1"></i>{{ __('Loss in this period') }}</span>
+                                <span class="fs-4 fw-bold text-danger num">{{ $money($current['profit']) }}</span>
                             @else
                                 <span class="text-muted">{{ __('Profit margin') }}</span>
                                 <span class="fs-4 fw-bold">{{ $current['margin'] !== null ? $current['margin'].'%' : '–' }}</span>
@@ -256,88 +223,47 @@
         </div>
     </div>
 
-    {{-- Daily revenue --}}
-    @php
-        $dailyTop = end($dailyTicks);
-        $daysInMonth = $selected->daysInMonth;
-        $dailyPoints = $daily->map(fn ($point) => $point + [
-            'x' => round(($point['day'] - 1) / ($daysInMonth - 1) * 100, 2),
-            'y' => round(100 - $point['revenue'] / $dailyTop * 100, 2),
-            'money' => $money($point['revenue']),
-        ])->values();
-        $bestDay = $daily->sortByDesc('revenue')->first();
-        $linePath = 'M'.$dailyPoints->map(fn ($point) => $point['x'].','.$point['y'])->implode(' L');
-    @endphp
+    {{-- Revenue per hour, day or month, depending on the length of the period --}}
     <div class="card shadow-sm mb-4" style="animation-delay: 320ms">
         <div class="card-body">
             <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
                 <div>
-                    <h5 class="mb-1">{{ __('Revenue by day') }}</h5>
-                    <small class="text-muted">{{ $selected->translatedFormat('F Y') }}{{ $isCurrentMonth ? ' '.__('up to today') : '' }}</small>
+                    <h5 class="mb-1">{{ $oneDay ? __('Revenue by hour') : __('Revenue over time') }}</h5>
+                    <small class="text-muted">{{ $dates($from, $to) }}</small>
                 </div>
                 @if($current['revenue'] > 0)
-                    <div class="d-flex gap-4">
-                        <div><small class="text-muted d-block">{{ __('Best day') }}</small><span class="fw-semibold">{{ $bestDay['label'] }} · {{ $money($bestDay['revenue']) }}</span></div>
-                        <div><small class="text-muted d-block">{{ __('Average per day') }}</small><span class="fw-semibold">{{ $money($daily->avg('revenue')) }}</span></div>
+                    @php $best = $series->sortByDesc('revenue')->first(); @endphp
+                    <div class="d-flex flex-wrap gap-4">
+                        <div><small class="text-muted d-block">{{ __('Best') }}</small><span class="fw-semibold">{{ $best['label'] }} · {{ $money($best['revenue']) }}</span></div>
+                        @unless($oneDay)
+                            <div><small class="text-muted d-block">{{ __('Average per day') }}</small><span class="fw-semibold">{{ $money($current['revenue'] / max(1, $days)) }}</span></div>
+                        @endunless
                     </div>
                 @endif
             </div>
-            @if($current['revenue'] <= 0)
+            @if($current['revenue'] <= 0 || $series->isEmpty())
                 <div class="text-center text-muted py-4">
                     <i class="ti ti-chart-line fs-1 d-block mb-2"></i>
-                    {{ __('No revenue recorded in :selected yet.', ['selected' => $selected->translatedFormat('F')]) }}
+                    {{ __('No revenue in this period.') }}
+                    @if(in_array($date_filter, ['today', 'yesterday', 'this_week'], true))
+                        <div class="mt-3"><button type="button" class="btn btn-sm btn-outline-primary" wire:click="$set('date_filter', 'this_month')">{{ __('This Month') }}</button></div>
+                    @endif
                 </div>
             @else
-                <div wire:key="daily-{{ $selected->format('Y-m') }}">
-                    <div class="plot daily" tabindex="0" role="group"
-                         aria-label="{{ __('Revenue by day. Use the left and right arrow keys to read each day.') }}"
-                         x-data="{
-                            points: @js($dailyPoints),
-                            active: null,
-                            get point() { return this.points[this.active] ?? null },
-                            pick(event) {
-                                const box = this.$el.getBoundingClientRect();
-                                const x = (event.clientX - box.left) / box.width * 100;
-                                this.active = this.points.reduce((best, point, index) => Math.abs(point.x - x) < Math.abs(this.points[best].x - x) ? index : best, 0);
-                            },
-                            step(by) { this.active = Math.min(this.points.length - 1, Math.max(0, (this.active ?? this.points.length - 1) + by)) },
-                         }"
-                         x-on:pointermove="pick($event)" x-on:pointerdown="pick($event)" x-on:pointerleave="active = null"
-                         x-on:focus="active ??= points.length - 1" x-on:blur="active = null"
-                         x-on:keydown.left.prevent="step(-1)" x-on:keydown.right.prevent="step(1)">
-                        @foreach($dailyTicks as $tick)
-                            <div class="plot-grid" style="bottom: {{ $tick / $dailyTop * 100 }}%"><span>{{ $compact($tick) }}</span></div>
-                        @endforeach
-                        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                            <path class="daily-area" d="{{ $linePath }} L{{ $dailyPoints->last()['x'] }},100 L0,100 Z" />
-                            <path class="daily-line" d="{{ $linePath }}" />
-                        </svg>
-                        <span class="daily-dot end" style="left: {{ $dailyPoints->last()['x'] }}%; top: {{ $dailyPoints->last()['y'] }}%"></span>
-                        <template x-if="point">
-                            <div>
-                                <span class="daily-cross" :style="`left: ${point.x}%`"></span>
-                                <span class="daily-dot" :style="`left: ${point.x}%; top: ${point.y}%`"></span>
-                                <div class="chart-tooltip" style="top: 8px" aria-live="polite" :style="point.x > 50 ? `right: calc(${100 - point.x}% + 12px)` : `left: calc(${point.x}% + 12px)`">
-                                    <strong class="d-block fs-6" x-text="point.money"></strong>
-                                    <span class="text-muted" x-text="point.label"></span>
-                                </div>
-                            </div>
-                        </template>
-                    </div>
-                    <div class="daily-labels" aria-hidden="true">
-                        @foreach([1, 8, 15, 22, $daysInMonth] as $day)
-                            <span style="left: {{ ($day - 1) / ($daysInMonth - 1) * 100 }}%">{{ $day }}</span>
-                        @endforeach
-                    </div>
-                </div>
+                @include('livewire.owner.reports.partials.line-chart', [
+                    'trend' => $series,
+                    'ticks' => $seriesTicks,
+                    'label' => __('Revenue over time. Use the left and right arrow keys to read each point.'),
+                    'series' => ['revenue' => ['label' => __('Revenue'), 'colour' => 'var(--series-revenue)', 'area' => true]],
+                ])
                 <details class="table-view mt-2" wire:ignore.self>
-                    <summary>{{ __('Show days with revenue as a table') }}</summary>
+                    <summary>{{ __('Show as a table') }}</summary>
                     <div class="table-responsive mt-2">
                         <table class="table table-sm mb-0">
-                            <thead><tr><th>{{ __('Day') }}</th><th class="text-end">{{ __('Revenue') }}</th></tr></thead>
+                            <thead><tr><th>{{ $oneDay ? __('Time') : __('Date') }}</th><th class="text-end">{{ __('Revenue') }}</th></tr></thead>
                             <tbody>
-                                @foreach($daily->where('revenue', '>', 0) as $point)
-                                    <tr wire:key="daily-row-{{ $selected->format('Y-m') }}-{{ $point['day'] }}"><td>{{ $point['label'] }}</td><td class="text-end num">{{ $money($point['revenue']) }}</td></tr>
+                                @foreach($series->where('revenue', '>', 0) as $point)
+                                    <tr wire:key="series-row-{{ $slice }}-{{ $loop->index }}"><td>{{ $point['label'] }}</td><td class="text-end num">{{ $money($point['revenue']) }}</td></tr>
                                 @endforeach
                             </tbody>
                         </table>
@@ -352,9 +278,9 @@
         <div class="card-header bg-transparent d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
             <div>
                 <h5 class="mb-1">{{ __('Business locations') }}</h5>
-                <small class="text-muted">{{ __(':active_locations of :count active in :selected', ['active_locations' => $activeLocations, 'count' => $businessCount, 'selected' => $selected->translatedFormat('F')]) }}</small>
+                <small class="text-muted">{{ __(':active of :count with activity', ['active' => $activeLocations, 'count' => $businessCount]) }} · {{ $dates($from, $to) }}</small>
             </div>
-            <a href="{{ route('owner.reports.profitandloss') }}" class="btn btn-sm btn-outline-secondary">
+            <a href="{{ route('owner.reports.profitandloss', array_filter(['date_filter' => $date_filter, 'start_date' => $start_date, 'end_date' => $end_date])) }}" class="btn btn-sm btn-outline-secondary">
                 <i class="ti ti-scale me-1"></i> {{ __('Profit & Loss report') }}
             </a>
         </div>
@@ -398,7 +324,7 @@
                             <td class="text-end num {{ $location['purchases'] > 0 ? '' : 'text-muted' }}">{{ $money($location['purchases']) }}</td>
                             <td class="text-end pe-4">
                                 <div class="num fw-bold {{ $location['profit'] < 0 ? 'text-danger' : ($location['profit'] > 0 ? 'text-success' : 'text-muted') }}">
-                                    {{ $location['profit'] < 0 ? '−' : '' }}{{ $money(abs($location['profit'])) }}
+                                    {{ $money($location['profit']) }}
                                 </div>
                                 <small class="text-muted">{{ $location['margin'] !== null ? __(':percent% margin', ['percent' => $location['margin']]) : __('No revenue') }}</small>
                             </td>
@@ -412,7 +338,7 @@
                         <td class="text-end num">{{ $money($current['revenue']) }}</td>
                         <td class="text-end num">{{ $money($current['expenses']) }}</td>
                         <td class="text-end num">{{ $money($current['purchases']) }}</td>
-                        <td class="text-end pe-4 num {{ $current['profit'] < 0 ? 'text-danger' : 'text-success' }}">{{ $current['profit'] < 0 ? '−' : '' }}{{ $money(abs($current['profit'])) }}</td>
+                        <td class="text-end pe-4 num {{ $current['profit'] < 0 ? 'text-danger' : 'text-success' }}">{{ $money($current['profit']) }}</td>
                     </tr>
                 </tfoot>
             </table>

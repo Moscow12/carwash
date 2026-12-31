@@ -5063,5 +5063,13 @@
     "% of sales": "% ya mauzo",
     "Show the sales of :name": "Onyesha mauzo ya :name",
     "Removed": "Ameondolewa",
-    "Fixed amounts count for each unit sold. Rates are the present ones: changing a staff rate also changes earlier periods.": "Kiasi maalum kinahesabiwa kwa kila kipimo kilichouzwa. Viwango ni vya sasa: kubadilisha kiwango cha mfanyakazi hubadilisha pia vipindi vilivyopita."
+    "Fixed amounts count for each unit sold. Rates are the present ones: changing a staff rate also changes earlier periods.": "Kiasi maalum kinahesabiwa kwa kila kipimo kilichouzwa. Viwango ni vya sasa: kubadilisha kiwango cha mfanyakazi hubadilisha pia vipindi vilivyopita.",
+    "Loss in this period": "Hasara katika kipindi hiki",
+    "Nothing recorded in this period.": "Hakuna kilichorekodiwa katika kipindi hiki.",
+    "No revenue in this period.": "Hakuna mapato katika kipindi hiki.",
+    "Share of costs": "Sehemu ya gharama",
+    "Share of revenue": "Sehemu ya mapato",
+    "Revenue by hour": "Mapato kwa saa",
+    "Revenue over time": "Mapato kwa muda",
+    ":active of :count with activity": ":active kati ya :count zina shughuli"
 }

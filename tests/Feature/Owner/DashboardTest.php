@@ -13,6 +13,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -80,6 +81,49 @@ class DashboardTest extends TestCase
         DB::table((new expenses)->getTable())->insert(['id' => Str::uuid(), 'business_id' => $this->business->id, 'status' => 'active', 'expense_date' => $date, 'total_amount' => $amount]);
     }
 
+    private function page(string $period = 'today'): Testable
+    {
+        return Livewire::actingAs($this->owner)->test(Dashboard::class)->set('date_filter', $period);
+    }
+
+    public function test_it_opens_on_today_by_the_hour_and_compares_with_yesterday(): void
+    {
+        $this->sale('2026-12-20 09:15:00', 3000);
+        $this->sale('2026-12-20 09:50:00', 1000);
+        $this->sale('2026-12-19 23:59:00', 2000);
+        $this->sale('2026-12-21 00:00:00', 9000);
+
+        Livewire::actingAs($this->owner)->test(Dashboard::class)
+            ->assertSet('date_filter', 'today')
+            ->assertViewHas('current', fn ($current) => $current['revenue'] === 4000.0)
+            ->assertViewHas('changes', fn ($changes) => $changes['revenue'] === 100.0)
+            ->assertViewHas('series', fn ($hours) => $hours->pluck('short')->all() === ['06:00', '07:00', '08:00', '09:00', '10:00', '11:00', '12:00'] && $hours[3]['revenue'] === 4000.0)
+            ->assertSee('Revenue by hour')
+            ->set('date_filter', 'yesterday')
+            ->assertViewHas('current', fn ($current) => $current['revenue'] === 2000.0)
+            ->assertViewHas('series', fn ($hours) => $hours->last()['revenue'] === 2000.0);
+    }
+
+    public function test_the_address_can_ask_for_another_period(): void
+    {
+        Livewire::withQueryParams(['date_filter' => 'this_month'])->actingAs($this->owner)->test(Dashboard::class)->assertSet('date_filter', 'this_month');
+        Livewire::withQueryParams([]);
+    }
+
+    public function test_weeks_and_years_can_be_chosen(): void
+    {
+        foreach (['2026-12-14' => 100, '2026-12-13' => 200, '2026-01-01' => 400, '2025-12-31' => 800] as $date => $amount) { // the week starts on Monday the 14th
+            $this->sale("{$date} 10:00:00", $amount);
+        }
+        $revenue = fn (float $expected) => fn ($current) => $current['revenue'] === $expected;
+
+        $this->page('this_week')->assertViewHas('current', $revenue(100.0))->assertViewHas('series', fn ($days) => $days->count() === 7)
+            ->set('date_filter', 'last_week')->assertViewHas('current', $revenue(200.0))
+            ->set('date_filter', 'this_year')->assertViewHas('current', $revenue(700.0))->assertViewHas('series', fn ($months) => $months->count() === 12)
+            ->set('date_filter', 'last_year')->assertViewHas('current', $revenue(800.0))
+            ->set('date_filter', 'nonsense')->assertOk();
+    }
+
     public function test_daily_revenue_adds_up_to_the_month_and_stops_today(): void
     {
         $other = Business::create(['name' => 'Not mine', 'status' => 'active', 'owner_id' => User::factory()->create()->id]);
@@ -90,33 +134,37 @@ class DashboardTest extends TestCase
         $this->sale('2026-11-30 08:00:00', 700);
         DB::table((new Payment)->getTable())->insert(['id' => Str::uuid(), 'business_id' => $this->business->id, 'status' => 'completed', 'paid_at' => '2026-12-05 10:00:00', 'amount_local' => 2000]);
 
-        Livewire::actingAs($this->owner)->test(Dashboard::class)
-            ->assertViewHas('daily', fn ($daily) => $daily->count() === 20
-                && $daily->firstWhere('day', 5)['revenue'] === 6000.0
-                && $daily->sum('revenue') === 7000.0)
+        $this->page('this_month')
+            ->assertViewHas('series', fn ($days) => $days->count() === 20 && $days[4]['revenue'] === 6000.0 && $days->sum('revenue') === 7000.0)
             ->assertViewHas('current', fn ($current) => $current['revenue'] === 7000.0)
+            ->assertViewHas('locations', fn ($locations) => $locations->count() === 1 && $locations[0]['revenue'] === 7000.0)
             ->assertViewHas('trendTicks', [0.0, 2000.0, 4000.0, 6000.0, 8000.0])
-            ->assertSee('Sat, 5 Dec · TZS 6,000')
-            ->set('month', '2026-11')
-            ->assertViewHas('daily', fn ($daily) => $daily->count() === 30 && $daily->sum('revenue') === 700.0);
+            ->assertViewHas('trend', fn ($trend) => $trend->pluck('revenue')->all() === [0.0, 0.0, 0.0, 0.0, 700.0, 7000.0] && $trend->last()['selected'])
+            ->assertSee('Sat, 5 Dec 2026 · TZS 6,000')
+            ->call('openMonth', '2026-11')
+            ->assertSet('date_filter', 'custom')->assertSet('start_date', '2026-11-01')->assertSet('end_date', '2026-11-30')
+            ->assertViewHas('series', fn ($days) => $days->count() === 30 && $days->sum('revenue') === 700.0)
+            ->call('openMonth', '2027-01')->call('openMonth', 'nonsense')->assertSet('start_date', '2026-11-01')
+            ->call('openMonth', '2026-12')->assertSet('date_filter', 'this_month');
     }
 
-    public function test_loss_month_is_stated_clearly(): void
+    public function test_a_loss_is_stated_clearly(): void
     {
-        $this->sale('2026-12-02 09:00:00', 1000);
-        $this->expense('2026-12-03', 4000);
+        $this->sale('2026-12-20 09:00:00', 1000);
+        $this->expense('2026-12-20', 4000);
 
-        Livewire::actingAs($this->owner)->test(Dashboard::class)
-            ->assertSee('Loss this month')
+        $this->page()
+            ->assertSee('Loss in this period')
             ->assertSee('−TZS 3,000')
             ->assertDontSee('Profit kept');
     }
 
-    public function test_empty_month_and_no_business_still_render(): void
+    public function test_empty_period_and_no_business_still_render(): void
     {
-        Livewire::actingAs($this->owner)->test(Dashboard::class)
-            ->assertSee('No revenue recorded in December yet.')
-            ->assertSee('Nothing recorded in December yet.');
+        $this->page()
+            ->assertSee('No revenue in this period.')
+            ->assertSee('Nothing recorded in this period.')
+            ->set('date_filter', 'custom')->set('start_date', '2027-05-01')->set('end_date', '2027-06-01')->assertOk();
 
         Livewire::actingAs(User::factory()->create(['role' => 'owner']))->test(Dashboard::class)
             ->assertSee('No business yet');
