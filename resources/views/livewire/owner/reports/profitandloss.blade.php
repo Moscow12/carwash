@@ -1,10 +1,10 @@
-<div class="owner-dashboard profit-report">
+<div class="owner-dashboard owner-report profit-report">
     @include('livewire.owner.partials.dashboard-styles')
+    @include('livewire.owner.reports.partials.styles')
     <style>
         .profit-report .kpi-card.net { border-width: 2px !important; }
         .profit-report .kpi-card.net.gain { border-color: var(--series-profit) !important; }
         .profit-report .kpi-card.net.loss { border-color: var(--ds-danger) !important; }
-        .profit-report .kpi-value { white-space: normal; font-variant-numeric: tabular-nums; }
 
         /* Statement: each amount with a bar on one scale */
         .profit-report .statement td { padding: .6rem .5rem; vertical-align: middle; border-color: var(--ds-border-color); }
@@ -12,19 +12,6 @@
         .profit-report .statement .net td { font-size: 1.1rem; border-top-width: 2px; }
         .profit-report .statement .detail td { padding-top: .25rem; padding-bottom: .25rem; border: 0; font-size: .85rem; color: var(--ds-secondary-color); }
         .profit-report .step-bar { height: 10px; border-radius: 4px; min-width: 2px; animation: dash-widen .8s cubic-bezier(.2, .8, .2, 1) backwards; }
-
-        .profit-report .line-sales { fill: none; stroke: var(--series-revenue); }
-        .profit-report .line-profit { fill: none; stroke: var(--series-profit); }
-        .profit-report .line-sales, .profit-report .line-profit { stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-        .profit-report .plot-grid.zero { border-top-color: var(--ds-secondary-color); }
-
-        .profit-report .tab-strip { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--ds-secondary-bg); overflow-x: auto; }
-        .profit-report .tab-strip button { min-height: 38px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; font-size: .875rem; font-weight: 600; white-space: nowrap; color: var(--ds-secondary-color); transition: background-color .18s, color .18s, box-shadow .18s; }
-        .profit-report .tab-strip button:hover { color: var(--ds-body-color); }
-        .profit-report .tab-strip button[aria-selected="true"] { background: var(--chart-surface); color: var(--ds-body-color); box-shadow: 0 1px 4px rgba(0, 0, 0, .16); }
-        .profit-report .tab-strip button:focus-visible { outline: 2px solid var(--ds-primary); }
-        .profit-report .breakdown tbody tr { animation: dash-fade .35s ease-out backwards; }
-        .profit-report .breakdown tfoot td { font-weight: 700; border-top: 2px solid var(--ds-border-color); }
     </style>
 
     @if(! $business_id)
@@ -37,17 +24,10 @@
         </div>
     @else
     @php
-        $money = fn (float $amount) => ($amount < 0 ? '−' : '').$settings->money(abs($amount));
-        $whole = fn (float $amount) => ($amount < 0 ? '−' : '').\App\Models\CarwashSetting::formatMoney(abs($amount), (string) $settings->currency_symbol, (string) $settings->currency_position, 0, (string) $settings->thousand_separator, (string) $settings->decimal_separator);
-        $compact = fn (float $amount) => ($amount < 0 ? '−' : '').match (true) {
-            abs($amount) >= 1_000_000_000 => round(abs($amount) / 1_000_000_000, 1).'B',
-            abs($amount) >= 1_000_000 => round(abs($amount) / 1_000_000, 1).'M',
-            abs($amount) >= 10_000 => round(abs($amount) / 1_000, 1).'K',
-            default => number_format(abs($amount), abs($amount) == floor(abs($amount)) ? 0 : 1),
-        };
-        $quantity = fn (float $amount) => rtrim(rtrim(number_format($amount, 3), '0'), '.');
-        $percent = fn (?float $margin) => $margin === null ? '–' : $margin.'%';
-        $dates = fn ($start, $end) => $start->isSameDay($end) ? $start->translatedFormat('j M Y') : $start->translatedFormat($start->year === $end->year ? 'j M' : 'j M Y').' – '.$end->translatedFormat('j M Y');
+        $money = $format->money(...);
+        $quantity = $format->quantity(...);
+        $percent = $format->percent(...);
+        $dates = $format->dates(...);
         // Changes with the filters, so the charts and numbers animate again for each new slice
         $slice = $business_id.'-'.$from->toDateString().'-'.$to->toDateString();
         $periodText = $periods[$date_filter].' ('.$dates($from, $to).')';
@@ -107,7 +87,6 @@
             ['key' => 'expenses', 'label' => __('Expenses'), 'icon' => 'ti-receipt', 'tone' => 'warning', 'note' => $expenses->first()['name'] ?? __('No expenses in this period.')],
             ['key' => 'net', 'label' => __('Net Profit'), 'icon' => $current['net'] >= 0 ? 'ti-mood-smile' : 'ti-mood-sad', 'tone' => $current['net'] >= 0 ? 'success' : 'danger', 'note' => $current['net'] >= 0 ? __('You made a profit') : __('You made a loss')],
         ];
-        [$prefix, $suffix] = $settings->currency_position === 'after' ? ['', ' '.$settings->currency_symbol] : [$settings->currency_symbol.' ', ''];
     @endphp
     <div class="row g-3 mb-4">
         @foreach($cards as $card)
@@ -117,39 +96,10 @@
                 $good = $card['key'] === 'expenses' ? $change <= 0 : $change >= 0;
             @endphp
             <div class="col-6 col-xl-3" wire:key="kpi-{{ $card['key'] }}">
-                <div class="card kpi-card shadow-sm h-100 {{ $card['key'] === 'net' ? 'net '.($value >= 0 ? 'gain' : 'loss') : '' }}" style="animation-delay: {{ $loop->index * 60 }}ms">
-                    <div class="card-body">
-                        <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
-                            <span class="text-muted small fw-medium">{{ $card['label'] }}</span>
-                            <span class="kpi-icon bg-{{ $card['tone'] }}-subtle text-{{ $card['tone'] }}"><i class="ti {{ $card['icon'] }} fs-4"></i></span>
-                        </div>
-                        <div class="kpi-value {{ $value < 0 ? 'text-danger' : '' }}" wire:key="kpi-value-{{ $card['key'] }}-{{ $slice }}-{{ round($value) }}">
-                            <span class="visually-hidden">{{ $whole($value) }}</span>
-                            <span aria-hidden="true" x-data="{
-                                run(end, prefix, suffix) {
-                                    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-                                    const el = this.$root, final = el.textContent, start = performance.now();
-                                    const tick = (now) => {
-                                        const progress = Math.min(1, Math.max(0, (now - start) / 800));
-                                        const shown = Math.round(Math.abs(end) * (1 - (1 - progress) ** 3)).toLocaleString('en-US');
-                                        el.textContent = progress < 1 ? (end < 0 ? '−' : '') + prefix + shown + suffix : final;
-                                        if (progress < 1) requestAnimationFrame(tick);
-                                    };
-                                    requestAnimationFrame(tick);
-                                }
-                            }" x-init="run({{ round($value) }}, @js($prefix), @js($suffix))">{{ $whole($value) }}</span>
-                        </div>
-                        <div class="small mt-1">
-                            @if($change === null)
-                                <span class="text-muted">{{ __('Nothing earlier to compare') }}</span>
-                            @else
-                                <span class="fw-semibold text-{{ $good ? 'success' : 'danger' }}"><i class="ti ti-arrow-{{ $change >= 0 ? 'up' : 'down' }}-right"></i> {{ $change >= 0 ? '+' : '−' }}{{ abs($change) }}%</span>
-                                <span class="text-muted">{{ $versus }}</span>
-                            @endif
-                        </div>
-                        <div class="small text-muted mt-1">{{ $card['note'] }}</div>
-                    </div>
-                </div>
+                @include('livewire.owner.reports.partials.kpi-card', $card + [
+                    'value' => $value, 'text' => $format->whole($value), 'affixes' => $format->affixes(), 'change' => $change, 'good' => $good,
+                    'class' => $card['key'] === 'net' ? 'net '.($value >= 0 ? 'gain' : 'loss') : '',
+                ])
             </div>
         @endforeach
     </div>
@@ -215,63 +165,13 @@
                     @if(! $hasSales || $trend->isEmpty())
                         <div class="text-center text-muted py-5"><i class="ti ti-chart-line fs-1 d-block mb-2"></i>{{ __('No sales in this period.') }}</div>
                     @else
-                        @php
-                            $bottom = $ticks[0];
-                            $height = end($ticks) - $bottom;
-                            $last = $trend->count() - 1;
-                            $y = fn (float $amount) => round(100 - ($amount - $bottom) / $height * 100, 2);
-                            $points = $trend->map(fn ($point, $i) => [
-                                'x' => $last > 0 ? round($i / $last * 100, 2) : 50,
-                                'sales' => $y($point['sales']), 'profit' => $y($point['profit']), 'label' => $point['label'],
-                                'salesText' => $money($point['sales']), 'profitText' => $money($point['profit']),
-                            ]);
-                            $path = fn (string $series) => 'M'.$points->map(fn ($point) => $point['x'].','.$point[$series])->implode(' L');
-                            $labelled = range($last, 0, -($last < 6 ? 1 : (int) ceil(($last + 1) / 5)));
-                        @endphp
-                        <div wire:key="trend-{{ $slice }}">
-                            <div class="plot daily" tabindex="0" role="group"
-                                 aria-label="{{ __('Sales and profit over time. Use the left and right arrow keys to read each point.') }}"
-                                 x-data="{
-                                    points: @js($points),
-                                    active: null,
-                                    get point() { return this.points[this.active] ?? null },
-                                    pick(event) {
-                                        const box = this.$el.getBoundingClientRect();
-                                        const x = (event.clientX - box.left) / box.width * 100;
-                                        this.active = this.points.reduce((best, point, index) => Math.abs(point.x - x) < Math.abs(this.points[best].x - x) ? index : best, 0);
-                                    },
-                                    step(by) { this.active = Math.min(this.points.length - 1, Math.max(0, (this.active ?? this.points.length - 1) + by)) },
-                                 }"
-                                 x-on:pointermove="pick($event)" x-on:pointerdown="pick($event)" x-on:pointerleave="active = null"
-                                 x-on:focus="active ??= points.length - 1" x-on:blur="active = null"
-                                 x-on:keydown.left.prevent="step(-1)" x-on:keydown.right.prevent="step(1)">
-                                @foreach($ticks as $tick)
-                                    <div class="plot-grid {{ $tick == 0 && $bottom < 0 ? 'zero' : '' }}" style="bottom: {{ ($tick - $bottom) / $height * 100 }}%"><span>{{ $compact($tick) }}</span></div>
-                                @endforeach
-                                <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                                    <path class="daily-area" d="{{ $path('sales') }} L{{ $points->last()['x'] }},{{ $y(0) }} L{{ $points->first()['x'] }},{{ $y(0) }} Z" />
-                                    <path class="line-sales" d="{{ $path('sales') }}" />
-                                    <path class="line-profit" d="{{ $path('profit') }}" />
-                                </svg>
-                                <span class="daily-dot end" style="left: {{ $points->last()['x'] }}%; top: {{ $points->last()['sales'] }}%"></span>
-                                <span class="daily-dot end" style="left: {{ $points->last()['x'] }}%; top: {{ $points->last()['profit'] }}%; background: var(--series-profit)"></span>
-                                <template x-if="point">
-                                    <div>
-                                        <span class="daily-cross" :style="`left: ${point.x}%`"></span>
-                                        <div class="chart-tooltip" style="top: 8px" aria-live="polite" :style="point.x > 50 ? `right: calc(${100 - point.x}% + 12px)` : `left: calc(${point.x}% + 12px)`">
-                                            <strong class="d-block mb-1" x-text="point.label"></strong>
-                                            <span class="d-flex justify-content-between gap-3"><span>{{ __('Sales') }}</span><span class="num" x-text="point.salesText"></span></span>
-                                            <span class="d-flex justify-content-between gap-3"><span>{{ __('Gross Profit') }}</span><span class="num" x-text="point.profitText"></span></span>
-                                        </div>
-                                    </div>
-                                </template>
-                            </div>
-                            <div class="daily-labels" aria-hidden="true">
-                                @foreach($labelled as $i)
-                                    <span class="text-nowrap" style="left: {{ $points[$i]['x'] }}%">{{ $trend[$i]['short'] }}</span>
-                                @endforeach
-                            </div>
-                        </div>
+                        @include('livewire.owner.reports.partials.line-chart', [
+                            'label' => __('Sales and profit over time. Use the left and right arrow keys to read each point.'),
+                            'series' => [
+                                'sales' => ['label' => __('Sales'), 'colour' => 'var(--series-revenue)', 'area' => true],
+                                'profit' => ['label' => __('Gross Profit'), 'colour' => 'var(--series-profit)'],
+                            ],
+                        ])
                     @endif
 
                     {{-- Stock: for information, it does not change the profit --}}

@@ -2,23 +2,22 @@
 
 namespace App\Livewire\Owner\Reports;
 
-use App\Models\CarwashSetting;
 use App\Support\ProfitReport;
+use App\Support\ReportFormat;
 use App\Traits\HasBusinessAccess;
 use App\Traits\HasChartAxis;
+use App\Traits\HasReportPeriod;
 use App\Traits\WithPrintMode;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
-use Throwable;
 
 #[Layout('components.layouts.app-owner')]
 class Profitandloss extends Component
 {
-    use HasBusinessAccess, HasChartAxis, WithPrintMode;
+    use HasBusinessAccess, HasChartAxis, HasReportPeriod, WithPrintMode;
 
     /** Rows of a breakdown on the screen before "Show all"; prints always have every row. */
     public const ROWS = 15;
@@ -27,15 +26,6 @@ class Profitandloss extends Component
 
     #[Url]
     public $business_id = '';
-
-    #[Url]
-    public $date_filter = 'this_month';
-
-    #[Url]
-    public $start_date = '';
-
-    #[Url]
-    public $end_date = '';
 
     #[Url(as: 'by')]
     public $activeTab = 'products';
@@ -62,7 +52,7 @@ class Profitandloss extends Component
         if (! array_key_exists($this->business_id, $this->businesses)) {
             $this->business_id = array_key_first($this->businesses) ?? '';
         }
-        $this->updatedDateFilter();
+        $this->normalisePeriod();
         $this->setTab($this->activeTab);
     }
 
@@ -72,18 +62,8 @@ class Profitandloss extends Component
         $this->showAll = false;
     }
 
-    public function updatedDateFilter()
+    protected function periodChanged(): void
     {
-        if (! array_key_exists($this->date_filter, $this->periods())) {
-            $this->date_filter = 'this_month';
-        }
-
-        if ($this->date_filter !== 'custom') {
-            $this->start_date = $this->end_date = '';
-        } elseif (! $this->start_date && ! $this->end_date) {
-            $this->start_date = today()->startOfMonth()->toDateString();
-            $this->end_date = today()->toDateString();
-        }
         $this->showAll = false;
     }
 
@@ -106,25 +86,6 @@ class Profitandloss extends Component
         $this->sortBy = $field;
     }
 
-    /** @return array<string, string> */
-    private function periods(): array
-    {
-        return [
-            'today' => __('Today'),
-            'yesterday' => __('Yesterday'),
-            'last_7_days' => __('Last 7 Days'),
-            'last_30_days' => __('Last 30 Days'),
-            'this_month' => __('This Month'),
-            'last_month' => __('Last Month'),
-            'this_month_last_year' => __('This month last year'),
-            'this_year' => __('This Year'),
-            'last_year' => __('Last Year'),
-            'current_fy' => __('Current financial year'),
-            'last_fy' => __('Last financial year'),
-            'custom' => __('Custom Range'),
-        ];
-    }
-
     /** @return array<string, array{label: string, column: string, icon: string}> */
     private function tabs(): array
     {
@@ -135,65 +96,6 @@ class Profitandloss extends Component
             'date' => ['label' => __('By date'), 'column' => __('Date'), 'icon' => 'ti-calendar'],
             'day' => ['label' => __('By day of week'), 'column' => __('Day'), 'icon' => 'ti-calendar-week'],
         ];
-    }
-
-    /** @return array{0: Carbon, 1: Carbon} first and last day */
-    private function range(): array
-    {
-        $today = today();
-        // The financial year starts on 1 July
-        $year = $today->copy()->setDate($today->month >= 7 ? $today->year : $today->year - 1, 7, 1);
-
-        [$from, $to] = match ($this->date_filter) {
-            'today' => [$today, $today],
-            'yesterday' => [$today->copy()->subDay(), $today->copy()->subDay()],
-            'last_7_days' => [$today->copy()->subDays(6), $today],
-            'last_30_days' => [$today->copy()->subDays(29), $today],
-            'this_month' => [$today->copy()->startOfMonth(), $today->copy()->endOfMonth()],
-            // Without overflow: a month before 31 December is November, not 1 December
-            'last_month' => [$today->copy()->subMonthNoOverflow()->startOfMonth(), $today->copy()->subMonthNoOverflow()->endOfMonth()],
-            'this_month_last_year' => [$today->copy()->subYearNoOverflow()->startOfMonth(), $today->copy()->subYearNoOverflow()->endOfMonth()],
-            'last_year' => [$today->copy()->subYearNoOverflow()->startOfYear(), $today->copy()->subYearNoOverflow()->endOfYear()],
-            'current_fy' => [$year, $year->copy()->addYear()->subDay()],
-            'last_fy' => [$year->copy()->subYear(), $year->copy()->subDay()],
-            'custom' => [$this->day($this->start_date) ?? $today->copy()->startOfYear(), $this->day($this->end_date) ?? $today],
-            default => [$today->copy()->startOfYear(), $today->copy()->endOfYear()],
-        };
-
-        return $from <= $to ? [$from, $to] : [$to, $from];
-    }
-
-    private function day(?string $date): ?Carbon
-    {
-        try {
-            return $date ? Carbon::createFromFormat('!Y-m-d', $date) : null;
-        } catch (Throwable) {
-            return null; // half typed, or edited in the address bar
-        }
-    }
-
-    /**
-     * The period to compare with. An unfinished month or year is compared with the same days of the one before it.
-     *
-     * @return array{0: Carbon, 1: Carbon}
-     */
-    private function previousRange(Carbon $from, Carbon $to): array
-    {
-        $to = $to->copy()->min(today());
-
-        if (in_array($this->date_filter, ['this_month', 'last_month'], true)) {
-            $start = $from->copy()->subMonthNoOverflow();
-
-            return [$start, $to->isLastOfMonth() ? $start->copy()->endOfMonth() : $to->copy()->subMonthNoOverflow()];
-        }
-
-        if (in_array($this->date_filter, ['this_month_last_year', 'this_year', 'last_year', 'current_fy', 'last_fy'], true)) {
-            return [$from->copy()->subYearNoOverflow(), $to->copy()->subYearNoOverflow()];
-        }
-
-        $days = max(1, (int) $from->copy()->startOfDay()->diffInDays($to->copy()->startOfDay()) + 1);
-
-        return [$from->copy()->subDays($days), $from->copy()->subDay()];
     }
 
     /** @return Collection<int, array<string, mixed>> */
@@ -277,7 +179,7 @@ class Profitandloss extends Component
             'unexplained' => $report->unexplained(),
             'withoutCost' => $report->productsWithoutCost(),
             'breakdowns' => collect($openTabs)->mapWithKeys(fn (string $tab) => [$tab => $this->breakdown($report, $tab)]),
-            'settings' => CarwashSetting::where('business_id', $this->business_id)->first() ?? new CarwashSetting(CarwashSetting::getDefaults()),
+            'format' => ReportFormat::forBusiness($this->business_id),
         ]);
     }
 }
