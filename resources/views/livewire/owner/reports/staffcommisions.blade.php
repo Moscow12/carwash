@@ -1,337 +1,359 @@
-<div>
-    <!-- Header -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
-        <h4 class="mb-0">{{ __('Staff Commissions Report') }}</h4>
-        <div class="d-flex gap-2 flex-wrap align-items-center">
-            <!-- Location Selector -->
-            <div class="dropdown">
-                <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                    <i class="ti ti-map-pin me-1"></i>
-                    @php
-                        $selectedBusiness = collect($businesses)->firstWhere('id', $business_id);
-                    @endphp
-                    {{ $selectedBusiness['name'] ?? __('Select Location') }}
-                </button>
-                <ul class="dropdown-menu">
-                    @foreach($businesses as $business)
-                        <li>
-                            <a class="dropdown-item {{ $business_id == $business['id'] ? 'active' : '' }}"
-                               href="#" wire:click.prevent="$set('business_id', '{{ $business['id'] }}')">
-                                {{ $business['name'] }}
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
+<div class="owner-dashboard owner-report commission-report">
+    @include('livewire.owner.partials.dashboard-styles')
+    @include('livewire.owner.reports.partials.styles')
+
+    @if(! $business_id)
+        <h3 class="mb-4">{{ __('Staff Commissions Report') }}</h3>
+        <div class="card shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="ti ti-building-store display-5 text-muted d-block mb-3"></i>
+                <h5>{{ __('No business yet') }}</h5>
             </div>
+        </div>
+    @else
+    @php
+        $money = $format->money(...);
+        $quantity = $format->quantity(...);
+        $dates = $format->dates(...);
+        $hasSales = $totals['services'] > 0;
+        $share = fn (float $amount) => $totals['commission'] > 0 ? round($amount / $totals['commission'] * 100, 1) : 0;
+        $staffName = $staff_id ? $staffList[$staff_id] : null;
+        // How a staff member is paid, in words
+        $paidBy = fn (array $row) => match (true) {
+            $row['rate'] !== null && $row['percentage'] => __(':rate% of sales', ['rate' => $quantity($row['rate'])]),
+            $row['rate'] !== null => __(':amount per item sold', ['amount' => $money($row['rate'])]),
+            $row['pay'] === 'salary' => __('Salary'),
+            $row['pay'] === 'hourly' => __('Hourly Rate'),
+            default => __('Product commission'),
+        };
+        // Changes with the filters, so the charts and numbers animate again for each new slice
+        $slice = md5(json_encode([$business_id, $from->toDateString(), $to->toDateString(), $staff_id]));
+        $filters = 'business_id, date_filter, start_date, end_date, staff_id, showStaff';
+    @endphp
 
-            <button class="btn btn-outline-secondary" wire:click="toggleFilters">
-                <i class="ti ti-filter me-1"></i> {{ __('Filters') }}
-            </button>
-
-            <x-print.button :title="__('Staff Commissions')" :business="$business_id" all class="btn btn-outline-primary" :meta="[
-                'Period' => \Carbon\Carbon::parse($start_date)->translatedFormat('d M Y').' – '.\Carbon\Carbon::parse($end_date)->translatedFormat('d M Y'),
-                'Staff' => $staff_id ? data_get(collect($staffList)->firstWhere('id', $staff_id), 'name') : __('All staff'),
-            ]" />
+    {{-- Header, period and staff member --}}
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-3">
+        <div>
+            <h3 class="mb-1">{{ __('Staff Commissions Report') }}</h3>
+            <p class="text-muted mb-0">
+                <i class="ti ti-calendar-event me-1"></i>{{ $dates($from, $to) }}
+                <span wire:loading wire:target="{{ $filters }}" class="spinner-border spinner-border-sm text-primary ms-2" role="status" aria-label="{{ __('Loading...') }}"></span>
+            </p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            @if(count($businesses) > 1)
+                <select wire:model.live="business_id" class="form-select w-auto" aria-label="{{ __('Business') }}">
+                    @foreach($businesses as $id => $name)
+                        <option value="{{ $id }}">{{ $name }}</option>
+                    @endforeach
+                </select>
+            @endif
+            <select wire:model.live="staff_id" class="form-select w-auto" aria-label="{{ __('Staff') }}">
+                <option value="">{{ __('All staff') }}</option>
+                @foreach($staffList as $id => $name)
+                    <option value="{{ $id }}">{{ $name }}</option>
+                @endforeach
+            </select>
+            <select wire:model.live="date_filter" class="form-select w-auto" aria-label="{{ __('Period') }}">
+                @foreach($periods as $key => $label)
+                    <option value="{{ $key }}">{{ $label }}</option>
+                @endforeach
+            </select>
+            @if($date_filter === 'custom')
+                <input type="date" wire:model.live.debounce.500ms="start_date" class="form-control w-auto" aria-label="{{ __('Start Date') }}">
+                <input type="date" wire:model.live.debounce.500ms="end_date" class="form-control w-auto" aria-label="{{ __('End Date') }}">
+            @endif
         </div>
     </div>
 
-    <!-- Filters Section -->
-    @if($showFilters)
-    <div class="card mb-4">
-        <div class="card-body">
-            <div class="row g-3">
-                <!-- Staff Filter -->
-                <div class="col-md-3">
-                    <x-forms.select2
-                        name="staff_id"
-                        :label="__('Staff')"
-                        :options="collect($staffList)->pluck('name', 'id')"
-                        wire:model.live="staff_id"
-                        :placeholder="__('All Staff')"
-                        wrapper="false"
-                    />
-                </div>
+    @if($staffName)
+        <div class="mb-3">
+            <button type="button" class="btn btn-sm btn-light rounded-pill" wire:click="$set('staff_id', '')" title="{{ __('Remove') }}">{{ $staffName }} <i class="ti ti-x ms-1"></i></button>
+        </div>
+    @endif
 
-                <!-- Date Filter Presets -->
-                <div class="col-md-3">
-                    <x-forms.select2
-                        name="date_filter"
-                        :label="__('Period')"
-                        :options="[
-                            'day' => __('Today'),
-                            'week' => __('This Week'),
-                            'month' => __('This Month'),
-                            'year' => __('This Year'),
-                            'custom' => __('Custom Range'),
-                        ]"
-                        wire:model.live="date_filter"
-                        :placeholder="__('Select Period')"
-                        wrapper="false"
-                    />
-                </div>
+    <div wire:loading.class="opacity-50" wire:target="{{ $filters }}" style="transition: opacity .15s;">
 
-                <!-- Date Range (shown when custom) -->
-                @if($date_filter === 'custom')
-                <div class="col-md-3">
-                    <label class="form-label">{{ __('Start Date') }}:</label>
-                    <input type="date" class="form-control" wire:model.live="start_date">
-                </div>
+    @if($withoutStaff > 0 || $tooHigh->isNotEmpty())
+        <div class="alert alert-warning" data-print-area wire:key="notes-{{ $slice }}">
+            @if($tooHigh->isNotEmpty())
+                <div><i class="ti ti-alert-triangle me-1"></i>{{ __('The commission rate is above 100% for: :names. Correct it on the staff page.', ['names' => $tooHigh->implode(', ')]) }}</div>
+            @endif
+            @if($withoutStaff > 0)
+                <div><i class="ti ti-alert-triangle me-1"></i>{{ trans_choice(':count item was sold without naming a staff member, so nobody earns on it.|:count items were sold without naming a staff member, so nobody earns on them.', $withoutStaff) }}</div>
+            @endif
+        </div>
+    @endif
 
-                <div class="col-md-3">
-                    <label class="form-label">{{ __('End Date') }}:</label>
-                    <input type="date" class="form-control" wire:model.live="end_date">
-                </div>
-                @else
-                <div class="col-md-6">
-                    <label class="form-label">{{ __('Date Range') }}:</label>
-                    <div class="form-control bg-light">
-                        {{ \Carbon\Carbon::parse($start_date)->translatedFormat('M d, Y') }} - {{ \Carbon\Carbon::parse($end_date)->translatedFormat('M d, Y') }}
-                    </div>
-                </div>
+    {{-- Headline numbers --}}
+    @php
+        $versus = __('vs :dates', ['dates' => $dates($previousFrom, $previousTo)]);
+        $cards = [
+            ['key' => 'commission', 'label' => __('Commission earned'), 'icon' => 'ti-coins', 'tone' => 'primary', 'text' => $format->whole($totals['commission']), 'affixes' => $format->affixes(), 'note' => __(':share of what they sold', ['share' => $format->percent($totals['share'])])],
+            ['key' => 'amount', 'label' => __('Sold by staff'), 'icon' => 'ti-cash', 'tone' => 'success', 'text' => $format->whole($totals['amount']), 'affixes' => $format->affixes(), 'note' => __('After discounts')],
+            ['key' => 'services', 'label' => __('Items and services sold'), 'icon' => 'ti-package', 'tone' => 'info', 'text' => number_format($totals['services']), 'affixes' => ['', ''], 'note' => __('Lines on completed sales')],
+            ['key' => 'sellers', 'label' => __('Staff who sold'), 'icon' => 'ti-users', 'tone' => 'warning', 'text' => number_format($totals['sellers']), 'affixes' => ['', ''], 'note' => __('of :count staff', ['count' => number_format($staffCount)])],
+        ];
+    @endphp
+    <div data-print-area>{{-- printing copies the inside of an area, so the row needs its own element --}}
+    <div class="row g-3 mb-4">
+        @foreach($cards as $card)
+            <div class="{{ $printing ? 'col-3' : 'col-6 col-xl-3' }}" wire:key="kpi-{{ $card['key'] }}">
+                @include('livewire.owner.reports.partials.kpi-card', $card + ['value' => $totals[$card['key']], 'change' => $changes[$card['key']], 'good' => $changes[$card['key']] >= 0])
+            </div>
+        @endforeach
+    </div>
+    </div>
+
+    @if(! $hasSales)
+        <div class="card shadow-sm mb-4" wire:key="empty-{{ $slice }}">
+            <div class="card-body text-center py-5">
+                <i class="ti ti-coin-off display-5 text-muted d-block mb-3"></i>
+                <h5>{{ $staffCount === 0 ? __('No staff found') : __('No staff sales in this period.') }}</h5>
+                <p class="text-muted mb-3">{{ $staffCount === 0 ? __('Add staff members to see their commission report') : __('Commission counts when a staff member is chosen on the sale.') }}</p>
+                @if($staffCount > 0 && $date_filter !== 'this_year')
+                    <button type="button" class="btn btn-outline-primary" wire:click="$set('date_filter', 'this_year')">{{ __('This Year') }}</button>
                 @endif
             </div>
-
-            <div class="mt-3">
-                <button class="btn btn-secondary btn-sm" wire:click="resetFilters">
-                    <i class="ti ti-refresh me-1"></i> {{ __('Reset Filters') }}
-                </button>
-            </div>
         </div>
-    </div>
-    @endif
-
-    <!-- Summary Cards -->
-    <div class="row mb-4" data-print-area>
-        <div class="col-md-3">
-            <div class="card bg-primary text-white">
+    @else
+    <div class="row g-3 mb-4">
+        {{-- Over time --}}
+        <div class="col-xl-8">
+            <div class="card shadow-sm h-100" style="animation-delay: 200ms">
                 <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="flex-shrink-0">
-                            <i class="ti ti-users fs-1 opacity-50"></i>
+                    @php $best = $trend->sortByDesc('commission')->first(); @endphp
+                    <div class="d-flex flex-wrap justify-content-between gap-3 mb-4">
+                        <div>
+                            <h5 class="mb-1">{{ __('Commission over time') }}</h5>
+                            <small class="text-muted">{{ $dates($from, $to) }}</small>
                         </div>
-                        <div class="flex-grow-1 ms-3">
-                            <h6 class="card-title mb-1">{{ __('Total Staff') }}</h6>
-                            <h4 class="mb-0">{{ $summary['total_staff'] }}</h4>
-                        </div>
+                        @if($best && $best['commission'] > 0)
+                            <div class="text-sm-end"><small class="text-muted d-block">{{ __('Best') }}</small><span class="fw-semibold">{{ $best['label'] }} · {{ $format->whole($best['commission']) }}</span></div>
+                        @endif
                     </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card bg-info text-white">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="flex-shrink-0">
-                            <i class="ti ti-car-wash fs-1 opacity-50"></i>
-                        </div>
-                        <div class="flex-grow-1 ms-3">
-                            <h6 class="card-title mb-1">{{ __('Total Services') }}</h6>
-                            <h4 class="mb-0">{{ number_format($summary['total_services']) }}</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card bg-success text-white">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="flex-shrink-0">
-                            <i class="ti ti-cash fs-1 opacity-50"></i>
-                        </div>
-                        <div class="flex-grow-1 ms-3">
-                            <h6 class="card-title mb-1">{{ __('Total Revenue') }}</h6>
-                            <h4 class="mb-0">TSh {{ number_format($summary['total_amount'], 0) }}</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card bg-warning text-dark">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="flex-shrink-0">
-                            <i class="ti ti-percentage fs-1 opacity-50"></i>
-                        </div>
-                        <div class="flex-grow-1 ms-3">
-                            <h6 class="card-title mb-1">{{ __('Total Commission') }}</h6>
-                            <h4 class="mb-0">TSh {{ number_format($summary['total_commission'], 0) }}</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Staff Performance Table -->
-    <div class="card mb-4" data-print-area>
-        <div class="card-header bg-white">
-            <h5 class="mb-0"><i class="ti ti-chart-bar me-2"></i>{{ __('Staff Performance Summary') }}</h5>
-        </div>
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover table-striped mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th style="width: 60px;">{{ __('S/N') }}</th>
-                            <th>{{ __('Staff') }}</th>
-                            <th>{{ __('Position') }}</th>
-                            <th class="text-center">{{ __('Status') }}</th>
-                            <th class="text-center">{{ __('Commission Setting') }}</th>
-                            <th class="text-end">{{ __('Services') }}</th>
-                            <th class="text-end">{{ __('Revenue Generated') }}</th>
-                            <th class="text-end">{{ __('Commission Earned') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($staffPerformance as $staff)
-                        <tr wire:key="staff-performance-{{ $staff['id'] ?? $loop->index }}">
-                            <td class="text-muted">{{ $loop->iteration }}</td>
-                            <td>
-                                <div class="d-flex align-items-center">
-                                    <div class="avatar avatar-sm bg-primary-subtle text-primary rounded-circle me-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
-                                        <i class="ti ti-user"></i>
-                                    </div>
-                                    <div>
-                                        <div class="fw-semibold">{{ $staff['name'] }}</div>
-                                        @if($staff['phone'])
-                                            <small class="text-muted">{{ $staff['phone'] }}</small>
-                                        @endif
-                                    </div>
-                                </div>
-                            </td>
-                            <td>{{ $staff['position'] ?? '-' }}</td>
-                            <td class="text-center">
-                                <span class="badge bg-{{ $staff['status'] === 'active' ? 'success' : 'secondary' }}-subtle text-{{ $staff['status'] === 'active' ? 'success' : 'secondary' }}">
-                                    {{ __(ucfirst($staff['status'])) }}
-                                </span>
-                            </td>
-                            <td class="text-center">
-                                @if($staff['commission_type'] === 'percentage')
-                                    <span class="badge bg-info-subtle text-info">
-                                        <i class="ti ti-percentage me-1"></i>{{ number_format($staff['commission_rate'], 1) }}%
-                                    </span>
-                                @elseif($staff['commission_type'] === 'fixed')
-                                    <span class="badge bg-primary-subtle text-primary">
-                                        <i class="ti ti-cash me-1"></i>{{ __('TSh :commission_rate/service', ['commission_rate' => number_format($staff['commission_rate'], 0)]) }}
-                                    </span>
-                                @else
-                                    <span class="text-muted">{{ __('Not set') }}</span>
-                                @endif
-                            </td>
-                            <td class="text-end">
-                                <span class="badge bg-secondary">{{ number_format($staff['services_count']) }}</span>
-                            </td>
-                            <td class="text-end fw-semibold text-success">
-                                TSh {{ number_format($staff['total_amount'], 0) }}
-                            </td>
-                            <td class="text-end fw-bold text-warning">
-                                TSh {{ number_format($staff['calculated_commission'], 0) }}
-                                @if($staff['recorded_commission'] > 0 && $staff['recorded_commission'] != $staff['calculated_commission'])
-                                    <br><small class="text-muted">({{ __('Recorded') }}: TSh {{ number_format($staff['recorded_commission'], 0) }})</small>
-                                @endif
-                            </td>
-                        </tr>
-                        @empty
-                        <tr>
-                            <td colspan="8" class="text-center text-muted py-5">
-                                <i class="ti ti-users-off display-4 d-block mb-3 opacity-50"></i>
-                                <h5>{{ __('No staff found') }}</h5>
-                                <p class="mb-0">{{ __('Add staff members to see their commission report') }}</p>
-                            </td>
-                        </tr>
-                        @endforelse
-                    </tbody>
-                    @if($staffPerformance->count() > 0)
-                    <tfoot class="table-light">
-                        <tr class="fw-bold">
-                            <td colspan="5" class="text-end">{{ __('Totals') }}:</td>
-                            <td class="text-end">{{ number_format($summary['total_services']) }}</td>
-                            <td class="text-end text-success">TSh {{ number_format($summary['total_amount'], 0) }}</td>
-                            <td class="text-end text-warning">TSh {{ number_format($summary['total_commission'], 0) }}</td>
-                        </tr>
-                    </tfoot>
+                    @if($trend->isNotEmpty())
+                        @include('livewire.owner.reports.partials.line-chart', [
+                            'label' => __('Commission over time. Use the left and right arrow keys to read each point.'),
+                            'series' => ['commission' => ['label' => __('Commission'), 'colour' => 'var(--series-revenue)', 'area' => true]],
+                        ])
                     @endif
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <!-- Detailed Transactions -->
-    @if($detailedData && $detailedData->count() > 0)
-    <div class="card" data-print-area>
-        <div class="card-header bg-white d-flex justify-content-between align-items-center">
-            <h5 class="mb-0"><i class="ti ti-list-details me-2"></i>{{ __('Detailed Transactions') }}</h5>
-            <div class="d-flex align-items-center gap-2">
-                <label class="mb-0">{{ __('Show') }}</label>
-                <select class="form-select form-select-sm" style="width: auto;" wire:model.live="perPage">
-                    <option value="10">10</option>
-                    <option value="25">25</option>
-                    <option value="50">50</option>
-                    <option value="100">100</option>
-                </select>
-                <label class="mb-0">{{ __('entries') }}</label>
-            </div>
-        </div>
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover table-striped mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th style="width: 60px;">{{ __('S/N') }}</th>
-                            <th>{{ __('Date') }}</th>
-                            <th>{{ __('Staff') }}</th>
-                            <th>{{ __('Service/Item') }}</th>
-                            <th>{{ __('Plate No.') }}</th>
-                            <th class="text-end">{{ __('Price') }}</th>
-                            <th class="text-end">{{ __('Qty') }}</th>
-                            <th class="text-end">{{ __('Commission') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($detailedData as $item)
-                        <tr wire:key="commission-line-{{ $item->id }}">
-                            <td class="text-muted">{{ $detailedData->firstItem() + $loop->index }}</td>
-                            <td>{{ \Carbon\Carbon::parse($item->date)->translatedFormat('M d, Y H:i') }}</td>
-                            <td>{{ $item->staff_name }}</td>
-                            <td>
-                                {{ $item->item_name }}
-                                <span class="badge bg-{{ $item->item_type === 'Service' ? 'info' : 'secondary' }}-subtle text-{{ $item->item_type === 'Service' ? 'info' : 'secondary' }} ms-1">
-                                    {{ __($item->item_type) }}
-                                </span>
-                            </td>
-                            <td>{{ $item->plate_number ?? '-' }}</td>
-                            <td class="text-end">TSh {{ number_format($item->price, 0) }}</td>
-                            <td class="text-end">{{ (float) ($item->quantity ?? 1) }}</td>
-                            <td class="text-end fw-semibold text-warning">
-                                TSh {{ number_format($item->commission ?? 0, 0) }}
-                            </td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        @if($detailedData->hasPages())
-        <div class="card-footer bg-white">
-            <div class="d-flex justify-content-between align-items-center">
-                <div class="text-muted">
-                    {{ __('Showing :first_item to :last_item of :count entries', ['first_item' => $detailedData->firstItem() ?? 0, 'last_item' => $detailedData->lastItem() ?? 0, 'count' => $detailedData->total()]) }}
                 </div>
-                {{ $detailedData->links() }}
             </div>
         </div>
-        @endif
+
+        {{-- What it is based on --}}
+        <div class="col-xl-4">
+            <div class="card shadow-sm h-100" style="animation-delay: 260ms">
+                <div class="card-body">
+                    <h5 class="mb-1">{{ __('How it is earned') }}</h5>
+                    <small class="text-muted d-block mb-4">{{ __('Staff paid by commission earn their own rate, or the commission of the product when they have none. Salaried and hourly staff earn no commission.') }}</small>
+                    @php
+                        $parts = [
+                            'own_rate' => ['label' => __('Own rate'), 'colour' => 'var(--series-purchases)'],
+                            'product' => ['label' => __('Product commission'), 'colour' => 'var(--series-profit)'],
+                        ];
+                    @endphp
+                    @if($totals['commission'] > 0)
+                        <div class="split-bar mb-4" wire:key="split-{{ $slice }}" aria-hidden="true">
+                            @foreach($parts as $key => $part)
+                                @if($totals[$key] > 0)
+                                    <span style="flex: {{ $share($totals[$key]) }} 1 0; background: {{ $part['colour'] }}; {{ $share($totals[$key]) < 18 ? 'padding: 0;' : '' }}">{{ $share($totals[$key]) >= 18 ? $share($totals[$key]).'%' : '' }}</span>
+                                @endif
+                            @endforeach
+                        </div>
+                    @endif
+                    @foreach($parts as $key => $part)
+                        <div class="d-flex align-items-center gap-2 py-2" wire:key="part-{{ $key }}">
+                            <span class="legend-swatch flex-shrink-0" style="background: {{ $part['colour'] }}"></span>
+                            <span class="flex-grow-1">{{ $part['label'] }} <small class="text-muted">{{ $share($totals[$key]) }}%</small></span>
+                            <span class="num fw-semibold">{{ $money($totals[$key]) }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+
+        {{-- Who and what earned most --}}
+        @foreach([
+            ['key' => 'staff', 'title' => __('Top earners'), 'rows' => $topStaff, 'colour' => 'var(--series-revenue)'],
+            ['key' => 'product', 'title' => __('Products that earn the most commission'), 'rows' => $topProducts, 'colour' => 'var(--series-purchases)'],
+        ] as $list)
+            <div class="col-md-6" wire:key="top-{{ $list['key'] }}">
+                <div class="card shadow-sm h-100" style="animation-delay: {{ 320 + $loop->index * 60 }}ms">
+                    <div class="card-body">
+                        <h5 class="mb-4">{{ $list['title'] }}</h5>
+                        @php $most = max(1, (float) $list['rows']->max('commission')); @endphp
+                        <div wire:key="top-{{ $list['key'] }}-{{ $slice }}">
+                            @forelse($list['rows'] as $row)
+                                <div class="rank-row mb-3" wire:key="top-{{ $list['key'] }}-{{ $row['key'] }}" style="animation-delay: {{ $loop->index * 60 }}ms">
+                                    <div class="d-flex justify-content-between gap-3 mb-1">
+                                        <span class="text-truncate"><span class="text-muted me-2 num">{{ $loop->iteration }}</span><span class="fw-medium">{{ $row['name'] }}</span></span>
+                                        <span class="num fw-semibold">{{ $format->whole($row['commission']) }}</span>
+                                    </div>
+                                    <div class="rank-bar" style="width: {{ round($row['commission'] / $most * 100, 1) }}%; background: {{ $list['colour'] }}" aria-hidden="true"></div>
+                                    <small class="text-muted">{{ __('from :amount in sales', ['amount' => $format->whole($row['amount'])]) }}</small>
+                                </div>
+                            @empty
+                                <p class="text-muted mb-0">{{ __('No commission in this period.') }}</p>
+                            @endforelse
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endforeach
     </div>
     @endif
 
-    <!-- Loading Indicator -->
-    <div wire:loading.delay wire:loading.class="opacity-100" class="opacity-0 position-fixed top-0 end-0 m-3 p-2 bg-primary text-white rounded shadow" style="z-index: 1050; transition: opacity 0.2s;">
-        <div class="d-flex align-items-center gap-2">
-            <div class="spinner-border spinner-border-sm" role="status"></div>
-            <span>{{ __('Loading...') }}</span>
+    @if($staffCount > 0)
+    <div class="card shadow-sm" style="animation-delay: 440ms">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                <h5 class="mb-0">{{ __('Commission in detail') }}</h5>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <select class="form-select form-select-sm w-auto" wire:model.live="perPage" aria-label="{{ __('Rows per page') }}">
+                        @foreach([10, 25, 50, 100] as $size)
+                            <option value="{{ $size }}">{{ $size }}</option>
+                        @endforeach
+                    </select>
+                    <x-print.button :title="__('Staff Commissions')" :business="$business_id" all :meta="[
+                        'Period' => $periods[$date_filter].' ('.$dates($from, $to).')',
+                        'View' => $tabs[$tab]['label'],
+                        'Staff' => $staffName ?? __('All staff'),
+                    ]" />
+                </div>
+            </div>
+
+            <div class="tab-strip mb-3" role="tablist" aria-label="{{ __('View') }}">
+                @foreach($tabs as $key => $item)
+                    <button type="button" role="tab" aria-selected="{{ $tab === $key ? 'true' : 'false' }}" wire:click="setTab('{{ $key }}')" wire:key="tab-{{ $key }}">
+                        <i class="ti {{ $item['icon'] }} me-1"></i>{{ $item['label'] }}
+                    </button>
+                @endforeach
+            </div>
+
+            <div wire:loading.class="opacity-50" wire:target="setTab, sortTable, perPage, gotoPage, nextPage, previousPage" style="transition: opacity .15s;" data-print-area>
+                @if($printing)
+                    <h4 class="mb-2">{{ $tabs[$tab]['label'] }}</h4>
+                @endif
+                @if($rows->isEmpty())
+                    <p class="text-center text-muted py-4 mb-0">{{ __('No staff sales in this period.') }}</p>
+                @else
+                <div class="table-responsive" wire:key="table-{{ $tab }}-{{ $slice }}">
+                    <table class="table table-hover align-middle mb-0 breakdown">
+                        @if($tab === 'detailed')
+                            <thead>
+                                <tr>
+                                    <th style="width: 48px;">#</th>
+                                    @include('livewire.owner.partials.sort-header', ['field' => 'date', 'label' => __('Date')])
+                                    @include('livewire.owner.partials.sort-header', ['field' => 'staff', 'label' => __('Staff')])
+                                    @include('livewire.owner.partials.sort-header', ['field' => 'name', 'label' => __('Product')])
+                                    <th>{{ __('Plate No.') }}</th>
+                                    <th class="text-end">{{ __('Quantity') }}</th>
+                                    @include('livewire.owner.partials.sort-header', ['field' => 'amount', 'label' => __('Sales'), 'class' => 'text-end'])
+                                    @include('livewire.owner.partials.sort-header', ['field' => 'commission', 'label' => __('Commission'), 'class' => 'text-end'])
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($rows as $row)
+                                    @php $soldAt = \Illuminate\Support\Carbon::parse($row->sale_date); @endphp
+                                    <tr wire:key="line-{{ $row->id }}" style="animation-delay: {{ min($loop->index, 14) * 25 }}ms">
+                                        <td class="text-muted">{{ $rows->firstItem() + $loop->index }}</td>
+                                        <td class="text-nowrap">{{ $soldAt->translatedFormat('j M Y') }} <small class="text-muted">{{ $soldAt->format('H:i') }}</small></td>
+                                        <td>{{ $row->staff_name }}</td>
+                                        <td>
+                                            <span class="fw-medium">{{ $row->product_name ?? __('Unknown') }}</span>
+                                            <small class="d-block text-nowrap">
+                                                @if($canOpenInvoice)
+                                                    <a href="{{ route('owner.sales.invoice', $row->sale_id) }}" target="_blank" rel="noopener" title="{{ __('Open invoice') }}">{{ $this->invoiceNumber($row->sale_id) }}</a>
+                                                @else
+                                                    <span class="text-muted">{{ $this->invoiceNumber($row->sale_id) }}</span>
+                                                @endif
+                                            </small>
+                                        </td>
+                                        <td>{{ $row->plate_number ?: '–' }}</td>
+                                        <td class="text-end num">{{ $quantity((float) $row->quantity) }}</td>
+                                        <td class="text-end num">{{ $money((float) $row->amount) }}</td>
+                                        <td class="text-end num fw-semibold">{{ $money((float) $row->commission) }}<small class="text-muted fw-normal d-block">{{ ['rate' => __('Own rate'), 'product' => __('Product commission'), 'none' => __('Not paid by commission')][$row->basis] }}</small></td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td></td>
+                                    <td colspan="5">{{ __('Total') }}</td>
+                                    <td class="text-end num">{{ $money($totals['amount']) }}</td>
+                                    <td class="text-end num">{{ $money($totals['commission']) }}</td>
+                                </tr>
+                            </tfoot>
+                        @else
+                            <thead>
+                                <tr>
+                                    <th style="width: 48px;">#</th>
+                                    @include('livewire.owner.partials.sort-header', ['field' => 'name', 'label' => $tabs[$tab]['column']])
+                                    @if($tab === 'staff')<th>{{ __('Paid by') }}</th>@endif
+                                    @foreach(['services' => __('Items sold'), 'amount' => __('Sales'), 'commission' => __('Commission'), 'share' => __('% of sales')] as $field => $label)
+                                        @include('livewire.owner.partials.sort-header', ['class' => 'text-end'])
+                                    @endforeach
+                                    <th class="d-none d-lg-table-cell" style="width: 14%" data-print-exclude></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($rows as $row)
+                                    <tr wire:key="group-{{ $tab }}-{{ $row['key'] }}" style="animation-delay: {{ min($loop->index, 14) * 25 }}ms">
+                                        <td class="text-muted">{{ $rows->firstItem() + $loop->index }}</td>
+                                        <td>
+                                            @if($tab === 'staff')
+                                                @if($row['services'] > 0 && ! $row['removed'] && ! $staff_id)
+                                                    <button type="button" class="btn btn-link p-0 fw-medium text-start" data-print-text wire:click="showStaff('{{ $row['key'] }}')" title="{{ __('Show the sales of :name', ['name' => $row['name']]) }}">{{ $row['name'] }}</button>
+                                                @else
+                                                    <span class="fw-medium">{{ $row['name'] }}</span>
+                                                @endif
+                                                @if($row['removed'] || ! $row['active'])<span class="badge bg-secondary-subtle text-secondary-emphasis">{{ $row['removed'] ? __('Removed') : __('Inactive') }}</span>@endif
+                                                @if($row['position'])<small class="text-muted d-block text-truncate" style="max-width: 240px" title="{{ $row['position'] }}">{{ $row['position'] }}</small>@endif
+                                            @elseif($tab === 'date')
+                                                {{ \Illuminate\Support\Carbon::parse($row['name'])->translatedFormat('D, j M Y') }}
+                                            @else
+                                                {{ $row['name'] }}@if($row['sku']) <small class="text-muted">#{{ $row['sku'] }}</small>@endif
+                                            @endif
+                                        </td>
+                                        @if($tab === 'staff')<td>{{ $paidBy($row) }}</td>@endif
+                                        <td class="text-end num {{ $row['services'] ? '' : 'text-muted' }}">{{ number_format($row['services']) }}</td>
+                                        <td class="text-end num">{{ $money($row['amount']) }}</td>
+                                        <td class="text-end num fw-semibold">{{ $money($row['commission']) }}</td>
+                                        <td class="text-end num text-muted">{{ $format->percent($row['share']) }}</td>
+                                        <td class="d-none d-lg-table-cell" data-print-exclude>
+                                            <div class="d-flex align-items-center gap-2" aria-hidden="true"><div class="meter flex-grow-1"><span style="width: {{ min(100, max(0, $share($row['commission']))) }}%; background: var(--series-revenue)"></span></div><small class="text-muted num">{{ $share($row['commission']) }}%</small></div>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td></td>
+                                    <td colspan="{{ $tab === 'staff' ? 2 : 1 }}">{{ __('Total') }}</td>
+                                    <td class="text-end num">{{ number_format($totals['services']) }}</td>
+                                    <td class="text-end num">{{ $money($totals['amount']) }}</td>
+                                    <td class="text-end num">{{ $money($totals['commission']) }}</td>
+                                    <td class="text-end num">{{ $format->percent($totals['share']) }}</td>
+                                    <td class="d-none d-lg-table-cell" data-print-exclude></td>
+                                </tr>
+                            </tfoot>
+                        @endif
+                    </table>
+                </div>
+                <small class="text-muted d-block mt-2">{{ __('Fixed amounts count for each unit sold. Rates are the present ones: changing a staff rate also changes earlier periods.') }}</small>
+                @endif
+                @if($rows->hasPages())
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3" data-print-exclude>
+                        <small class="text-muted">{{ __('Showing :first_item to :last_item of :count entries', ['first_item' => $rows->firstItem() ?? 0, 'last_item' => $rows->lastItem() ?? 0, 'count' => $rows->total()]) }}. {{ __('The total row covers all pages.') }}</small>
+                        {{ $rows->links() }}
+                    </div>
+                @endif
+            </div>
         </div>
     </div>
+    @endif
+    </div>
+    @endif
 </div>

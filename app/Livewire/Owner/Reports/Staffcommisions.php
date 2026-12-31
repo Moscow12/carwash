@@ -2,26 +2,36 @@
 
 namespace App\Livewire\Owner\Reports;
 
-use Livewire\Component;
-use Livewire\Attributes\Layout;
-use Livewire\Attributes\Url;
-use Livewire\WithPagination;
-use App\Traits\WithPrintMode;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
+use App\Models\sales as SalesModel;
 use App\Models\staffs;
-use App\Models\sales_item;
-use App\Models\Business;
-use Carbon\Carbon;
+use App\Support\ReportFormat;
+use App\Support\StaffCommissions;
+use App\Traits\HasBusinessAccess;
+use App\Traits\HasChartAxis;
+use App\Traits\HasReportPeriod;
+use App\Traits\HasReportTable;
+use App\Traits\WithPrintMode;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\Url;
+use Livewire\Component;
+use Livewire\WithPagination;
 
 #[Layout('components.layouts.app-owner')]
 class Staffcommisions extends Component
 {
-    use WithPagination, WithPrintMode;
+    use HasBusinessAccess, HasChartAxis, HasReportPeriod, HasReportTable, WithPagination, WithPrintMode;
 
     protected $paginationTheme = 'bootstrap';
 
-    // Filters
+    /** Sortable columns of the list of sales: field => column */
+    private const LINE_SORTS = ['date' => 'sales.sale_date', 'staff' => 'staffs.name', 'name' => 'items.name', 'amount' => 'amount', 'commission' => 'commission'];
+
+    private const GROUP_SORTS = ['name', 'services', 'amount', 'commission', 'share'];
+
     #[Url]
     public $business_id = '';
 
@@ -29,245 +39,153 @@ class Staffcommisions extends Component
     public $staff_id = '';
 
     #[Url]
-    public $date_filter = 'month'; // day, week, month, year, custom
-
-    #[Url]
-    public $start_date = '';
-
-    #[Url]
-    public $end_date = '';
+    public $tab = 'staff';
 
     public $perPage = 25;
-    public $showFilters = true;
 
-    // Data
-    public $businesses = [];
-    public $staffList = [];
+    public $sortBy = '';
+
+    public $sortDirection = 'desc';
+
+    /** @var array<string, string> id => name */
+    #[Locked]
+    public array $businesses = [];
 
     public function mount()
     {
-        $owner = Auth::user();
-        $businessCollection = $owner->assignedBusinesses()->active()->get();
+        $this->businesses = $this->getAccessibleBusinesses()->active()->orderBy('name')->pluck('name', 'id')->all();
 
-        $this->businesses = $businessCollection->map(function ($business) {
-            return [
-                'id' => $business->id,
-                'name' => $business->name,
-            ];
-        })->toArray();
+        // The business can come from the address bar, so only accept one of the user's own
+        if (! array_key_exists($this->business_id, $this->businesses)) {
+            $this->business_id = array_key_first($this->businesses) ?? '';
+        }
+        $this->normalisePeriod();
+    }
 
-        if (count($this->businesses) > 0 && empty($this->business_id)) {
-            $this->business_id = $this->businesses[0]['id'];
+    public function updated(string $property): void
+    {
+        if ($property === 'business_id') {
+            $this->authorizeBusiness($this->business_id);
+            $this->staff_id = ''; // works for the other business
         }
 
-        $this->setDateRange();
-        $this->loadStaffList();
-    }
-
-    public function updatedBusinessId()
-    {
-        $this->loadStaffList();
-        $this->staff_id = '';
-        $this->resetPage();
-    }
-
-    public function updatedStaffId()
-    {
-        $this->resetPage();
-    }
-
-    public function updatedDateFilter()
-    {
-        $this->setDateRange();
-        $this->resetPage();
-    }
-
-    public function updatedStartDate()
-    {
-        $this->resetPage();
-    }
-
-    public function updatedEndDate()
-    {
-        $this->resetPage();
-    }
-
-    public function setDateRange()
-    {
-        $now = Carbon::now();
-
-        switch ($this->date_filter) {
-            case 'day':
-                $this->start_date = $now->format('Y-m-d');
-                $this->end_date = $now->format('Y-m-d');
-                break;
-            case 'week':
-                $this->start_date = $now->startOfWeek()->format('Y-m-d');
-                $this->end_date = $now->endOfWeek()->format('Y-m-d');
-                break;
-            case 'month':
-                $this->start_date = $now->startOfMonth()->format('Y-m-d');
-                $this->end_date = $now->endOfMonth()->format('Y-m-d');
-                break;
-            case 'year':
-                $this->start_date = $now->startOfYear()->format('Y-m-d');
-                $this->end_date = $now->endOfYear()->format('Y-m-d');
-                break;
-            case 'custom':
-                // Keep existing dates or set defaults
-                if (empty($this->start_date)) {
-                    $this->start_date = $now->startOfMonth()->format('Y-m-d');
-                }
-                if (empty($this->end_date)) {
-                    $this->end_date = $now->endOfMonth()->format('Y-m-d');
-                }
-                break;
+        if (in_array($property, ['business_id', 'staff_id', 'perPage'], true)) {
+            $this->resetPage();
         }
     }
 
-    public function toggleFilters()
+    protected function periodChanged(): void
     {
-        $this->showFilters = !$this->showFilters;
-    }
-
-    public function resetFilters()
-    {
-        $this->staff_id = '';
-        $this->date_filter = 'month';
-        $this->setDateRange();
         $this->resetPage();
     }
 
-    protected function loadStaffList()
+    public function setTab($tab)
     {
-        if (empty($this->business_id)) {
-            $this->staffList = [];
+        $this->tab = array_key_exists($tab, $this->tabs()) ? $tab : 'staff';
+        $this->reset(['sortBy', 'sortDirection']);
+        $this->resetPage();
+    }
+
+    /** Show the sales of one staff member. */
+    public function showStaff($staff)
+    {
+        $this->staff_id = $staff;
+        $this->setTab('detailed');
+    }
+
+    /** Sort the table; the same column again flips the direction. */
+    public function sortTable(string $field): void
+    {
+        if (! in_array($field, $this->tab === 'detailed' ? array_keys(self::LINE_SORTS) : self::GROUP_SORTS, true)) {
             return;
         }
 
-        $this->staffList = staffs::where('business_id', $this->business_id)
-            ->orderBy('name')
-            ->get()
-            ->map(fn($s) => [
-                'id' => $s->id,
-                'name' => $s->name,
-                'position' => $s->position,
-                'commission_type' => $s->commission_type,
-                'amount' => $s->amount,
-                'status' => $s->status,
-            ])
-            ->toArray();
+        $this->sortDirection = $this->sortBy === $field
+            ? ($this->sortDirection === 'asc' ? 'desc' : 'asc')
+            : (in_array($field, ['name', 'staff'], true) ? 'asc' : 'desc');
+        $this->sortBy = $field;
+        $this->resetPage();
     }
 
-    protected function getDateTimeRange()
+    /** @return array<string, array{label: string, column: string, icon: string}> */
+    private function tabs(): array
     {
-        $startDateTime = Carbon::parse($this->start_date)->startOfDay();
-        $endDateTime = Carbon::parse($this->end_date)->endOfDay();
-
-        return [$startDateTime, $endDateTime];
-    }
-
-    public function getStaffPerformanceProperty()
-    {
-        if (empty($this->business_id)) {
-            return collect([]);
-        }
-
-        [$startDateTime, $endDateTime] = $this->getDateTimeRange();
-
-        $query = staffs::where('business_id', $this->business_id)
-            ->when($this->staff_id, fn($q) => $q->where('id', $this->staff_id))
-            ->with(['salesItems' => function ($query) use ($startDateTime, $endDateTime) {
-                $query->whereBetween('date', [$startDateTime, $endDateTime])
-                    ->with('item');
-            }]);
-
-        return $query->get()->map(function ($staff) {
-            $salesItems = $staff->salesItems;
-
-            $servicesCount = $salesItems->count();
-            $totalAmount = $salesItems->sum(function ($item) {
-                return ($item->price * ($item->quantity ?? 1)) - ($item->discount ?? 0);
-            });
-
-            // Calculate commission based on staff's commission settings
-            $calculatedCommission = 0;
-            if ($staff->commission_type === 'percentage' && $staff->amount > 0) {
-                $calculatedCommission = $totalAmount * ($staff->amount / 100);
-            } elseif ($staff->commission_type === 'fixed' && $staff->amount > 0) {
-                $calculatedCommission = $servicesCount * $staff->amount;
-            }
-
-            // Also get the actual commission stored in sales_items
-            $recordedCommission = $salesItems->sum('commission');
-
-            return [
-                'id' => $staff->id,
-                'name' => $staff->name,
-                'position' => $staff->position,
-                'phone' => $staff->phone,
-                'status' => $staff->status,
-                'commission_type' => $staff->commission_type,
-                'commission_rate' => $staff->amount,
-                'services_count' => $servicesCount,
-                'total_amount' => $totalAmount,
-                'calculated_commission' => $calculatedCommission,
-                'recorded_commission' => $recordedCommission,
-            ];
-        });
-    }
-
-    public function getDetailedDataProperty()
-    {
-        if (empty($this->business_id)) {
-            return null;
-        }
-
-        [$startDateTime, $endDateTime] = $this->getDateTimeRange();
-
-        $query = sales_item::query()
-            ->select(
-                'sales_items.*',
-                'staffs.name as staff_name',
-                'staffs.commission_type as staff_commission_type',
-                'staffs.amount as staff_commission_rate',
-                'items.name as item_name',
-                'items.type as item_type',
-                'sales.sale_date'
-            )
-            ->join('staffs', 'sales_items.staff_id', '=', 'staffs.id')
-            ->join('items', 'sales_items.item_id', '=', 'items.id')
-            ->join('sales', 'sales_items.sale_id', '=', 'sales.id')
-            ->where('staffs.business_id', $this->business_id)
-            ->whereBetween('sales_items.date', [$startDateTime, $endDateTime]);
-
-        if (!empty($this->staff_id)) {
-            $query->where('sales_items.staff_id', $this->staff_id);
-        }
-
-        return $this->paginateForPrint($query->orderBy('sales_items.date', 'desc')
-        );
-    }
-
-    public function getSummaryProperty()
-    {
-        $performance = $this->staffPerformance;
-
         return [
-            'total_staff' => $performance->count(),
-            'total_services' => $performance->sum('services_count'),
-            'total_amount' => $performance->sum('total_amount'),
-            'total_commission' => $performance->sum('calculated_commission'),
-            'total_recorded_commission' => $performance->sum('recorded_commission'),
+            'staff' => ['label' => __('By staff'), 'column' => __('Staff'), 'icon' => 'ti-users'],
+            'product' => ['label' => __('By product or service'), 'column' => __('Product'), 'icon' => 'ti-package'],
+            'date' => ['label' => __('By date'), 'column' => __('Date'), 'icon' => 'ti-calendar'],
+            'detailed' => ['label' => __('Every sale'), 'column' => __('Product'), 'icon' => 'ti-list-details'],
         ];
+    }
+
+    private function table(StaffCommissions $report, Collection $groups): LengthAwarePaginator
+    {
+        $direction = $this->sortDirection === 'asc' ? 'asc' : 'desc';
+
+        if ($this->tab === 'detailed') {
+            return $this->paginateForPrint($report->details()
+                ->orderBy(self::LINE_SORTS[$this->sortBy] ?? self::LINE_SORTS['date'], $direction)
+                ->orderBy('sales_items.id'), $this->rowsPerPage());
+        }
+        $sort = in_array($this->sortBy, self::GROUP_SORTS, true) ? $this->sortBy : ($this->tab === 'date' ? 'name' : 'commission');
+
+        return $this->paginateRows($this->sortRows($groups, $sort, $direction));
+    }
+
+    public function invoiceNumber(string $saleId): string
+    {
+        return (new SalesModel)->forceFill(['id' => $saleId])->invoice_number;
     }
 
     public function render()
     {
+        if (! $this->business_id) {
+            return view('livewire.owner.reports.staffcommisions');
+        }
+
+        // Checked on every request, because access can be taken away while the page is open
+        $this->authorizeBusiness($this->business_id);
+        $this->tab = array_key_exists($this->tab, $this->tabs()) ? $this->tab : 'staff';
+
+        $staffList = staffs::where('business_id', $this->business_id)->orderBy('name')->pluck('name', 'id');
+        $this->staff_id = $staffList->has($this->staff_id) ? $this->staff_id : '';
+
+        [$from, $to] = $this->range();
+        [$previousFrom, $previousTo] = $this->previousRange($from, $to);
+        $report = new StaffCommissions($this->business_id, $from, $to, $this->staff_id ?: null);
+        $byStaff = $report->byStaff();
+        $byDate = $report->byDate();
+        $byProduct = $report->byProduct();
+        $sellers = fn (Collection $rows) => ['sellers' => $rows->where('services', '>', 0)->count()];
+        $totals = StaffCommissions::sum($byDate) + $sellers($byStaff);
+        $earlier = new StaffCommissions($this->business_id, $previousFrom, $previousTo, $this->staff_id ?: null);
+        $before = $earlier->totals() + $sellers($earlier->byStaff());
+        $trend = $this->perDayOrMonth($byDate, 'key', $from, $to, fn (Collection $rows) => [
+            'note' => __('Sales').': '.ReportFormat::forBusiness($this->business_id)->money((float) $rows->sum('amount')),
+            'commission' => round((float) $rows->sum('commission'), 2),
+        ]);
+        $user = Auth::user();
+
         return view('livewire.owner.reports.staffcommisions', [
-            'staffPerformance' => $this->staffPerformance,
-            'detailedData' => $this->detailedData,
-            'summary' => $this->summary,
+            'periods' => $this->periods(),
+            'tabs' => $this->tabs(),
+            'from' => $from,
+            'to' => $to,
+            'previousFrom' => $previousFrom,
+            'previousTo' => $previousTo,
+            'staffList' => $staffList,
+            'staffCount' => $byStaff->count(),
+            'totals' => $totals,
+            'changes' => collect($totals)->map(fn ($value, string $key) => $before[$key] > 0 ? round(($value - $before[$key]) / $before[$key] * 100, 1) : null),
+            'trend' => $trend,
+            'ticks' => $this->axisTicks((float) $trend->max('commission')),
+            'topStaff' => $byStaff->where('commission', '>', 0)->sortByDesc('commission')->take(5)->values(),
+            'topProducts' => $byProduct->where('commission', '>', 0)->sortByDesc('commission')->take(5)->values(),
+            'tooHigh' => $byStaff->filter(fn (array $row) => $row['percentage'] && $row['rate'] > 100)->pluck('name'),
+            'withoutStaff' => $this->staff_id ? 0 : $report->withoutStaff(),
+            'rows' => $this->table($report, ['staff' => $byStaff, 'product' => $byProduct, 'date' => $byDate][$this->tab] ?? collect()),
+            'format' => ReportFormat::forBusiness($this->business_id),
+            'canOpenInvoice' => $user->can('view_sale') && $user->canAccessModule('pos'),
         ]);
     }
 }

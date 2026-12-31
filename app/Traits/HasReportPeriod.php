@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Livewire\Attributes\Url;
 use Throwable;
 
@@ -61,6 +62,8 @@ trait HasReportPeriod
         return [
             'today' => __('Today'),
             'yesterday' => __('Yesterday'),
+            'this_week' => __('This Week'),
+            'last_week' => __('Last Week'),
             'last_7_days' => __('Last 7 Days'),
             'last_30_days' => __('Last 30 Days'),
             'this_month' => __('This Month'),
@@ -84,6 +87,8 @@ trait HasReportPeriod
         [$from, $to] = match ($this->date_filter) {
             'today' => [$today, $today],
             'yesterday' => [$today->copy()->subDay(), $today->copy()->subDay()],
+            'this_week' => [$today->copy()->startOfWeek(Carbon::MONDAY), $today->copy()->endOfWeek(Carbon::SUNDAY)],
+            'last_week' => [$today->copy()->subWeek()->startOfWeek(Carbon::MONDAY), $today->copy()->subWeek()->endOfWeek(Carbon::SUNDAY)],
             'last_7_days' => [$today->copy()->subDays(6), $today],
             'last_30_days' => [$today->copy()->subDays(29), $today],
             'this_month' => [$today->copy()->startOfMonth(), $today->copy()->endOfMonth()],
@@ -110,7 +115,7 @@ trait HasReportPeriod
     }
 
     /**
-     * The period to compare with. An unfinished month or year is compared with the same days of the one before it.
+     * The period to compare with. An unfinished week, month or year is compared with the same days of the one before it.
      *
      * @return array{0: Carbon, 1: Carbon}
      */
@@ -128,8 +133,36 @@ trait HasReportPeriod
             return [$from->copy()->subYearNoOverflow(), $to->copy()->subYearNoOverflow()];
         }
 
+        if (in_array($this->date_filter, ['this_week', 'last_week'], true)) {
+            return [$from->copy()->subWeek(), $to->copy()->subWeek()];
+        }
+
         $days = max(1, (int) $from->copy()->startOfDay()->diffInDays($to->copy()->startOfDay()) + 1);
 
         return [$from->copy()->subDays($days), $from->copy()->subDay()];
+    }
+
+    /**
+     * Points for a line chart: one per day, or per month for more than two months, including the empty ones.
+     *
+     * @param  Collection<int, array<string, mixed>|object>  $days  rows with their date (Y-m-d) in $key
+     * @param  callable(Collection): array<string, mixed>  $point  the values of one point, from the rows that fall in it
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function perDayOrMonth(Collection $days, string $key, Carbon $from, Carbon $to, callable $point): Collection
+    {
+        $monthly = $from->diffInDays($to) > 62;
+        $end = $to->copy()->min(today());
+        $groups = $days->groupBy(fn ($row) => substr((string) data_get($row, $key), 0, $monthly ? 7 : 10));
+
+        $points = collect();
+        for ($day = $monthly ? $from->copy()->startOfMonth() : $from->copy(); $day <= $end; $monthly ? $day->addMonth() : $day->addDay()) {
+            $points->push([
+                'short' => $day->translatedFormat($monthly ? 'M Y' : 'j M'),
+                'label' => $day->translatedFormat($monthly ? 'F Y' : 'D, j M Y'),
+            ] + $point($groups->get($day->format($monthly ? 'Y-m' : 'Y-m-d'), collect())));
+        }
+
+        return $points;
     }
 }

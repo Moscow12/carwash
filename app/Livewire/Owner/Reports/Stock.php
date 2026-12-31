@@ -8,8 +8,8 @@ use App\Models\unit;
 use App\Support\ReportFormat;
 use App\Support\StockReport;
 use App\Traits\HasBusinessAccess;
+use App\Traits\HasReportTable;
 use App\Traits\WithPrintMode;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
@@ -21,7 +21,7 @@ use Livewire\WithPagination;
 #[Layout('components.layouts.app-owner')]
 class Stock extends Component
 {
-    use HasBusinessAccess, WithPagination, WithPrintMode;
+    use HasBusinessAccess, HasReportTable, WithPagination, WithPrintMode;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -123,7 +123,7 @@ class Stock extends Component
         return $this->tab === 'category' ? self::CATEGORY_SORTS : self::ITEM_SORTS;
     }
 
-    /** The rows of the open tab, sorted. An item without a value for the column comes last either way. */
+    /** The rows of the open tab, sorted. */
     private function sorted(Collection $rows): Collection
     {
         [$field, $direction] = in_array($this->sortBy, $this->sorts(), true)
@@ -134,22 +134,8 @@ class Stock extends Component
                 'idle', 'category' => ['cost', 'desc'],
                 default => ['name', 'asc'],
             };
-        [$filled, $empty] = $rows->partition(fn (array $row) => $row[$field] !== null);
 
-        return $filled->sortBy(fn (array $row) => is_string($row[$field]) ? mb_strtolower($row[$field]) : $row[$field], SORT_REGULAR, $direction === 'desc')
-            ->concat($empty)->values();
-    }
-
-    private function paginate(Collection $rows): LengthAwarePaginator
-    {
-        $perPage = in_array((int) $this->perPage, [10, 25, 50, 100], true) ? (int) $this->perPage : 25;
-
-        if ($this->printing) {
-            return new LengthAwarePaginator($rows->take(self::PRINT_ROW_LIMIT), $rows->count(), self::PRINT_ROW_LIMIT, 1);
-        }
-        $page = min(max(1, (int) $this->getPage()), max(1, (int) ceil($rows->count() / $perPage)));
-
-        return new LengthAwarePaginator($rows->forPage($page, $perPage)->values(), $rows->count(), $perPage, $page);
+        return $this->sortRows($rows, $field, $direction);
     }
 
     public function render()
@@ -190,7 +176,7 @@ class Stock extends Component
             'expiring' => $report->expiring(),
             'belowZero' => $items->where('stock', '<', 0)->count(),
             'withoutCost' => $items->where('cost_price', '<=', 0)->where('stock', '>', 0)->count(),
-            'rows' => $this->paginate($this->sorted($lists[$tab])),
+            'rows' => $this->paginateRows($this->sorted($lists[$tab])),
             'categories' => category::where('business_id', $this->business_id)->orderBy('name')->pluck('name', 'id'),
             'units' => unit::whereIn('id', items::where('business_id', $this->business_id)->select('unit_id'))->orderBy('name')->pluck('name', 'id'),
             'format' => ReportFormat::forBusiness($this->business_id),

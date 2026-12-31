@@ -257,33 +257,6 @@ class Sales extends Component
     }
 
     /**
-     * Sales per day, or per month for more than two months, including the ones without sales.
-     *
-     * @param  Collection<string, object>  $days  keyed by Y-m-d
-     * @return Collection<int, array{short: string, label: string, note: string, sales: float}>
-     */
-    private function trend(Collection $days, Carbon $from, Carbon $to): Collection
-    {
-        $monthly = $from->diffInDays($to) > 62;
-        $end = $to->copy()->min(today());
-        $sums = $days->groupBy(fn (object $row) => substr((string) $row->group_key, 0, $monthly ? 7 : 10));
-
-        $points = collect();
-        for ($day = $monthly ? $from->copy()->startOfMonth() : $from->copy(); $day <= $end; $monthly ? $day->addMonth() : $day->addDay()) {
-            $rows = $sums->get($day->format($monthly ? 'Y-m' : 'Y-m-d'), collect());
-            $orders = (int) $rows->sum('orders');
-            $points->push([
-                'short' => $day->translatedFormat($monthly ? 'M Y' : 'j M'),
-                'label' => $day->translatedFormat($monthly ? 'F Y' : 'D, j M Y'),
-                'note' => trans_choice(':count sale|:count sales', $orders, ['count' => number_format($orders)]),
-                'sales' => round((float) $rows->sum('amount'), 2),
-            ]);
-        }
-
-        return $points;
-    }
-
-    /**
      * Sales of each day of the week in the period, Monday first.
      *
      * @param  Collection<string, object>  $days
@@ -334,7 +307,10 @@ class Sales extends Component
         $totals = $this->totals($from, $to);
         $before = $this->totals($previousFrom, $previousTo);
         $days = $this->grouped('date', $from, $to)->get();
-        $trend = $this->trend($days, $from, $to);
+        $trend = $this->perDayOrMonth($days, 'group_key', $from, $to, fn (Collection $rows) => [
+            'note' => trans_choice(':count sale|:count sales', (int) $rows->sum('orders'), ['count' => number_format($rows->sum('orders'))]),
+            'sales' => round((float) $rows->sum('amount'), 2),
+        ]);
         $weekdays = $this->weekdays($days);
         $filtered = $this->filtered();
         $user = Auth::user();
