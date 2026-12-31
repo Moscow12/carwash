@@ -2,10 +2,6 @@
     @include('livewire.owner.partials.dashboard-styles')
     @include('livewire.owner.reports.partials.styles')
     <style>
-        /* Ranked bars on one scale */
-        .sales-report .rank-row { animation: dash-rise .4s ease-out backwards; }
-        .sales-report .rank-bar { height: 10px; border-radius: 0 4px 4px 0; min-width: 2px; animation: dash-widen .8s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: inherit; }
-
         /* One column per weekday, the best one in full colour */
         .sales-report .week { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(7, 1fr); }
         .sales-report .week-day { position: relative; display: flex; align-items: flex-end; justify-content: center; border-radius: 8px 8px 0 0; }
@@ -18,12 +14,6 @@
         .sales-report .week-day:nth-child(n+5) .chart-tooltip { left: auto; right: 0; transform: none; }
         .sales-report .week-day:hover .chart-tooltip, .sales-report .week-day:focus-visible .chart-tooltip { display: block; }
         .sales-report .week-labels { display: grid; grid-template-columns: repeat(7, 1fr); margin: 8px 0 0 var(--axis-width); text-align: center; font-size: .75rem; color: var(--ds-secondary-color); }
-
-        /* Cash and credit: a click shows only those sales */
-        .sales-report .pay-option { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--ds-border-color); border-radius: 12px; background: transparent; color: inherit; text-align: left; transition: background-color .18s, border-color .18s, transform .18s; }
-        .sales-report .pay-option:hover { background: rgba(var(--ds-primary-rgb), .06); transform: translateY(-1px); }
-        .sales-report .pay-option[aria-pressed="true"] { border-color: var(--ds-primary); background: rgba(var(--ds-primary-rgb), .08); }
-        .sales-report .filter-panel { animation: dash-rise .25s ease-out; }
     </style>
 
     @if(! $business_id)
@@ -226,7 +216,7 @@
                         @endforeach
                     </div>
                     @foreach($parts as $key => $part)
-                        <button type="button" class="pay-option mb-2" aria-pressed="{{ $payment_method === $key ? 'true' : 'false' }}" wire:click="$set('payment_method', '{{ $payment_method === $key ? '' : $key }}')" wire:key="pay-{{ $key }}">
+                        <button type="button" class="option-row mb-2" aria-pressed="{{ $payment_method === $key ? 'true' : 'false' }}" wire:click="$set('payment_method', '{{ $payment_method === $key ? '' : $key }}')" wire:key="pay-{{ $key }}">
                             <span class="legend-swatch flex-shrink-0" style="background: {{ $part['colour'] }}"></span>
                             <span class="flex-grow-1"><span class="fw-medium"><i class="ti {{ $part['icon'] }} me-1"></i>{{ $payments[$key] }}</span><small class="text-muted d-block">{{ $share($part['amount']) }}%</small></span>
                             <span class="num fw-semibold">{{ $money($part['amount']) }}</span>

@@ -15,4 +15,14 @@
         .owner-report .daily-labels .at-start { transform: none; }
         .owner-report .breakdown tbody tr { animation: dash-fade .35s ease-out backwards; }
         .owner-report .breakdown tfoot td { font-weight: 700; border-top: 2px solid var(--ds-border-color); }
+
+        /* Ranked bars on one scale */
+        .owner-report .rank-row { animation: dash-rise .4s ease-out backwards; }
+        .owner-report .rank-bar { height: 10px; border-radius: 0 4px 4px 0; min-width: 2px; animation: dash-widen .8s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: inherit; }
+
+        /* A part of a split bar that filters the page when clicked */
+        .owner-report .option-row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--ds-border-color); border-radius: 12px; background: transparent; color: inherit; text-align: left; transition: background-color .18s, border-color .18s, transform .18s; }
+        .owner-report .option-row:hover { background: rgba(var(--ds-primary-rgb), .06); transform: translateY(-1px); }
+        .owner-report .option-row[aria-pressed="true"] { border-color: var(--ds-primary); background: rgba(var(--ds-primary-rgb), .08); }
+        .owner-report .filter-panel { animation: dash-rise .25s ease-out; }
 </style>

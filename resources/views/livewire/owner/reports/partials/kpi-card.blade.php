@@ -1,6 +1,7 @@
 {{--
     A headline number that counts up, with the change since the earlier period.
     Needs: key, label, icon, tone, note, value, text (the formatted value), affixes, change (percent or null), good, versus, slice, loop. Optional: class.
+    Without versus there is nothing to compare with, and the change is left out.
 --}}
 <div class="card kpi-card shadow-sm h-100 {{ $class ?? '' }}" style="animation-delay: {{ $loop->index * 60 }}ms">
     <div class="card-body">
@@ -24,6 +25,7 @@
                 }
             }" x-init="run({{ round($value) }}, @js($affixes[0]), @js($affixes[1]))">{{ $text }}</span>
         </div>
+        @if(($versus ?? null) !== null)
         <div class="small mt-1">
             @if($change === null)
                 <span class="text-muted">{{ __('Nothing earlier to compare') }}</span>
@@ -32,6 +34,7 @@
                 <span class="text-muted">{{ $versus }}</span>
             @endif
         </div>
+        @endif
         <div class="small text-muted mt-1">{{ $note }}</div>
     </div>
 </div>

@@ -20,6 +20,18 @@ class ReportFormat
         return ($amount < 0 ? '−' : '').$this->settings->money(abs($amount));
     }
 
+    /** Without the currency, for tables with many amounts. */
+    public function plain(float $amount): string
+    {
+        return ($amount < 0 ? '−' : '').trim(CarwashSetting::formatMoney(abs($amount), '', 'after',
+            (int) ($this->settings->decimal_places ?? 2), (string) $this->settings->thousand_separator, (string) $this->settings->decimal_separator));
+    }
+
+    public function currency(): string
+    {
+        return (string) $this->settings->currency_symbol;
+    }
+
     /** Without decimals, for headline numbers. */
     public function whole(float $amount): string
     {

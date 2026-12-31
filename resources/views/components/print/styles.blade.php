@@ -42,6 +42,7 @@
             .page { width: auto; min-height: auto; margin: 0; padding: 0; box-shadow: none; }
             tr { page-break-inside: avoid; }
             thead { display: table-header-group; }
+            tfoot { display: table-row-group; } /* totals once, after the last row, not on every page */
         }
     
         /* Screen content copied into a print window (theme CSS is loaded first, these win) */
